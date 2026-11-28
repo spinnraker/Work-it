@@ -1,4 +1,6 @@
+/* Layout: one centred column. Phones use the full width; tablets get a wider column (see the end). */
 :root {
+  --col: 480px;
   --bg: #ffffff;
   --fg: #000000;
   --muted: #6e6e73;
@@ -50,7 +52,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 [hidden] { display: none !important; }
 
 main, .sheet-inner {
-  max-width: 480px;
+  max-width: var(--col);
   margin: 0 auto;
   padding:
     calc(env(safe-area-inset-top) + 20px)
@@ -132,7 +134,8 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1
   background: linear-gradient(to bottom, transparent, var(--bg) 40%);
   pointer-events: none;
 }
-.dock > * { pointer-events: auto; max-width: 440px; margin: 0 auto; display: block; }
+.dock > * { pointer-events: auto; max-width: calc(var(--col) - 40px); margin-left: auto; margin-right: auto; }
+.dock > .btn { display: block; } /* .btn is inline-block, which stopped it centring */
 .dock .dock-sub { text-align: center; font-size: 13px; color: var(--muted); margin-top: 8px; }
 
 .btn {
@@ -446,3 +449,89 @@ textarea:focus { border-color: var(--fg); }
 .voice-row[aria-pressed="true"] b { font-weight: 600; }
 .voice-row[aria-pressed="true"] span { color: var(--fg); font-weight: 700; }
 .voice-row em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
+
+/* ======================================================================
+   Responsive: tablets and landscape.
+   Phones (the default above) use the full width up to 480 px. Tablets get
+   a wider column and a little more type. In landscape the workout screen
+   puts the exercise on the left and the timer and controls on the right.
+   ====================================================================== */
+
+@media (min-width: 700px) {
+  :root { --col: 720px; }
+  html, body { font-size: 18px; }
+  main, .sheet-inner {
+    padding-top: calc(env(safe-area-inset-top) + 32px);
+    padding-left: calc(env(safe-area-inset-left) + 32px);
+    padding-right: calc(env(safe-area-inset-right) + 32px);
+  }
+  .dock > * { max-width: calc(var(--col) - 64px); }
+  h1, .detail-name { font-size: 42px; }
+  .tab { font-size: 17px; }
+  .tabs { gap: 28px; }
+  .ex { min-height: 72px; }
+  .ex-body span, .hint, .lead { font-size: 15px; }
+  .sec-head h2 { font-size: 26px; }
+  .btn.big { height: 64px; font-size: 20px; }
+  .toast { font-size: 16px; }
+  .figures { gap: 20px; }
+  .figures svg { width: 70%; }
+  .chips { gap: 10px; }
+  .stats .stat b { font-size: 28px; }
+
+  /* Workout screen: bigger type and timer. */
+  .s-name { font-size: 40px; }
+  .s-meta, .s-cue, .s-list { font-size: 19px; }
+  .ring { width: min(58vw, 420px); }
+  .ring-in b { font-size: 132px; }
+  .ring-in small { font-size: 17px; }
+  .s-rep { font-size: 24px; }
+  .s-next { font-size: 17px; }
+  .ctl i { width: 68px; height: 68px; }
+  .ctl.main i { width: 104px; height: 104px; }
+  .ctl { font-size: 15px; }
+}
+
+/* Large screens (tablet landscape, desktop): a little wider still. */
+@media (min-width: 1100px) {
+  :root { --col: 800px; }
+}
+
+/* Workout screen side by side: tablets in landscape, and phones on their side. */
+@media (orientation: landscape) and (min-width: 700px), (orientation: landscape) and (max-height: 520px) {
+  .session .sheet-inner {
+    max-width: 1100px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr auto;
+    column-gap: 48px;
+    align-content: start;
+  }
+  .session .s-top, .session .s-bar { grid-column: 1 / -1; }
+  .session .s-head { grid-column: 1; grid-row: 3; }
+  .session .s-cue, .session .s-list { grid-column: 1; grid-row: 4; align-self: start; }
+  .session .s-stage { grid-column: 2; grid-row: 3 / 5; min-height: 0; padding: 8px 0; }
+  .session .controls { grid-column: 2; grid-row: 5; }
+  .session .ring { width: min(38vw, 56vh, 420px); }
+}
+
+/* Phones on their side: tighter so everything fits without scrolling. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .session .sheet-inner { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); column-gap: 28px; }
+  .session .s-head { margin-top: 10px; }
+  .session .s-name { font-size: 26px; }
+  .session .s-cue, .session .s-list { font-size: 15px; margin-top: 6px; }
+  .session .ring { width: min(34vw, 58vh); }
+  .session .ring-in b { font-size: 64px; }
+  .session .ring-in small { font-size: 13px; }
+  .session .s-rep { margin-top: 8px; font-size: 17px; }
+  .session .s-next, .session .s-now { margin-top: 4px; font-size: 13px; }
+  .session .ctl i { width: 46px; height: 46px; }
+  .session .ctl.main i { width: 64px; height: 64px; }
+  /* Controls under the exercise on the left; the timer gets the whole right column. */
+  .session .sheet-inner { grid-template-rows: auto auto auto 1fr auto; min-height: 100dvh; }
+  .session .s-stage { grid-row: 3 / 6; justify-content: center; }
+  .session .controls { grid-column: 1; grid-row: 5; margin-top: 4px; align-self: end; }
+  .dock { padding-top: 16px; }
+  .dock .btn.big { height: 50px; font-size: 17px; }
+}

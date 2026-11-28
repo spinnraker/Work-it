@@ -1824,9 +1824,13 @@
         toast(`${it.name}: ${it.weight ? E.lb(it.weight) : E.clock(it.seconds)}`);
         break;
       }
-      case 'add':
-        openLibrary('add', { ...destTo(day().blocks.length ? 'b0' : 'new'), dest: day().blocks.length ? 'b0' : 'new' });
+      case 'add': {
+        // Default to the first block that's on and isn't the Mobility Flow.
+        const k = day().blocks.findIndex((bl) => !bl.off && !/^flow-/.test(bl.id));
+        const dest = k >= 0 ? `b${k}` : 'new';
+        openLibrary('add', { ...destTo(dest), dest });
         break;
+      }
       case 'add-to':
         openLibrary('add', { ...destTo(ds.value), dest: ds.value });
         break;
