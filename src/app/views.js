@@ -1,22 +1,17 @@
-// The three tabs: Workout, Body and Log.
+// The two tabs: Workout and Log.
 
-import * as Figure from './figure.js';
 import * as E from '../engine/index.js';
 import { DAY_LETTERS, ICON, SEC_NAME, app, dock } from './base.js';
 import { blockLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
 import { closeStale } from './runner.js';
 import { S } from './store.js';
 
-// ---------- body diagram (figure.js) ----------
-
-export function figure(levels, view) { return Figure.svg(levels, view); }
-
 // ---------- main views ----------
 
 export function render() {
   closeStale();
   const t = today();
-  const body = S.view === 'workout' ? workoutView(t) : S.view === 'body' ? bodyView(t) : logView(t);
+  const body = S.view === 'workout' ? workoutView(t) : logView(t);
   app.innerHTML = top() + body;
   app.classList.toggle('has-dock', S.view === 'workout');
   renderDock();
@@ -26,7 +21,7 @@ export function top() {
   const tab = (id, label) =>
     `<button class="tab" data-action="view" data-view="${id}" ${S.view === id ? 'aria-current="page"' : ''}>${label}</button>`;
   return `<header class="top">
-    <nav class="tabs" aria-label="Sections">${tab('workout', 'Workout')}${tab('body', 'Body')}${tab('log', 'Log')}</nav>
+    <nav class="tabs" aria-label="Sections">${tab('workout', 'Workout')}${tab('log', 'Log')}</nav>
     <button class="icon-btn" data-action="settings" aria-label="Settings">${ICON.more}</button>
   </header>`;
 }
@@ -124,36 +119,6 @@ export function workoutView(t) {
     <section class="sec">${blocks}</section>
     ${stretchSection('cooldown')}
     <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>`;
-}
-
-export function bodyView(t) {
-  const rep = E.muscleReport(S.state.sessions, t);
-  const levels = {};
-  for (const m of E.MUSCLE_IDS) {
-    if (rep[m].week) levels[m] = 'on';
-    else if (rep[m].last) levels[m] = 'was';
-  }
-  const inPlan = (m) => S.state.order.filter((id) => E.dayStats(S.state.days[id]).muscleIds.includes(m));
-  const ids = E.MUSCLE_IDS.filter((m) => rep[m].last || inPlan(m).length);
-  ids.sort((x, y) => rep[y].week - rep[x].week || (rep[y].last || '').localeCompare(rep[x].last || ''));
-  const rows = ids.map((m) => {
-    const r = rep[m];
-    const days = inPlan(m).map((id) => S.state.days[id].name.replace(/ Day$/, '')).join(', ');
-    const sub = r.last ? `Last ${r.last === t ? 'today' : shortDate(r.last)}${days ? ` · ${days}` : ''}` : `Not worked yet${days ? ` · ${days}` : ''}`;
-    return `<div class="mrow"><div><b>${esc(r.name)}</b><span>${esc(sub)}</span></div>
-      <em class="${r.week ? '' : 'zero'}">${r.week ? `${r.week}×` : '—'}</em></div>`;
-  }).join('');
-  const worked = E.MUSCLE_IDS.filter((m) => rep[m].week).length;
-  return `<div class="date">Last 7 days</div>
-    <h1>${worked ? plural(worked, 'muscle') : 'Body'}</h1>
-    <p class="day-sub">${worked ? 'worked this week' : 'Finish a workout to see what it hit.'}</p>
-    <div class="figures">
-      <figure>${figure(levels, 'front')}<figcaption>Front</figcaption></figure>
-      <figure>${figure(levels, 'back')}<figcaption>Back</figcaption></figure>
-    </div>
-    <div class="legend"><span><i style="background:var(--fg)"></i>This week</span><span><i style="background:var(--muted)"></i>Earlier</span><span><i style="background:var(--muscle)"></i>Not yet</span></div>
-    <div class="section-label">Muscles · workouts this week</div>
-    <div class="rows">${rows}</div>`;
 }
 
 export function calendar(t) {

@@ -1,7 +1,6 @@
-// Stats from the log: streaks, muscles worked, last weight used.
+// Stats from the log: workouts this week, streaks, last weight used.
 
 import { addDays, weekStart } from './dates.js';
-import { MUSCLES, MUSCLE_IDS } from './muscles.js';
 
 // ---------- history ----------
 
@@ -26,33 +25,6 @@ export function weekCount(sessions, today) {
   let n = 0;
   for (let i = 0; i < 7; i++) if (days.has(addDays(ws, i))) n++;
   return n;
-}
-
-/**
- * For each muscle: when it was last worked and how many times in the last 7 days.
- * A muscle counts when at least one interval or stretch for it was done.
- */
-export function muscleReport(sessions, today) {
-  const from = addDays(today, -6);
-  const out = {};
-  for (const id of MUSCLE_IDS) out[id] = { id, name: MUSCLES[id].name, last: null, week: 0, sets: 0 };
-  const seenDay = {};
-  for (const s of sessions) {
-    for (const r of s.results) {
-      if (!r.done) continue;
-      for (const m of r.muscles) {
-        const o = out[m];
-        if (!o) continue;
-        if (!o.last || s.date > o.last) o.last = s.date;
-        if (s.date >= from && s.date <= today) {
-          o.sets += r.section === 'block' ? r.done : 0;
-          const k = `${m}|${s.date}`;
-          if (!seenDay[k]) { seenDay[k] = true; o.week++; }
-        }
-      }
-    }
-  }
-  return out;
 }
 
 /** Last weight used for an exercise name, from history. */

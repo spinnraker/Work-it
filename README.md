@@ -78,7 +78,7 @@ Upper and Lower are just the two routines you start with. Tap **Switch** (it rea
 - **⋯ on a routine**: rename, move it earlier or later in the rotation, duplicate, reset (Upper and Lower only) or delete. You always keep at least one.
 - **Rotation**: the cycle the app follows, separate from the routine list, so a routine can come up more than once. The default is Upper → Lower → Conditioning → Mobility → Upper B → Lower B → Conditioning → Mobility, then repeat (A and B days alternate). Finishing a workout moves to the next slot; ending early doesn't. Routines → **Edit rotation** reorders, adds or removes slots, or makes any slot up next. If you do a routine out of turn, the rotation carries on from that routine's next slot. New routines aren't added to the rotation until you add them.
 
-Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log, Body tab and streak count every routine. Deleting a routine keeps its past workouts in the log.
+Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log and streak count every routine. Deleting a routine keeps its past workouts in the log.
 
 ## The workout
 
@@ -130,9 +130,8 @@ About 100 exercises to switch things up, each with muscles, a form cue and a sta
 
 Filter by equipment and muscle, or search by name. Exercises for the muscles you're working come first. Dumbbell exercises start at the weight you last used for them, if you've done them before.
 
-## Body and Log
+## Log
 
-- **Body**: front and back diagrams with the muscles you worked in the last 7 days, and for each muscle how many workouts hit it this week and when you last worked it.
 - **Log**: workouts this week, a week streak (weeks with 2+ workouts), a month calendar (filled = finished, ring = ended early), and every workout with what you did, the weights, your ratings and your note.
 
 ## How it works
@@ -152,16 +151,15 @@ src/
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving
-    views.js       Workout, Body, Log tabs      runner.js    running a workout
+    views.js       Workout and Log tabs      runner.js    running a workout
     run-view.js    the workout screen           audio.js     tones, voice, wake lock
     actions.js     button → handler lookup      actions-*.js the handlers: routines, exercises, the rest
     events.js      page-wide listeners
     sheets.js      sheets and form controls     sheet-*.js   one file per kind of sheet
-    drag.js, files.js, toast.js, updates.js, helpers.js, base.js, figure.js
+    drag.js, files.js, toast.js, updates.js, helpers.js, base.js
 ```
 
 - **State** lives in one object, `S` in `store.js` (the saved data, the open sheet, the running workout…), so every module reads and writes the same values. It's saved to `localStorage` (`workit:v1`). Saved and imported data is validated on load. Anything that can't be read is set aside under a `workit:v1:unreadable:*` key instead of being overwritten.
 - **Running a workout**: starting one snapshots the routine and compiles it into a flat list of timed steps (intro → get ready → work → rest …). `runner.js` walks that list with a wall-clock timer, so pause, back and resume-after-reload stay accurate. Tones are scheduled on the audio clock; editing a routine only changes future workouts.
 - **Built-in routines** are assembled as the engine loads: `seeds.js`, then the B days, then the Mobility Flow is added to each. Saved data from older versions is upgraded once in `validate.js`.
 - **Offline**: `sw.js` caches every file. Each release bumps the version (`src/engine/version.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`); `npm test` checks they agree and that every module is in the cache list. The app shows its version in ⋯ → Settings, and when a new one has downloaded a banner offers to reload into it.
-- `figure.js` draws the Body tab's muscle map (front and back) in SVG.

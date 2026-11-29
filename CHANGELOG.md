@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.19.0** | Nov 29, 2026 | Code reorganised into small modules (src/engine/ and src/app/). No change to how the app works. |
+| **1.20.0** | Nov 29, 2026 | Body tab removed (muscle drawings and muscles-worked counts). Workout and Log stay. |
+| 1.19.0 | Nov 29, 2026 | Code reorganised into small modules (src/engine/ and src/app/). No change to how the app works. |
 | 1.18.0 | Nov 28, 2026 | Tablet and landscape layouts: wider column and larger type on tablets, the Start button lined up with the list, and a side-by-side workout screen in landscape. Add exercise defaults to your first exercise block, not the Mobility Flow. |
 | 1.17.0 | Nov 27, 2026 | A voice announces the next exercise by name, using the best voice on your phone. Pick the voice and speed in Settings. |
 | 1.16.0 | Nov 26, 2026 | New Mobility Flow: 10 moves × 0:30 (Body Waves, Zen Swings, Arm Swings, Lymphatic Steps, Full Twists, March Claps, Squat Reaches, Down Up Dogs, Cossack Side Lunge, 90/90), in every routine. |

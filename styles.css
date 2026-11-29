@@ -6,9 +6,6 @@
   --muted: #6e6e73;
   --line: #e5e5ea;
   --faint: #f2f2f7;
-  --body: #c7c7cc;
-  --muscle: #d8d8dd;
-  --seam: #aeaeb2;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
   color-scheme: light dark;
 }
@@ -20,10 +17,7 @@
     --muted: #8e8e93;
     --line: #2c2c2e;
     --faint: #1c1c1e;
-    --body: #3a3a3c;
-    --muscle: #4a4a4e;
-    --seam: #2a2a2c;
-  }
+        }
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -116,12 +110,6 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1
 
 /* A circuit's exercises share a rule down the left, so the block reads as one round. */
 .circuit { border-left: 2px solid var(--line); padding-left: 14px; }
-
-
-.fig .body { fill: var(--body); }
-.fig .m { fill: var(--muscle); stroke: var(--seam); stroke-width: .9; stroke-linejoin: round; }
-.fig .m.on { fill: var(--fg); }
-.fig .m.was { fill: var(--muted); }
 
 .add-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; margin-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
 .add-row i { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--fg); display: grid; place-items: center; font-style: normal; font-size: 22px; font-weight: 300; line-height: 1; }
@@ -257,22 +245,6 @@ textarea:focus { border-color: var(--fg); }
 .results p span { color: var(--muted); font-variant-numeric: tabular-nums; flex: none; text-align: right; }
 .note { margin-top: 10px; font-size: 15px; white-space: pre-wrap; }
 
-/* ---------- body ---------- */
-
-.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-.figures figure { background: var(--faint); border-radius: 16px; padding: 16px 0 10px; text-align: center; }
-.figures svg { width: 80%; height: auto; display: inline-block; }
-.figures figcaption { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-.legend { display: flex; gap: 16px; margin-top: 12px; font-size: 12px; color: var(--muted); }
-.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-
-.mrow { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.mrow div { flex: 1; min-width: 0; }
-.mrow b { display: block; font-weight: 600; }
-.mrow span { font-size: 14px; color: var(--muted); }
-.mrow em { flex: none; font-style: normal; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.mrow em.zero { color: var(--muted); font-weight: 400; }
-
 /* ---------- toast ---------- */
 
 .toast {
@@ -347,7 +319,6 @@ textarea:focus { border-color: var(--fg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-
 
 /* ---------- library ---------- */
 
@@ -474,9 +445,7 @@ textarea:focus { border-color: var(--fg); }
   .sec-head h2 { font-size: 26px; }
   .btn.big { height: 64px; font-size: 20px; }
   .toast { font-size: 16px; }
-  .figures { gap: 20px; }
-  .figures svg { width: 70%; }
-  .chips { gap: 10px; }
+      .chips { gap: 10px; }
   .stats .stat b { font-size: 28px; }
 
   /* Workout screen: bigger type and timer. */

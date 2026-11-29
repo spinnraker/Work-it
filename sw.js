@@ -1,5 +1,5 @@
 // Offline support: serve the app shell from cache, refresh it in the background.
-const CACHE = 'workit-1.19.0'; // keep in step with VERSION in src/engine/version.js
+const CACHE = 'workit-1.20.0'; // keep in step with VERSION in src/engine/version.js
 const FILES = [
   './',
   'index.html',
@@ -31,7 +31,6 @@ const FILES = [
   'src/app/base.js',
   'src/app/drag.js',
   'src/app/events.js',
-  'src/app/figure.js',
   'src/app/files.js',
   'src/app/helpers.js',
   'src/app/main.js',

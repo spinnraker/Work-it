@@ -198,7 +198,7 @@ test('normalize keeps custom routines and their order, and migrates old data', (
   assert.equal(b.state.current, 'upper');
 });
 
-test('muscle report and week streak come from history', () => {
+test('week count and streak come from history', () => {
   const today = '2026-11-20'; // Friday
   const sess = (date, muscles, done = 3) => ({ date, status: 'completed', completionPct: 100, results: [{ section: 'block', muscles, done }] });
   const sessions = [
@@ -207,11 +207,6 @@ test('muscle report and week streak come from history', () => {
     sess('2026-11-10', ['chest']),
     sess('2026-11-12', ['quads']),
   ];
-  const r = E.muscleReport(sessions, today);
-  assert.equal(r.chest.week, 1);
-  assert.equal(r.chest.last, '2026-11-17');
-  assert.equal(r.chest.sets, 3);
-  assert.equal(r.biceps.last, null);
   assert.equal(E.weekCount(sessions, today), 2);
   assert.equal(E.weekStreak(sessions, today), 2);
 });
@@ -720,4 +715,7 @@ test('every app and engine module is in the offline cache list', () => {
     }
   }
   assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('src="src/app/main.js"'));
+  // And the other way round: a listed file that doesn't exist would stop the whole cache installing.
+  const listed = [...sw.matchAll(/^  '([^']+)',$/gm)].map((m) => m[1]).filter((f) => f !== './');
+  for (const f of listed) assert.ok(fs.existsSync(path.join(root, f)), `sw.js lists ${f}, which doesn't exist`);
 });
