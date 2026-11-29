@@ -14,7 +14,6 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 const preFlow = (d) => {
   const c = clone(d);
   c.blocks = c.blocks.filter((b) => !/^flow-/.test(b.id));
-  c.blocks.forEach((b) => { b.off = false; });
   return c;
 };
 const SEED = Object.fromEntries(Object.entries(E.SEED_DAYS).map(([k, v]) => [k, preFlow(v)]));
@@ -570,13 +569,12 @@ test('Mobility Flow: first block of every routine, replacing the old warm-ups', 
     const min = E.estimateSeconds(plan) / 60;
     assert.ok(min > 29 && min < 40, `${d.name}: ${min}`); // longer with the stretches always on
   }
-  // Old warm-up blocks are off (skipped) but still there.
-  const c = E.SEED_DAYS.conditioning.blocks.find((b) => b.name === 'Warm-up');
-  assert.equal(c.off, true);
-  assert.equal(c.items.length, 6);
-  assert.ok(!E.flatten(E.SEED_DAYS.conditioning).some((f) => f.item.name === 'Inchworm'));
-  assert.ok(E.flatten(E.SEED_DAYS.conditioning, { all: true }).some((f) => f.item.name === 'Inchworm'));
-  assert.equal(E.SEED_DAYS.mobility.blocks.find((b) => b.name === 'Movement Prep').off, true);
+  // Conditioning's Warm-up block and Mobility's Movement Prep run, right after the flow.
+  const names = (d) => [...new Set(E.flatten(d).filter((f) => f.section === 'block').map((f) => d.blocks[f.block].name))];
+  assert.deepEqual(names(E.SEED_DAYS.conditioning), ['Mobility Flow', 'Warm-up', 'Row', 'Conditioning', 'Strength']);
+  assert.deepEqual(names(E.SEED_DAYS.mobility).slice(0, 2), ['Mobility Flow', 'Movement Prep']);
+  assert.ok(E.flatten(E.SEED_DAYS.conditioning).some((f) => f.item.name === 'Inchworm'));
+  assert.ok(Object.values(E.SEED_DAYS).every((d) => d.blocks.every((b) => !('off' in b))), 'no on/off on blocks');
   // No halfway blip on the flow's 30 s moves; still there on 45 s intervals.
   const steps = E.buildPlan(E.SEED_DAYS.upper);
   const flat = E.flatten(E.SEED_DAYS.upper);
@@ -599,17 +597,15 @@ test('Mobility Flow is added once to saved routines, custom ones included', () =
   assert.equal(n.days['r-hotel'].blocks[1].items[0].name, 'TRX Row', 'your blocks stay, after the flow');
   assert.ok(n.days.upper.warmup.length === 3, 'warm-up stretches kept');
   assert.ok(E.flatten(n.days.upper).some((f) => f.section === 'warmup'), 'and they run');
-  assert.equal(n.days.conditioning.blocks.find((b) => b.id === 'c-warm').off, true);
+  assert.ok(E.flatten(n.days.conditioning).some((f) => f.item.name === 'Inchworm'), 'old warm-up block runs');
   // Item ids are unique within each routine.
   for (const d of Object.values(n.days)) {
     const ids = E.flatten(d, { all: true }).map((f) => f.item.id);
     assert.equal(new Set(ids).size, ids.length, d.name);
   }
-  // Loading again doesn't add a second flow; turning a block back on sticks.
-  n.days.conditioning.blocks.find((b) => b.id === 'c-warm').off = false;
+  // Loading again doesn't add a second flow.
   const again = E.normalize(clone(n)).state;
   assert.equal(again.days.upper.blocks.filter((b) => b.name === 'Mobility Flow').length, 1);
-  assert.equal(again.days.conditioning.blocks.find((b) => b.id === 'c-warm').off, false);
   // The flow's moves are in the library.
   assert.ok(E.library().some((x) => x.name === 'Down Up Dogs' && x.equipment === 'bodyweight'));
 });
@@ -619,10 +615,9 @@ test('1.16: saved flows get the new 10 moves, keeping their place and on/off', (
   s.seedVersion = 5;
   const old = ['Body Bounces', 'Trunk Twists', 'Body Waves', 'Full Twists', 'Arm Swings', 'Plié Squats', 'Deep Squat Reach', 'Down Up Dogs', 'Straddle', '90/90s', 'Runner’s Lunge Reach', 'Spinal Waves'];
   for (const d of Object.values(s.days)) d.blocks[0].items = old.map((name, k) => ({ id: `flow-${d.id}-o${k}`, name, kind: 'interval', seconds: 30, muscles: ['abs'] }));
-  // Moved further down and turned off in one routine; a custom routine with a flow too.
+  // Moved further down in one routine; a custom routine with a flow too.
   const lb = s.days['lower-b'];
   lb.blocks.push(lb.blocks.shift());
-  lb.blocks[lb.blocks.length - 1].off = true;
   s.days['r-hotel'] = { id: 'r-hotel', name: 'Hotel TRX', warmupOn: false, cooldownOn: true, warmup: [], cooldown: [], blocks: [
     { id: 'flow-r-hotel', name: 'Mobility Flow', rounds: 1, rest: 0, roundRest: 0, items: old.slice(0, 3).map((name, k) => ({ id: `x${k}`, name, kind: 'interval', seconds: 30, muscles: ['abs'] })) },
     { id: 'h', rounds: 2, items: [{ id: 'h1', name: 'TRX Row', kind: 'interval', seconds: 45, muscles: ['lats'] }] }] };
@@ -638,7 +633,6 @@ test('1.16: saved flows get the new 10 moves, keeping their place and on/off', (
   }
   const nlb = n.days['lower-b'];
   assert.ok(/^flow-/.test(nlb.blocks[nlb.blocks.length - 1].id), 'kept its place');
-  assert.equal(nlb.blocks[nlb.blocks.length - 1].off, true, 'kept off');
   assert.equal(n.days['r-hotel'].blocks[1].items[0].name, 'TRX Row');
   // Later loads leave a flow you've edited alone.
   n.days.upper.blocks[0].items[0].seconds = 45;
@@ -741,4 +735,19 @@ test('warm-up and cool-down stretches always run: no on/off', () => {
     const min = E.estimateSeconds(E.buildPlan(d)) / 60;
     assert.ok(min > 29 && min < 40, `${d.name}: ${min}`);
   }
+});
+
+test('blocks have no on/off: saved blocks that were off run again', () => {
+  // Saved by 1.21: Conditioning's Warm-up block and Mobility's Movement Prep off.
+  const s = clone(E.freshState());
+  s.days.conditioning.blocks.find((b) => b.id === 'c-warm').off = true;
+  s.days.mobility.blocks.find((b) => b.id === 'm-prep').off = true;
+  const n = E.normalize(s).state;
+  for (const d of [n.days.conditioning, n.days.mobility]) assert.ok(d.blocks.every((b) => !('off' in b)), d.name);
+  const run = (d) => new Set(E.flatten(d).map((f) => f.item.name));
+  assert.ok(run(n.days.conditioning).has('Inchworm') && run(n.days.conditioning).has('Easy Row'));
+  assert.ok(run(n.days.mobility).has('Full Breaths'));
+  const min = (d) => E.estimateSeconds(E.buildPlan(d)) / 60;
+  assert.ok(min(n.days.conditioning) > 35 && min(n.days.conditioning) < 38, String(min(n.days.conditioning)));
+  assert.ok(min(n.days.mobility) > 33 && min(n.days.mobility) < 36, String(min(n.days.mobility)));
 });

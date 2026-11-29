@@ -23,7 +23,6 @@ export function cleanBlock(b, counter) {
   return {
     id: str(b.id) || `b-${rid()}`,
     name: str(b.name).trim().slice(0, 40),
-    off: b.off === true, // kept, but skipped in the workout
     rounds: int(b.rounds, 1, 10, 3),
     rest: int(b.rest, 0, 300, 15),
     roundRest: int(b.roundRest, 0, 600, 30),

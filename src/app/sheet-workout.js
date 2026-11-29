@@ -15,8 +15,6 @@ export function blockSheet() {
   return `<div class="sheet-top"><button data-action="close">Cancel</button><button class="done" data-action="save-block">Save</button></div>
     <h1 id="sheet-title" class="detail-name" tabindex="-1">${esc(x.name.trim() || `Block ${S.sheet.b + 1}`)}</h1>
     <p class="lead">${n > 1 ? `A circuit: each of the ${n} exercises once per round.` : 'One exercise, repeated each round.'}</p>
-    <div class="field"><span>Include in workout</span>${seg('block-on', x.off ? 'off' : 'on', [['on', 'On'], ['off', 'Off']])}
-      ${x.off ? '<p class="hint">Kept here but skipped when you start the workout.</p>' : ''}</div>
     <label class="field"><span>Name</span><input type="text" data-field="name" value="${esc(x.name)}" placeholder="Timed intervals" maxlength="40" autocomplete="off"></label>
     <div class="field"><span>Rounds</span>${stepper('rounds', x.rounds, 'rounds', 1, 8)}</div>
     ${n > 1 ? `<div class="field"><span>Rest between exercises</span>${stepper('rest', x.rest, 'rest', 0, 60, (v) => (v ? E.clock(v) : 'None'))}</div>` : ''}

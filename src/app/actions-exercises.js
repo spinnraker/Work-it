@@ -72,11 +72,6 @@ export function setSeg(field, value) {
     }
     return;
   }
-  if (S.sheet.type === 'block' && field === 'block-on') {
-    S.sheet.draft.off = value === 'off';
-    renderSheet();
-    return;
-  }
   if (S.sheet.type === 'review') {
     const s = S.state.sessions.find((x) => x.id === S.sheet.id);
     const rated = s.results.filter((r) => r.section === 'block' && r.done > 0);
@@ -115,8 +110,8 @@ export const exerciseActions = {
     toast(`${it.name}: ${it.weight ? E.lb(it.weight) : E.clock(it.seconds)}`);
   },
   add() {
-    // Default to the first block that's on and isn't the Mobility Flow.
-    const k = day().blocks.findIndex((bl) => !bl.off && !/^flow-/.test(bl.id));
+    // Default to the first block that isn't the Mobility Flow.
+    const k = day().blocks.findIndex((bl) => !/^flow-/.test(bl.id));
     const dest = k >= 0 ? `b${k}` : 'new';
     openLibrary('add', { ...destTo(dest), dest });
   },
@@ -155,7 +150,7 @@ export const exerciseActions = {
   block({ b }) {
     const bl = day().blocks[b];
     const secs = bl.items.map((x) => x.seconds);
-    openSheet({ type: 'block', b, draft: { name: bl.name || '', off: !!bl.off, rounds: bl.rounds, rest: bl.rest, roundRest: bl.roundRest, allSeconds: secs[0] || 45, allTouched: false } });
+    openSheet({ type: 'block', b, draft: { name: bl.name || '', rounds: bl.rounds, rest: bl.rest, roundRest: bl.roundRest, allSeconds: secs[0] || 45, allTouched: false } });
   },
   section({ ds }) {
     openSheet({ type: 'section', sec: ds.sec });
@@ -224,7 +219,6 @@ export const exerciseActions = {
     const bl = day().blocks[S.sheet.b];
     const x = S.sheet.draft;
     bl.name = x.name.trim().slice(0, 40);
-    bl.off = !!x.off;
     bl.rounds = x.rounds;
     bl.rest = x.rest;
     bl.roundRest = x.roundRest;

@@ -6,7 +6,7 @@ import './b-days.js'; // the B days must exist before the flow is added to every
 // ---------- Mobility Flow: the warm-up for every routine ----------
 //
 // 10 moves × 30 s, one round, no rest. It's the first block of every
-// routine and replaces the old warm-up blocks, which are turned off but kept. Warm-up and cool-down stretches always run.
+// routine. Everything in a routine always runs: there's no on/off.
 
 export const FLOW = [
   ['body-waves', 'Body Waves', ['abs', 'lower-back'], 'Roll a wave down the body: chest forward, then belly, then hips. Smooth and loose.'],
@@ -30,18 +30,13 @@ export function flowBlock(dayId) {
   };
 }
 
-// Blocks that were a routine's warm-up before the flow took over.
-export const OLD_WARMUP_BLOCKS = new Set(['c-warm', 'm-prep']);
-
 /**
- * Put the Mobility Flow first in a routine and turn its old warm-up off
- * (the built-in warm-up blocks). Nothing is deleted.
- * Does nothing if the routine already has the flow. Returns true if changed.
+ * Put the Mobility Flow first in a routine. Does nothing if the routine
+ * already has the flow. Returns true if changed.
  */
 export function addFlow(day) {
   if (day.blocks.some((b) => /^flow-/.test(b.id))) return false;
   day.blocks.unshift(flowBlock(day.id));
-  for (const b of day.blocks) if (OLD_WARMUP_BLOCKS.has(b.id)) b.off = true;
   return true;
 }
 

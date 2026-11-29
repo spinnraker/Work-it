@@ -86,10 +86,10 @@ export function workoutView(t) {
   const d = day();
   const st = E.dayStats(d);
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
-  const blocks = d.blocks.map((b, bi) => `<div class="block ${b.off ? 'off' : ''}">
-      <div class="sec-head"><h3>${esc(blockLabel(b))}${b.off ? ' · Off' : ''}</h3>
+  const blocks = d.blocks.map((b, bi) => `<div class="block">
+      <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>
         ${moreBtn(`data-action="block" data-b="${bi}"`, `Block ${bi + 1} options`)}</div>
-      ${b.off ? `<p class="off-note">${plural(b.items.length, 'exercise')} kept. ⋯ to turn back on.</p>` : `<div class="circuit reorder">${b.items.map((it, i) => row(it, 'block', bi, i, b.rounds, b.items.length)).join('') || '<p class="hint" style="padding-bottom:12px">Empty block. Add an exercise to it.</p>'}</div>`}
+      <div class="circuit reorder">${b.items.map((it, i) => row(it, 'block', bi, i, b.rounds, b.items.length)).join('') || '<p class="hint" style="padding-bottom:12px">Empty block. Add an exercise to it.</p>'}</div>
     </div>`).join('');
   return `<div class="date">${esc(longDate(t))}</div>
     <div class="day-head"><h1>${esc(d.name)}</h1>

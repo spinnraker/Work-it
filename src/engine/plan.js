@@ -28,10 +28,9 @@ export function describe(item, rounds) {
 
 /** Every exercise in a day in workout order, tagged with where it sits. */
 export function flatten(day, opts = {}) {
-  const all = opts.all === true;
   const out = [];
   day.warmup.forEach((it) => out.push({ item: it, section: 'warmup', block: -1, rounds: it.sets }));
-  day.blocks.forEach((b, bi) => { if (all || !b.off) b.items.forEach((it) => out.push({ item: it, section: 'block', block: bi, rounds: b.rounds })); });
+  day.blocks.forEach((b, bi) => b.items.forEach((it) => out.push({ item: it, section: 'block', block: bi, rounds: b.rounds })));
   day.cooldown.forEach((it) => out.push({ item: it, section: 'cooldown', block: -1, rounds: it.sets }));
   return out;
 }
