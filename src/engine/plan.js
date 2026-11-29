@@ -30,9 +30,9 @@ export function describe(item, rounds) {
 export function flatten(day, opts = {}) {
   const all = opts.all === true;
   const out = [];
-  if (all || day.warmupOn) day.warmup.forEach((it) => out.push({ item: it, section: 'warmup', block: -1, rounds: it.sets }));
+  day.warmup.forEach((it) => out.push({ item: it, section: 'warmup', block: -1, rounds: it.sets }));
   day.blocks.forEach((b, bi) => { if (all || !b.off) b.items.forEach((it) => out.push({ item: it, section: 'block', block: bi, rounds: b.rounds })); });
-  if (all || day.cooldownOn) day.cooldown.forEach((it) => out.push({ item: it, section: 'cooldown', block: -1, rounds: it.sets }));
+  day.cooldown.forEach((it) => out.push({ item: it, section: 'cooldown', block: -1, rounds: it.sets }));
   return out;
 }
 
@@ -130,7 +130,7 @@ export function estimateSeconds(steps) {
 }
 
 export function sectionSeconds(day, section, repSeconds = 3) {
-  const d = { ...day, warmupOn: section === 'warmup', cooldownOn: section === 'cooldown', blocks: section === 'block' ? day.blocks : [] };
+  const d = { ...day, warmup: section === 'warmup' ? day.warmup : [], cooldown: section === 'cooldown' ? day.cooldown : [], blocks: section === 'block' ? day.blocks : [] };
   return estimateSeconds(buildPlan(d, { repSeconds }));
 }
 

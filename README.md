@@ -44,7 +44,7 @@ Works on phones and tablets, portrait or landscape (on its side the workout scre
 
 If you already had the app, Conditioning is added once to the end of your routines; delete it and it stays deleted. Set kettlebell weights with ⋯ on each move.
 
-**Mobility Flow** is the first block of every routine (yours too) and is the warm-up: 10 moves × 0:30, one round, no rest (about 5 minutes). Body Waves · Zen Swings · Arm Swings · Lymphatic Steps · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. The old warm-ups are turned off, not deleted: the warm-up stretches (⋯ on Warm-up), Conditioning’s Warm-up block and Mobility’s Movement Prep (⋯ on the block → Include in workout). With the flow, routines run about 30–35 minutes.
+**Mobility Flow** is the first block of every routine (yours too): 10 moves × 0:30, one round, no rest (about 5 minutes). Body Waves · Zen Swings · Arm Swings · Lymphatic Steps · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Warm-up and cool-down stretches always run: a workout goes warm-up stretches → Mobility Flow → intervals → cool-down. Conditioning’s old Warm-up block and Mobility’s Movement Prep are turned off, not deleted (⋯ on the block → Include in workout). Routines run about 30–38 minutes.
 
 **Upper Body Day B** and **Lower Body Day B**: same shape as the A days, different moves, for variety. Alternate them with the A days.
 
@@ -114,7 +114,7 @@ Editing an exercise shows the weight you used last time.
 - **⋯ on an exercise**: name, muscles, interval length, weight (or sets, hold, reps and sides for stretches), a one-line form cue, move up/down, remove, or **Swap for another exercise** (opens the library on the same muscle; the new one keeps the spot and interval length).
 - **Drag ≡** on an exercise to reorder it within its block, warm-up or cool-down. The page scrolls when you drag near the top or bottom. With a keyboard, focus ≡ and use the arrow keys.
 - **⋯ on a block**: turn it on or off (off blocks are kept but skipped), a name ("Strength", "Row"), rounds, rest between exercises, rest between rounds, set every interval in the block at once, move or delete the block.
-- **⋯ on Warm-up / Cool-down**: turn it off for the workout, add a stretch.
+- **⋯ on Warm-up / Cool-down**: add a stretch. Stretches always run; remove one with ⋯ on the stretch.
 - **Add exercise** opens the exercise library. Choose where it goes (warm-up, a block, a new block, or cool-down), then tap as many as you want. Or **Make your own**.
 
 ## Exercise library

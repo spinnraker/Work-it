@@ -19,8 +19,6 @@ export const block = (id, items) => ({ id, rounds: 3, rest: 15, roundRest: 30, i
 SEED_DAYS['upper-b'] = {
   id: 'upper-b',
   name: 'Upper Body Day B',
-  warmupOn: true,
-  cooldownOn: true,
   warmup: [
     fromLib('ub', 'Forward Arm Circle'),
     fromLib('ub', 'Thread the Needle', { sets: 2, seconds: 15 }),
@@ -53,8 +51,6 @@ SEED_DAYS['upper-b'] = {
 SEED_DAYS['lower-b'] = {
   id: 'lower-b',
   name: 'Lower Body Day B',
-  warmupOn: true,
-  cooldownOn: true,
   warmup: [
     fromLib('lb', 'Leg Swing'),
     fromLib('lb', 'World’s Greatest Stretch'),

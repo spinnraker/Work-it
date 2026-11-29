@@ -72,18 +72,9 @@ export function trendText(it, dir = it.trend) {
 
 export function stretchSection(sec) {
   const d = day();
-  const on = sec === 'warmup' ? d.warmupOn : d.cooldownOn;
   const items = d[sec];
   if (!items.length) return '';
   const secs = E.sectionSeconds(d, sec, S.state.settings.repSeconds);
-  if (!on) {
-    // Off: one line instead of a greyed-out list.
-    return `<section class="sec off collapsed">
-      <div class="sec-head"><h3>${SEC_NAME[sec]} · Off</h3>
-        ${moreBtn(`data-action="section" data-sec="${sec}"`, `${SEC_NAME[sec]} options`)}</div>
-      <p class="off-note">${plural(items.length, 'stretch').replace('stretchs', 'stretches')} kept. ⋯ to turn back on.</p>
-    </section>`;
-  }
   return `<section class="sec">
     <div class="sec-head"><h2>${SEC_NAME[sec]}</h2><span class="sec-time">+${Math.max(1, Math.round(secs / 60))}m</span>
       ${moreBtn(`data-action="section" data-sec="${sec}"`, `${SEC_NAME[sec]} options`)}</div>

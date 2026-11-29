@@ -33,12 +33,9 @@ export function blockSheet() {
 // ----- warm-up / cool-down -----
 
 export function sectionSheet() {
-  const d = day();
-  const on = S.sheet.sec === 'warmup' ? d.warmupOn : d.cooldownOn;
   return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>
     <h1 id="sheet-title" class="detail-name" tabindex="-1">${SEC_NAME[S.sheet.sec]}</h1>
-    <p class="lead">${S.sheet.sec === 'warmup' ? 'Stretches before the intervals.' : 'Stretches after the workout, picked for the muscles this day works.'}</p>
-    <div class="field"><span>Include in workout</span>${seg('section-on', on ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>
+    <p class="lead">${S.sheet.sec === 'warmup' ? 'Stretches before the intervals. Always part of the workout.' : 'Stretches after the workout, picked for the muscles this day works. Always part of the workout.'}</p>
     <div class="form-actions"><button class="btn ghost block" data-action="add-to" data-value="${S.sheet.sec}">Add a stretch</button></div>`;
 }
 

@@ -15,7 +15,6 @@ const preFlow = (d) => {
   const c = clone(d);
   c.blocks = c.blocks.filter((b) => !/^flow-/.test(b.id));
   c.blocks.forEach((b) => { b.off = false; });
-  c.warmupOn = true;
   return c;
 };
 const SEED = Object.fromEntries(Object.entries(E.SEED_DAYS).map(([k, v]) => [k, preFlow(v)]));
@@ -43,8 +42,8 @@ test('describe matches the app’s wording', () => {
 
 test('a block runs as a circuit: every exercise once per round', () => {
   const day = clone(SEED.upper);
-  day.warmupOn = false;
-  day.cooldownOn = false;
+  day.warmup = [];
+  day.cooldown = [];
   day.blocks = [day.blocks[0]];
   const steps = E.buildPlan(day);
   const work = steps.filter((s) => s.kind === 'work');
@@ -64,7 +63,7 @@ test('a block runs as a circuit: every exercise once per round', () => {
 test('stretches with sides run left then right', () => {
   const day = clone(SEED.lower);
   day.blocks = [];
-  day.cooldownOn = false;
+  day.cooldown = [];
   const steps = E.buildPlan(day);
   const flat = E.flatten(day);
   const lunge = steps.filter((s) => s.kind === 'work' && flat[s.ex].item.id === 'lunge-ankle-grab');
@@ -75,7 +74,7 @@ test('stretches with sides run left then right', () => {
 test('dynamic stretches are paced by reps', () => {
   const day = clone(SEED.upper);
   day.blocks = [];
-  day.cooldownOn = false;
+  day.cooldown = [];
   const steps = E.buildPlan(day, { repSeconds: 3 });
   const flat = E.flatten(day);
   const circle = steps.find((s) => s.kind === 'work' && flat[s.ex].item.kind === 'dynamic');
@@ -85,8 +84,8 @@ test('dynamic stretches are paced by reps', () => {
 test('turning the warm-up or cool-down off removes it from the plan', () => {
   const day = clone(SEED.upper);
   const full = E.buildPlan(day).length;
-  day.warmupOn = false;
-  day.cooldownOn = false;
+  day.warmup = [];
+  day.cooldown = [];
   const plan = E.buildPlan(day);
   assert.ok(plan.length < full);
   assert.ok(plan.every((s) => s.section === 'block'));
@@ -564,13 +563,12 @@ test('Mobility Flow: first block of every routine, replacing the old warm-ups', 
     assert.equal(f.rest, 0);
     assert.deepEqual(f.items.map((x) => x.seconds), new Array(10).fill(30));
     assert.deepEqual(f.items.map((x) => x.name), ['Body Waves', 'Zen Swings', 'Arm Swings', 'Lymphatic Steps', 'Full Twists', 'March Claps', 'Squat Reaches', 'Down Up Dogs', 'Cossack Side Lunge', '90/90']);
-    assert.equal(d.warmupOn, false, `${d.name}: warm-up stretches off`);
-    assert.ok(d.warmup.length === 0 || d.warmup.every((x) => x.name), 'old warm-up kept');
+    assert.ok(!('warmupOn' in d) && !('cooldownOn' in d), `${d.name}: no on/off for stretches`);
     const plan = E.buildPlan(d);
     const flat = E.flatten(d);
-    assert.equal(flat[plan.find((x) => x.kind === 'work').ex].item.name, 'Body Waves', 'the flow runs first');
+    assert.equal(flat[plan.find((x) => x.kind === 'work' && x.section === 'block').ex].item.name, 'Body Waves', 'the flow is the first block (after any warm-up stretches)');
     const min = E.estimateSeconds(plan) / 60;
-    assert.ok(min > 29 && min < 36, `${d.name}: ${min}`);
+    assert.ok(min > 29 && min < 40, `${d.name}: ${min}`); // longer with the stretches always on
   }
   // Old warm-up blocks are off (skipped) but still there.
   const c = E.SEED_DAYS.conditioning.blocks.find((b) => b.name === 'Warm-up');
@@ -597,10 +595,10 @@ test('Mobility Flow is added once to saved routines, custom ones included', () =
   for (const d of Object.values(n.days)) {
     assert.equal(d.blocks[0].name, 'Mobility Flow', d.name);
     assert.equal(d.blocks.filter((b) => b.name === 'Mobility Flow').length, 1);
-    assert.equal(d.warmupOn, false);
   }
   assert.equal(n.days['r-hotel'].blocks[1].items[0].name, 'TRX Row', 'your blocks stay, after the flow');
   assert.ok(n.days.upper.warmup.length === 3, 'warm-up stretches kept');
+  assert.ok(E.flatten(n.days.upper).some((f) => f.section === 'warmup'), 'and they run');
   assert.equal(n.days.conditioning.blocks.find((b) => b.id === 'c-warm').off, true);
   // Item ids are unique within each routine.
   for (const d of Object.values(n.days)) {
@@ -668,8 +666,10 @@ test('voice: announces what is next, at the right moments', () => {
   const ctx = { item: (ex) => flat[ex].item, blockName: (bi) => d.blocks[bi].name };
   const say = (i, el = 0) => E.stepSpeech(steps, i, el, ctx);
   const idx = (pred) => steps.findIndex(pred);
-  // Block intro: the flow and its first move.
-  assert.deepEqual(say(0), [{ at: 0, text: 'Mobility Flow. First up: Body Waves.' }]);
+  // The warm-up stretches come first, then the flow's block intro.
+  assert.deepEqual(say(0), [{ at: 0, text: 'Warm-up. First up: Chest Expansion.' }]);
+  const flowIntro = idx((s) => s.kind === 'intro' && s.section === 'block');
+  assert.deepEqual(say(flowIntro), [{ at: 0, text: 'Mobility Flow. First up: Body Waves.' }]);
   // Back-to-back flow moves: 6 s before the switch.
   const bw = idx((s) => s.kind === 'work' && flat[s.ex].item.name === 'Body Waves');
   assert.deepEqual(say(bw), [{ at: 24, text: 'Next: Zen Swings.' }]);
@@ -718,4 +718,27 @@ test('every app and engine module is in the offline cache list', () => {
   // And the other way round: a listed file that doesn't exist would stop the whole cache installing.
   const listed = [...sw.matchAll(/^  '([^']+)',$/gm)].map((m) => m[1]).filter((f) => f !== './');
   for (const f of listed) assert.ok(fs.existsSync(path.join(root, f)), `sw.js lists ${f}, which doesn't exist`);
+});
+
+test('warm-up and cool-down stretches always run: no on/off', () => {
+  // Saved by 1.20 with both sections switched off.
+  const s = clone(E.freshState());
+  for (const d of Object.values(s.days)) { d.warmupOn = false; d.cooldownOn = false; }
+  const n = E.normalize(s).state;
+  const up = n.days.upper;
+  assert.ok(!('warmupOn' in up) && !('cooldownOn' in up), 'the switch is gone from saved data');
+  const sections = new Set(E.flatten(up).map((f) => f.section));
+  assert.ok(sections.has('warmup') && sections.has('cooldown'), 'both run again');
+  const steps = E.buildPlan(up);
+  const flat = E.flatten(up);
+  assert.equal(steps.find((x) => x.kind === 'work').section, 'warmup', 'stretches come first, then the flow');
+  assert.equal(flat[steps.filter((x) => x.kind === 'work').at(-1).ex].item.name, 'Child’s Pose', 'and the cool-down last');
+  // Section times are still worked out per section.
+  assert.ok(E.sectionSeconds(up, 'warmup') > 60);
+  assert.ok(E.sectionSeconds(up, 'cooldown') > 60);
+  // Every built-in routine with stretches now runs them; lengths grow accordingly.
+  for (const d of Object.values(E.SEED_DAYS)) {
+    const min = E.estimateSeconds(E.buildPlan(d)) / 60;
+    assert.ok(min > 29 && min < 40, `${d.name}: ${min}`);
+  }
 });

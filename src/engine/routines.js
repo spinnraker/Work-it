@@ -29,7 +29,7 @@ export function newRoutine(name, from, taken) {
     return copy;
   }
   return {
-    id, name: clean, warmupOn: true, cooldownOn: true,
+    id, name: clean,
     warmup: [], blocks: [{ id: newId('b'), rounds: 3, rest: 15, roundRest: 30, items: [] }], cooldown: [],
   };
 }

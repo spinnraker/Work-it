@@ -29,8 +29,6 @@ export const SEED_DAYS = {
   upper: {
     id: 'upper',
     name: 'Upper Body Day',
-    warmupOn: true,
-    cooldownOn: true,
     warmup: [
       S('chest-expansion', 'Chest Expansion', ['chest'], 'static', { cue: 'Clasp hands behind you, squeeze shoulder blades, lift the chest.' }),
       S('bench-t-spine', 'Bench T-Spine Stretch', ['lats'], 'static', { cue: 'Kneel, elbows on a bench, hands together. Sink the chest toward the floor.' }),
@@ -71,8 +69,6 @@ export const SEED_DAYS = {
   lower: {
     id: 'lower',
     name: 'Lower Body Day',
-    warmupOn: true,
-    cooldownOn: true,
     warmup: [
       S('lunge-ankle-grab', 'Lunge with Ankle Grab', ['quads'], 'static', { sides: 'each', cue: 'Low lunge, back knee down. Reach back for the back ankle.' }),
       S('bird-dog', 'Bird Dog', ['abs'], 'dynamic', { cue: 'On hands and knees, reach opposite arm and leg long. Keep hips level.' }),
@@ -107,8 +103,6 @@ export const SEED_DAYS = {
   conditioning: {
     id: 'conditioning',
     name: 'Conditioning',
-    warmupOn: true,
-    cooldownOn: true,
     warmup: [],
     blocks: [
       {
@@ -155,8 +149,6 @@ export const SEED_DAYS = {
   mobility: {
     id: 'mobility',
     name: 'Mobility',
-    warmupOn: true,
-    cooldownOn: true,
     warmup: [],
     blocks: [
       {

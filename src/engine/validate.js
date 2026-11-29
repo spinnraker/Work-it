@@ -44,8 +44,6 @@ export function cleanDay(d, id, counter, fallbackName = 'Routine') {
   return {
     id,
     name: str(d.name).trim().slice(0, 60) || fallbackName,
-    warmupOn: d.warmupOn !== false,
-    cooldownOn: d.cooldownOn !== false,
     warmup: cleanStretches(d.warmup, counter),
     blocks: Array.isArray(d.blocks) ? d.blocks.map((b) => cleanBlock(b, counter)).filter(Boolean) : [],
     cooldown: cleanStretches(d.cooldown, counter),

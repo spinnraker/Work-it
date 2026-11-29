@@ -77,14 +77,6 @@ export function setSeg(field, value) {
     renderSheet();
     return;
   }
-  if (S.sheet.type === 'section') {
-    const d = day();
-    if (S.sheet.sec === 'warmup') d.warmupOn = value === 'on';
-    else d.cooldownOn = value === 'on';
-    save();
-    renderSheet();
-    return;
-  }
   if (S.sheet.type === 'review') {
     const s = S.state.sessions.find((x) => x.id === S.sheet.id);
     const rated = s.results.filter((r) => r.section === 'block' && r.done > 0);
