@@ -1,0 +1,211 @@
+// The built-in routines (A days, Conditioning, Mobility) and seed versions.
+
+// ---------- seed data ----------
+
+// kind: 'static' (hold, sets × seconds), 'dynamic' (sets × reps, auto-paced),
+// 'interval' (seconds of work per round, inside a block).
+export const S = (id, name, muscles, kind, extra) => ({
+  id, name, muscles, kind,
+  sets: 2, seconds: 15, reps: 8, weight: null, sides: 'none', cue: '', trend: null,
+  ...extra,
+});
+// Rowing machine (in place of running: there's a rower, not a run).
+export const ROW_EASY = {
+  id: 'row-easy', name: 'Easy Row', muscles: ['quads', 'lats'], kind: 'interval', sets: 2, seconds: 90, reps: 8, weight: null, sides: 'none', trend: null,
+  cue: 'Easy pace, about 20 strokes a minute. Legs, lean back, then arms.', equipment: 'rower',
+};
+export const ROW_STEADY = {
+  id: 'row', name: 'Row', muscles: ['quads', 'glutes', 'lats'], kind: 'interval', sets: 2, seconds: 420, reps: 8, weight: null, sides: 'none', trend: null,
+  cue: 'Steady pace you can hold, about 24–26 strokes a minute. Note your distance at the end.', equipment: 'rower',
+};
+
+// Mobility moves: timed intervals with no equipment (mat optional).
+export const M = (id, name, muscles, seconds, cue) => ({
+  id, name, muscles, kind: 'interval', sets: 2, seconds, reps: 8, weight: null, sides: 'none', cue, trend: null, equipment: 'bodyweight',
+});
+export const I = (id, name, muscles, weight, cue, extra) => S(id, name, muscles, 'interval', { seconds: 45, weight, cue, ...extra });
+
+export const SEED_DAYS = {
+  upper: {
+    id: 'upper',
+    name: 'Upper Body Day',
+    warmupOn: true,
+    cooldownOn: true,
+    warmup: [
+      S('chest-expansion', 'Chest Expansion', ['chest'], 'static', { cue: 'Clasp hands behind you, squeeze shoulder blades, lift the chest.' }),
+      S('bench-t-spine', 'Bench T-Spine Stretch', ['lats'], 'static', { cue: 'Kneel, elbows on a bench, hands together. Sink the chest toward the floor.' }),
+      S('backward-arm-circle', 'Backward Arm Circle', ['shoulders'], 'dynamic', { cue: 'Arms straight out to the sides. Slow circles backward, getting bigger.' }),
+    ],
+    blocks: [
+      {
+        id: 'u-b1', rounds: 3, rest: 15, roundRest: 30,
+        items: [
+          I('pull-up', 'Pull Up', ['lats'], null, 'Full hang to chin over the bar. Use a band or jump and lower slowly if needed.'),
+          I('db-bicep-curl', 'Dumbbell Bicep Curl', ['biceps'], 15, 'Elbows pinned to your sides. Lower slowly.'),
+          I('db-bench-press', 'Dumbbell Bench Press', ['chest'], 17.5, 'Feet planted, shoulder blades squeezed. Press up over the chest.'),
+          I('side-lateral-front-raise', 'Side Laterals to Front Raise', ['shoulders'], 5, 'Raise to the sides to shoulder height, lower, then raise to the front.'),
+        ],
+      },
+      {
+        id: 'u-b2', rounds: 3, rest: 15, roundRest: 30,
+        items: [
+          I('db-kickback', 'Dumbbell Kickbacks', ['triceps'], 10, 'Hinge forward, upper arm still. Straighten the elbow all the way back.'),
+        ],
+      },
+      {
+        id: 'u-b3', rounds: 3, rest: 15, roundRest: 30,
+        items: [
+          I('plank', 'Plank', ['abs'], null, 'Forearms down, body in one line. Squeeze glutes, breathe.'),
+          I('cat-cow', 'Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop. Move with your breath.'),
+        ],
+      },
+    ],
+    // After-workout stretches, chosen for the muscles this day works.
+    cooldown: [
+      S('doorway-chest', 'Doorway Chest Stretch', ['chest'], 'static', { sets: 1, seconds: 30, cue: 'Forearms on the door frame at shoulder height. Step through gently.' }),
+      S('cross-body-shoulder', 'Cross-Body Shoulder Stretch', ['shoulders'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'Pull one arm across the chest with the other hand. Shoulder down.' }),
+      S('overhead-triceps', 'Overhead Triceps Stretch', ['triceps'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'Hand down the middle of your back, other hand eases the elbow back.' }),
+      S('childs-pose', 'Child’s Pose', ['lats', 'lower-back'], 'static', { sets: 1, seconds: 45, cue: 'Knees wide, hips to heels, arms long. Breathe into your back.' }),
+    ],
+  },
+  lower: {
+    id: 'lower',
+    name: 'Lower Body Day',
+    warmupOn: true,
+    cooldownOn: true,
+    warmup: [
+      S('lunge-ankle-grab', 'Lunge with Ankle Grab', ['quads'], 'static', { sides: 'each', cue: 'Low lunge, back knee down. Reach back for the back ankle.' }),
+      S('bird-dog', 'Bird Dog', ['abs'], 'dynamic', { cue: 'On hands and knees, reach opposite arm and leg long. Keep hips level.' }),
+    ],
+    blocks: [
+      {
+        id: 'l-b1', rounds: 3, rest: 15, roundRest: 30,
+        items: [
+          I('db-lunge', 'Dumbbell Lunge', ['quads'], 5, 'Step forward, both knees to 90°. Push back up through the front heel.'),
+          I('single-leg-kickback', 'Single Leg Kickback', ['glutes'], null, 'On hands and knees, kick one heel up to the ceiling. Switch halfway.'),
+          I('reverse-lunge', 'Reverse Lunge', ['quads'], null, 'Step back, lower the back knee, drive up through the front foot.'),
+          I('standing-hip-abduction', 'Standing Hip Abduction', ['abductors'], null, 'Stand tall, lift one leg out to the side without leaning. Switch halfway.'),
+        ],
+      },
+      {
+        id: 'l-b2', rounds: 3, rest: 15, roundRest: 30,
+        items: [
+          I('trx-squat', 'TRX Squat', ['quads'], null, 'Hold the straps, sit back to a deep squat, stand tall.'),
+          I('plank', 'Plank', ['abs'], null, 'Forearms down, body in one line. Squeeze glutes, breathe.'),
+          I('cat-cow', 'Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop. Move with your breath.'),
+        ],
+      },
+    ],
+    cooldown: [
+      S('standing-quad', 'Standing Quad Stretch', ['quads'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'Heel to glute, knees together, hips forward. Hold a wall if needed.' }),
+      S('figure-four', 'Figure-Four Stretch', ['glutes'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'On your back, ankle over the opposite knee. Pull the thigh toward you.' }),
+      S('seated-hip-crossover', 'Seated Hip Cross-Over', ['abductors'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'Sit tall, cross one foot over the straight leg and hug the knee across.' }),
+      S('knees-to-chest', 'Knees to Chest', ['lower-back'], 'static', { sets: 1, seconds: 45, cue: 'On your back, hug both knees in. Let the low back relax into the floor.' }),
+    ],
+  },
+  // A 30-minute hybrid day: warm-up, run, AMRAP, kettlebell strength, cool-down.
+  conditioning: {
+    id: 'conditioning',
+    name: 'Conditioning',
+    warmupOn: true,
+    cooldownOn: true,
+    warmup: [],
+    blocks: [
+      {
+        id: 'c-warm', name: 'Warm-up', rounds: 1, rest: 0, roundRest: 0,
+        items: [
+          I('inchworm-move', 'Inchworm', ['hamstrings', 'abs'], null, 'Fold forward, walk hands out to a plank, walk back up.', { seconds: 40, equipment: 'bodyweight' }),
+          I('push-up-down-dog', 'Push-Up to Downward Dog', ['chest', 'shoulders'], null, 'One push-up, then push hips up and back into downward dog.', { seconds: 40, equipment: 'bodyweight' }),
+          I('tabletop-cat-cow', 'Tabletop Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop.', { seconds: 40, equipment: 'bodyweight' }),
+          I('alt-worlds-greatest', 'Alt. World’s Greatest Stretch', ['quads', 'hamstrings'], null, 'Lunge, elbow to the instep, rotate the arm to the ceiling. Alternate sides.', { seconds: 40, equipment: 'bodyweight' }),
+          I('scapular-pull-up', 'Scapular Pull-Up', ['lats'], null, 'Hang with straight arms. Pull the shoulder blades down and together, then release.', { seconds: 40, equipment: 'bodyweight' }),
+          ROW_EASY,
+        ],
+      },
+      {
+        id: 'c-run', name: 'Row', rounds: 1, rest: 0, roundRest: 0,
+        items: [ROW_STEADY],
+      },
+      {
+        id: 'c-amrap', name: 'Conditioning', rounds: 1, rest: 0, roundRest: 0,
+        items: [
+          I('amrap-pbs', 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats', ['lats', 'chest', 'quads'], null, 'As many rounds as you can. Count your rounds.', { seconds: 360, library: false }),
+        ],
+      },
+      {
+        id: 'c-strength', name: 'Strength', rounds: 1, rest: 0, roundRest: 0,
+        items: [
+          I('kb-goblet-lunge', 'Alt. KB Goblet Forward Lunge', ['quads', 'glutes'], null, 'Bell at the chest, step forward, back knee down. Alternate legs.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-high-pull', 'KB High Pull', ['shoulders', 'glutes'], null, 'Hinge, then drive the hips and pull the bell to chest height, elbow high.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-goblet-squat', 'KB Goblet Squat', ['quads', 'glutes'], null, 'Bell at the chest, sit between your heels, chest up.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-swing', 'Russian KB Swing', ['glutes', 'hamstrings'], null, 'Hinge and snap the hips. The bell floats to chest height; arms stay loose.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-plank-drag', 'KB High Plank Drag', ['abs', 'shoulders'], null, 'High plank, reach under and drag the bell across. Hips stay square.', { seconds: 60, equipment: 'kettlebell' }),
+        ],
+      },
+    ],
+    cooldown: [
+      S('childs-pose-side', 'Child’s Pose Hold', ['lats', 'lower-back'], 'static', { sets: 1, seconds: 45, sides: 'each', cue: 'Hips to heels, walk both hands to one side to stretch the opposite side.' }),
+      S('tabletop-thread-needle', 'Tabletop Thread the Needle Hold', ['lats', 'shoulders'], 'static', { sets: 1, seconds: 45, sides: 'each', cue: 'On hands and knees, slide one arm under the other and rest the shoulder down.' }),
+      S('lizard', 'Lizard Hold', ['quads', 'glutes'], 'static', { sets: 1, seconds: 45, sides: 'each', cue: 'Low lunge, both hands inside the front foot. Sink the hips.' }),
+      S('half-split', 'Half Split Hold', ['hamstrings'], 'static', { sets: 1, seconds: 45, sides: 'each', cue: 'Back knee down, front leg straight, fold over it with a long back.' }),
+    ],
+  },
+  // A 30-minute mat routine. Reps and breaths are timed at about 8 s each;
+  // "each side" moves switch at the halfway blip.
+  mobility: {
+    id: 'mobility',
+    name: 'Mobility',
+    warmupOn: true,
+    cooldownOn: true,
+    warmup: [],
+    blocks: [
+      {
+        id: 'm-prep', name: 'Movement Prep', rounds: 2, rest: 5, roundRest: 15,
+        items: [
+          M('full-breaths', 'Full Breaths', ['abs'], 40, '5 full inhales and exhales.'),
+          M('mob-childs-pose', 'Child’s Pose', ['lats', 'lower-back'], 40, 'Hold for 5 full breaths.'),
+          M('cat-cow', 'Cat Cow', ['lower-back'], 40, '5 reps. Inhale to cow, exhale to cat.'),
+        ],
+      },
+      {
+        id: 'm-1', name: 'Mobility 1', rounds: 2, rest: 5, roundRest: 15,
+        items: [
+          M('bird-dog-each', 'Bird Dogs Each Side', ['abs', 'lower-back', 'glutes'], 80, '5 slow reps per side. Inhale to reach, exhale elbow to knee. Switch sides at the halfway blip.'),
+          M('thread-needle-each', 'Thread the Needle Each Side', ['lats', 'shoulders'], 80, '3 reps per side, holding the end position for a few breaths. Switch sides at the halfway blip.'),
+        ],
+      },
+      {
+        id: 'm-2', name: 'Mobility 2', rounds: 2, rest: 5, roundRest: 15,
+        items: [
+          M('hip-flexor-half-split-r', 'Kneeling Hip Flexor into Half Splits (Right)', ['quads', 'hamstrings'], 60, 'Right leg forward, 5 reps. Hold the end positions as long as needed.'),
+          M('kneeling-quad-r', 'Kneeling Quad Stretch (Right)', ['quads'], 40, 'Right leg forward. Hold for 4–5 full breaths.'),
+          M('hip-flexor-half-split-l', 'Kneeling Hip Flexor into Half Splits (Left)', ['quads', 'hamstrings'], 60, 'Left leg forward, 5 reps. Hold the end positions as long as needed.'),
+          M('kneeling-quad-l', 'Kneeling Quad Stretch (Left)', ['quads'], 40, 'Left leg forward. Hold for 4–5 full breaths.'),
+        ],
+      },
+      {
+        id: 'm-3', name: 'Mobility 3', rounds: 2, rest: 5, roundRest: 15,
+        items: [
+          M('seated-side-bends', 'Seated Side Bends', ['lats'], 45, '6 reps, alternating. Hold the end position as long as needed.'),
+          M('seated-forward-fold', 'Seated Forward Fold', ['hamstrings', 'lower-back'], 40, 'Hold for 5 full breaths.'),
+          M('ninety-ninety-switches', '90/90 Supported Switches', ['glutes', 'abductors'], 75, '12 reps, alternating. Hold the end position on each side as long as needed.'),
+        ],
+      },
+      {
+        id: 'm-4', name: 'Mobility 4', rounds: 1, rest: 5, roundRest: 15,
+        items: [
+          M('hip-twisters', 'Hip Twisters', ['abs', 'lower-back'], 45, '12 reps, alternating.'),
+          M('knee-hug-spinal-twist', 'Lying Knee Hug to Spinal Twist Each Side', ['lower-back', 'glutes'], 80, 'Hold one side for 5 full breaths, then switch at the halfway blip.'),
+          M('figure-4-each', 'Figure 4 Stretch Each Leg', ['glutes'], 80, 'Hold one side for 5 full breaths, then switch at the halfway blip.'),
+          M('down-dog', 'Down Dog', ['hamstrings', 'calves', 'shoulders'], 40, 'Hold for 5 full breaths.'),
+          M('mob-childs-pose-end', 'Child’s Pose', ['lats', 'lower-back'], 40, 'Hold for 5 full breaths.'),
+        ],
+      },
+    ],
+    cooldown: [],
+  },
+};
+
+/** Bumped when a built-in routine is added; existing data gets it once. */
+export const SEED_VERSION = 6;
+export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4 };

@@ -137,8 +137,31 @@ Filter by equipment and muscle, or search by name. Exercises for the muscles you
 
 ## How it works
 
-- `engine.js` is pure logic: seed days, validation, the step plan, results, progression and history stats. `test/engine.test.js` covers it.
-- Starting a workout snapshots the day and compiles it into a flat list of timed steps (intro → get ready → work → rest …). `app.js` walks that list with a wall-clock timer, so pause, back and resume-after-reload stay accurate. Editing a day only changes future workouts.
-- State is saved to `localStorage` (`workit:v1`). Saved and imported data is validated on load. Anything that can't be read is set aside under a `workit:v1:unreadable:*` key instead of being overwritten.
-- `sw.js` caches the app for offline use. Every release bumps the version (`engine.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`; `npm test` checks they agree). The app shows its version in ⋯ → Settings, and when a new one has downloaded a banner offers to reload into it.
-- `figure.js` draws the Body tab's muscle map (front and back) in SVG: each muscle group is outlined and the ones you worked are filled.
+No build step: the browser loads `src/app/main.js` as an ES module and follows its imports. `npm test` runs the engine tests in Node from the same files.
+
+```
+src/
+  engine/        pure logic, no DOM; tested in test/engine.test.js
+    index.js       re-exports everything below, in load order
+    seeds.js       the built-in routines        library.js   the exercise library
+    b-days.js      Upper / Lower Day B          flow.js      the Mobility Flow
+    plan.js        routine → timed steps        cues.js      tones and voice: what, when
+    validate.js    loading saved data, upgrades clean.js     validating one exercise
+    rotation.js    the cycle of routines        progression.js  ↑ / ↓ and the 4-week suggestion
+    history.js     log stats                    state.js     defaults, fresh state
+    rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
+  app/           the user interface
+    main.js        start-up                     store.js     shared state (S) and saving
+    views.js       Workout, Body, Log tabs      runner.js    running a workout
+    run-view.js    the workout screen           audio.js     tones, voice, wake lock
+    actions.js     button → handler lookup      actions-*.js the handlers: routines, exercises, the rest
+    events.js      page-wide listeners
+    sheets.js      sheets and form controls     sheet-*.js   one file per kind of sheet
+    drag.js, files.js, toast.js, updates.js, helpers.js, base.js, figure.js
+```
+
+- **State** lives in one object, `S` in `store.js` (the saved data, the open sheet, the running workout…), so every module reads and writes the same values. It's saved to `localStorage` (`workit:v1`). Saved and imported data is validated on load. Anything that can't be read is set aside under a `workit:v1:unreadable:*` key instead of being overwritten.
+- **Running a workout**: starting one snapshots the routine and compiles it into a flat list of timed steps (intro → get ready → work → rest …). `runner.js` walks that list with a wall-clock timer, so pause, back and resume-after-reload stay accurate. Tones are scheduled on the audio clock; editing a routine only changes future workouts.
+- **Built-in routines** are assembled as the engine loads: `seeds.js`, then the B days, then the Mobility Flow is added to each. Saved data from older versions is upgraded once in `validate.js`.
+- **Offline**: `sw.js` caches every file. Each release bumps the version (`src/engine/version.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`); `npm test` checks they agree and that every module is in the cache list. The app shows its version in ⋯ → Settings, and when a new one has downloaded a banner offers to reload into it.
+- `figure.js` draws the Body tab's muscle map (front and back) in SVG.

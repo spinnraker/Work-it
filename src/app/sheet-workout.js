@@ -1,0 +1,123 @@
+// Block, warm-up / cool-down, after-workout review and past workout sheets.
+
+import * as E from '../engine/index.js';
+import { SEC_NAME } from './base.js';
+import { day, esc, longDate, minutes, plural } from './helpers.js';
+import { closeSheet, seg, stepper } from './sheets.js';
+import { S, save } from './store.js';
+import { toast } from './toast.js';
+
+// ----- block -----
+
+export function blockSheet() {
+  const x = S.sheet.draft;
+  const n = day().blocks[S.sheet.b].items.length;
+  return `<div class="sheet-top"><button data-action="close">Cancel</button><button class="done" data-action="save-block">Save</button></div>
+    <h1 id="sheet-title" class="detail-name" tabindex="-1">${esc(x.name.trim() || `Block ${S.sheet.b + 1}`)}</h1>
+    <p class="lead">${n > 1 ? `A circuit: each of the ${n} exercises once per round.` : 'One exercise, repeated each round.'}</p>
+    <div class="field"><span>Include in workout</span>${seg('block-on', x.off ? 'off' : 'on', [['on', 'On'], ['off', 'Off']])}
+      ${x.off ? '<p class="hint">Kept here but skipped when you start the workout.</p>' : ''}</div>
+    <label class="field"><span>Name</span><input type="text" data-field="name" value="${esc(x.name)}" placeholder="Timed intervals" maxlength="40" autocomplete="off"></label>
+    <div class="field"><span>Rounds</span>${stepper('rounds', x.rounds, 'rounds', 1, 8)}</div>
+    ${n > 1 ? `<div class="field"><span>Rest between exercises</span>${stepper('rest', x.rest, 'rest', 0, 60, (v) => (v ? E.clock(v) : 'None'))}</div>` : ''}
+    <div class="field"><span>Rest between rounds</span>${stepper('roundRest', x.roundRest, 'round rest', 0, 180, (v) => (v ? E.clock(v) : 'None'))}</div>
+    <div class="field"><span>Every interval in this block</span>${stepper('allSeconds', x.allSeconds, 'time', 15, 600, (v) => `${E.clock(v)} each`)}
+      <p class="hint" style="text-align:center">${x.allTouched ? 'Will set all of them' : 'Leave as is to keep each exercise’s own time'}</p></div>
+    <div class="detail-actions">
+      <button class="link" data-action="block-move" data-delta="-1" ${S.sheet.b === 0 ? 'disabled' : ''}>Move up</button>
+      <button class="link" data-action="block-move" data-delta="1" ${S.sheet.b >= day().blocks.length - 1 ? 'disabled' : ''}>Move down</button>
+      <button class="link danger" data-action="block-remove">Delete block</button>
+    </div>`;
+}
+
+// ----- warm-up / cool-down -----
+
+export function sectionSheet() {
+  const d = day();
+  const on = S.sheet.sec === 'warmup' ? d.warmupOn : d.cooldownOn;
+  return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>
+    <h1 id="sheet-title" class="detail-name" tabindex="-1">${SEC_NAME[S.sheet.sec]}</h1>
+    <p class="lead">${S.sheet.sec === 'warmup' ? 'Stretches before the intervals.' : 'Stretches after the workout, picked for the muscles this day works.'}</p>
+    <div class="field"><span>Include in workout</span>${seg('section-on', on ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}</div>
+    <div class="form-actions"><button class="btn ghost block" data-action="add-to" data-value="${S.sheet.sec}">Add a stretch</button></div>`;
+}
+
+// ----- after a workout -----
+
+export function reviewSheet() {
+  const s = S.state.sessions.find((x) => x.id === S.sheet.id);
+  if (!s) return '';
+  const x = S.sheet.draft;
+  const rated = s.results.filter((r) => r.section === 'block' && r.done > 0);
+  const intervals = s.results.filter((r) => r.section === 'block').reduce((a, r) => a + r.done, 0);
+  const rows = rated.map((r, i) => `<div class="rate">
+      <div class="rate-head"><div><b>${esc(r.name)}</b><span>${r.weight ? esc(E.lb(r.weight)) : 'Bodyweight'} · ${r.done} of ${r.target}</span></div></div>
+      ${seg(`rate-${i}`, x.ratings[r.id] || '', [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']])}
+    </div>`).join('');
+  return `<div class="sheet-top"><button data-action="close">Skip</button><button class="done" data-action="save-review">Save</button></div>
+    <div class="date" style="margin-top:20px">${esc(s.dayName)}</div>
+    <h1 id="sheet-title" tabindex="-1">${s.status === 'completed' ? 'Workout done' : 'Ended early'}</h1>
+    <div class="stats">
+      <div class="stat"><b>${minutes(s.durationSec).replace(' min', '')}</b><small>Minutes</small></div>
+      <div class="stat"><b>${intervals}</b><small>Intervals</small></div>
+      <div class="stat"><b>${s.completionPct}%</b><small>Done</small></div>
+    </div>
+    ${rows ? `<div class="section-label">How did it feel?</div>
+    <p class="hint">Too easy shows ↑ next to it next time, too hard shows ↓. Tap the arrow to go up or down a dumbbell (or 5 seconds for bodyweight).</p>
+    <div class="rows" style="border-top:0">${rows}</div>` : ''}
+    <label class="field"><span>Note</span><textarea data-field="note" rows="3" placeholder="Anything to remember for next time">${esc(x.note)}</textarea></label>`;
+}
+
+export function saveReview() {
+  const s = S.state.sessions.find((x) => x.id === S.sheet.id);
+  if (!s) { closeSheet(); return; }
+  const d = S.state.days[s.dayId];
+  const all = d ? d.blocks.flatMap((b) => b.items) : [];
+  for (const r of s.results) {
+    const rating = S.sheet.draft.ratings[r.id];
+    if (!rating || r.section !== 'block') continue;
+    r.rating = rating;
+    const it = all.find((y) => y.id === r.id);
+    if (it) it.trend = E.trendFor(rating);
+  }
+  s.note = S.sheet.draft.note.trim();
+  s.reviewed = true;
+  save();
+  closeSheet();
+  const ups = s.results.filter((r) => r.rating === 'easy').length;
+  toast(ups ? `${plural(ups, 'exercise')} ready to go up` : 'Saved');
+}
+
+// ----- past workout -----
+
+export function sessionSheet() {
+  const s = S.state.sessions.find((x) => x.id === S.sheet.id);
+  if (!s) return '';
+  const t = new Date(s.startedAt);
+  const time = s.startedAt ? t.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
+  const RATE = { easy: 'too easy', right: 'just right', hard: 'too hard' };
+  const group = (sec, label) => {
+    const rs = s.results.filter((r) => r.section === sec);
+    if (!rs.length) return '';
+    return `<div class="section-label">${label}</div><div class="results">${rs.map((r) => `<p>${esc(r.name)}<span>${[
+      r.weight ? E.lb(r.weight) : '',
+      `${r.done}/${r.target}`,
+      r.status === 'done' ? '' : r.status,
+      r.rating ? RATE[r.rating] : '',
+    ].filter(Boolean).map(esc).join(' · ')}</span></p>`).join('')}</div>`;
+  };
+  return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>
+    <div class="date" style="margin-top:20px">${esc(longDate(s.date))}${time ? ` · ${esc(time)}` : ''}</div>
+    <h1 id="sheet-title" tabindex="-1">${esc(s.dayName)}</h1>
+    <div class="stats">
+      <div class="stat"><b>${minutes(s.durationSec).replace(' min', '')}</b><small>Minutes</small></div>
+      <div class="stat"><b>${s.results.filter((r) => r.section === 'block').reduce((a, r) => a + r.done, 0)}</b><small>Intervals</small></div>
+      <div class="stat"><b>${s.completionPct}%</b><small>${s.status === 'completed' ? 'Finished' : 'Ended early'}</small></div>
+    </div>
+    ${group('warmup', 'Warm-up')}${group('block', 'Timed intervals')}${group('cooldown', 'Cool-down')}
+    ${s.note ? `<div class="section-label">Note</div><p class="note">${esc(s.note)}</p>` : ''}
+    <div class="detail-actions">
+      ${s.reviewed ? '' : '<button class="link" data-action="review">Rate this workout</button>'}
+      <button class="link danger" data-action="delete-session">Delete</button>
+    </div>`;
+}

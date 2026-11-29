@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.18.0** | Nov 28, 2026 | Tablet and landscape layouts: wider column and larger type on tablets, the Start button lined up with the list, and a side-by-side workout screen in landscape. Add exercise defaults to your first exercise block, not the Mobility Flow. |
+| **1.19.0** | Nov 29, 2026 | Code reorganised into small modules (src/engine/ and src/app/). No change to how the app works. |
+| 1.18.0 | Nov 28, 2026 | Tablet and landscape layouts: wider column and larger type on tablets, the Start button lined up with the list, and a side-by-side workout screen in landscape. Add exercise defaults to your first exercise block, not the Mobility Flow. |
 | 1.17.0 | Nov 27, 2026 | A voice announces the next exercise by name, using the best voice on your phone. Pick the voice and speed in Settings. |
 | 1.16.0 | Nov 26, 2026 | New Mobility Flow: 10 moves × 0:30 (Body Waves, Zen Swings, Arm Swings, Lymphatic Steps, Full Twists, March Claps, Squat Reaches, Down Up Dogs, Cossack Side Lunge, 90/90), in every routine. |
 | 1.15.0 | Nov 26, 2026 | Mobility Flow (12 moves × 0:30) is the first block of every routine and replaces the old warm-ups, which are turned off but kept. Blocks can be turned on and off. Halfway blip only on intervals of 40 s or more. |
@@ -26,7 +27,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 ## Releasing a new version
 
-1. Bump `VERSION` and `RELEASED` in `engine.js`.
+1. Bump `VERSION` and `RELEASED` in `src/engine/version.js`.
 2. Set the same version in `package.json` and in the `CACHE` name in `sw.js`.
 3. Add a row above.
-4. `npm test` checks that all four agree.
+4. If you added a file under `src/`, add it to `FILES` in `sw.js` too.
+5. `npm test` checks that the versions agree and every module is in the offline cache.

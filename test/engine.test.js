@@ -1,6 +1,11 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const E = require('../engine.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import * as E from '../src/engine/index.js';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -364,9 +369,6 @@ test('audio mode defaults to mixing with music', () => {
 });
 
 test('the version agrees everywhere it appears', () => {
-  const fs = require('node:fs');
-  const path = require('node:path');
-  const root = path.join(__dirname, '..');
   assert.match(E.VERSION, /^\d+\.\d+\.\d+$/);
   assert.match(E.RELEASED, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version, E.VERSION, 'package.json');
@@ -708,4 +710,14 @@ test('voice settings default on, and are cleaned on load', () => {
   assert.equal(st.voiceRate, 1);
   const n = E.normalize({ days: {}, settings: { voice: false, voiceName: 'Ava (Premium)', voiceRate: 3 } }).state.settings;
   assert.deepEqual([n.voice, n.voiceName, n.voiceRate], [false, 'Ava (Premium)', 1.2]);
+});
+
+test('every app and engine module is in the offline cache list', () => {
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  for (const dir of ['src/engine', 'src/app']) {
+    for (const f of fs.readdirSync(path.join(root, dir)).filter((x) => x.endsWith('.js'))) {
+      assert.ok(sw.includes(`'${dir}/${f}'`), `${dir}/${f} missing from sw.js FILES`);
+    }
+  }
+  assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('src="src/app/main.js"'));
 });

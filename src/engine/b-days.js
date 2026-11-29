@@ -1,0 +1,81 @@
+// Upper and Lower Body Day B, built from library moves. Adds them to SEED_DAYS.
+
+import { EXTRA } from './library.js';
+import { SEED_DAYS } from './seeds.js';
+
+// ---------- B days ----------
+//
+// Second Upper and Lower days for variety, built from library entries so
+// they share cues and starting weights. Same shape as the A days.
+
+export function fromLib(prefix, name, over = {}) {
+  const pool = [...EXTRA, ...Object.values(SEED_DAYS).flatMap((d) => [...d.warmup, ...d.blocks.flatMap((b) => b.items), ...d.cooldown])];
+  const x = pool.find((y) => y.name === name);
+  if (!x) throw new Error(`Not in the library: ${name}`);
+  return { ...JSON.parse(JSON.stringify(x)), id: `${prefix}-${x.id}`, trend: null, ...over };
+}
+export const block = (id, items) => ({ id, rounds: 3, rest: 15, roundRest: 30, items });
+
+SEED_DAYS['upper-b'] = {
+  id: 'upper-b',
+  name: 'Upper Body Day B',
+  warmupOn: true,
+  cooldownOn: true,
+  warmup: [
+    fromLib('ub', 'Forward Arm Circle'),
+    fromLib('ub', 'Thread the Needle', { sets: 2, seconds: 15 }),
+    fromLib('ub', 'Inchworm'),
+  ],
+  blocks: [
+    block('ub-b1', [
+      fromLib('ub', 'TRX Row'),
+      fromLib('ub', 'Incline Dumbbell Press', { weight: 15 }),
+      fromLib('ub', 'Bent-Over Dumbbell Row', { weight: 15 }),
+      fromLib('ub', 'Arnold Press', { weight: 10 }),
+    ]),
+    block('ub-b2', [
+      fromLib('ub', 'Hammer Curl', { weight: 15 }),
+      fromLib('ub', 'Overhead Triceps Extension', { weight: 12.5 }),
+    ]),
+    block('ub-b3', [
+      fromLib('ub', 'Renegade Row', { weight: 10 }),
+      fromLib('ub', 'Dead Bug'),
+    ]),
+  ],
+  cooldown: [
+    fromLib('ub', 'Doorway Chest Stretch'),
+    fromLib('ub', 'Cross-Body Shoulder Stretch'),
+    fromLib('ub', 'Overhead Triceps Stretch'),
+    fromLib('ub', 'Standing Side Bend'),
+  ],
+};
+
+SEED_DAYS['lower-b'] = {
+  id: 'lower-b',
+  name: 'Lower Body Day B',
+  warmupOn: true,
+  cooldownOn: true,
+  warmup: [
+    fromLib('lb', 'Leg Swing'),
+    fromLib('lb', 'World’s Greatest Stretch'),
+  ],
+  blocks: [
+    block('lb-b1', [
+      fromLib('lb', 'Goblet Squat', { weight: 15 }),
+      fromLib('lb', 'Dumbbell Romanian Deadlift', { weight: 15 }),
+      fromLib('lb', 'Dumbbell Step Up', { weight: 5, cue: 'Step onto the bench, drive through the top foot, step down slowly. Alternate legs.' }),
+      fromLib('lb', 'Dumbbell Hip Thrust', { weight: 20 }),
+    ]),
+    block('lb-b2', [
+      fromLib('lb', 'TRX Hamstring Curl'),
+      fromLib('lb', 'TRX Crossing Balance Lunge'),
+      fromLib('lb', 'Side Plank'),
+    ]),
+  ],
+  cooldown: [
+    fromLib('lb', 'Pigeon Pose'),
+    fromLib('lb', 'Seated Hamstring Stretch'),
+    fromLib('lb', 'Lizard Hold'),
+    fromLib('lb', 'Cobra'),
+  ],
+};
