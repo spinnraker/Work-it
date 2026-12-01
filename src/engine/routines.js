@@ -1,5 +1,7 @@
 // Creating and copying routines.
 
+import { BLOCK_REST } from './seeds.js';
+
 import { rid } from './clean.js';
 
 // ---------- routines ----------
@@ -30,6 +32,6 @@ export function newRoutine(name, from, taken) {
   }
   return {
     id, name: clean,
-    warmup: [], blocks: [{ id: newId('b'), rounds: 3, rest: 15, roundRest: 30, items: [] }], cooldown: [],
+    warmup: [], blocks: [{ id: newId('b'), rounds: 3, rest: BLOCK_REST, roundRest: 30, items: [] }], cooldown: [],
   };
 }

@@ -87,7 +87,7 @@ export function libPick(name) {
   }
   const d = day();
   if (S.sheet.dest === 'new') {
-    d.blocks.push({ id: `b-${uid()}`, rounds: 3, rest: 15, roundRest: 30, items: [] });
+    d.blocks.push({ id: `b-${uid()}`, rounds: 3, rest: E.BLOCK_REST, roundRest: 30, items: [] });
     S.sheet.dest = `b${d.blocks.length - 1}`; // more picks go to the same new block
     const to = destTo(S.sheet.dest);
     S.sheet.sec = to.sec;
@@ -124,7 +124,7 @@ export function saveItem() {
   if (!it) return;
   const d = day();
   if (S.sheet.mode === 'add') {
-    if (S.sheet.dest === 'new') d.blocks.push({ id: `b-${uid()}`, rounds: 3, rest: 15, roundRest: 30, items: [] });
+    if (S.sheet.dest === 'new') d.blocks.push({ id: `b-${uid()}`, rounds: 3, rest: E.BLOCK_REST, roundRest: 30, items: [] });
     const { sec, b } = destTo(S.sheet.dest);
     if (sec === 'block') it.kind = 'interval';
     else if (it.kind === 'interval') it.kind = 'static';

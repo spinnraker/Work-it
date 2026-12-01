@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.22.0** | Nov 29, 2026 | Conditioning’s Warm-up block and Mobility’s Movement Prep are back on. Blocks no longer have an on/off switch: everything in a routine always runs. |
+| **1.23.0** | Dec 1, 2026 | Shorter rest between back-to-back exercises in a block: 10 s instead of 15 s. Blocks where you set your own rest keep it. |
+| 1.22.0 | Nov 29, 2026 | Conditioning’s Warm-up block and Mobility’s Movement Prep are back on. Blocks no longer have an on/off switch: everything in a routine always runs. |
 | 1.21.0 | Nov 29, 2026 | Warm-up and cool-down stretches are always on, in every routine; the on/off switch is gone. |
 | 1.20.0 | Nov 29, 2026 | Body tab removed (muscle drawings and muscles-worked counts). Workout and Log stay. |
 | 1.19.0 | Nov 29, 2026 | Code reorganised into small modules (src/engine/ and src/app/). No change to how the app works. |

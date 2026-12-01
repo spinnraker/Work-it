@@ -751,3 +751,28 @@ test('blocks have no on/off: saved blocks that were off run again', () => {
   assert.ok(min(n.days.conditioning) > 35 && min(n.days.conditioning) < 38, String(min(n.days.conditioning)));
   assert.ok(min(n.days.mobility) > 33 && min(n.days.mobility) < 36, String(min(n.days.mobility)));
 });
+
+test('rest between back-to-back exercises is 10 s; your own rest times are kept', () => {
+  assert.equal(E.BLOCK_REST, 10);
+  // Built-in circuits use it (the flow has none; Mobility keeps its 5 s).
+  const up = E.SEED_DAYS.upper;
+  assert.deepEqual(up.blocks.map((b) => b.rest), [0, 10, 10, 10]);
+  assert.deepEqual(E.SEED_DAYS['lower-b'].blocks.map((b) => b.rest), [0, 10, 10]);
+  assert.ok(E.SEED_DAYS.mobility.blocks.slice(1).every((b) => b.rest === 5));
+  const rests = E.buildPlan(up).filter((x) => x.kind === 'rest' && x.label === 'Rest' && x.section === 'block');
+  assert.ok(rests.length && rests.every((x) => x.duration === 10));
+  // New routines and new blocks use it too.
+  assert.equal(E.newRoutine('X', null, {}).blocks[0].rest, 10);
+  assert.equal(E.normalize({ seedVersion: E.SEED_VERSION, days: { r: { name: 'R', warmup: [], cooldown: [], blocks: [{ items: [] }] } } }).state.days.r.blocks[0].rest, 10);
+  // Saved by 1.22: blocks on the old 15 s default move to 10; a block you set to 20 stays.
+  const s = clone(E.freshState());
+  s.seedVersion = 6;
+  for (const d of Object.values(s.days)) for (const b of d.blocks) if (b.rest === 10) b.rest = 15;
+  s.days.upper.blocks[2].rest = 20;
+  const n = E.normalize(s).state;
+  assert.deepEqual(n.days.upper.blocks.map((b) => b.rest), [0, 10, 20, 10]);
+  assert.ok(n.days.mobility.blocks.slice(1).every((b) => b.rest === 5), 'Mobility untouched');
+  // Only once: a 15 you choose later stays 15.
+  n.days.lower.blocks[1].rest = 15;
+  assert.equal(E.normalize(clone(n)).state.days.lower.blocks[1].rest, 15);
+});

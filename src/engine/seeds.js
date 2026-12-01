@@ -2,6 +2,10 @@
 
 // ---------- seed data ----------
 
+/** Rest between back-to-back exercises in a block, in seconds. Was 15 before 1.23. */
+export const BLOCK_REST = 10;
+
+
 // kind: 'static' (hold, sets × seconds), 'dynamic' (sets × reps, auto-paced),
 // 'interval' (seconds of work per round, inside a block).
 export const S = (id, name, muscles, kind, extra) => ({
@@ -36,7 +40,7 @@ export const SEED_DAYS = {
     ],
     blocks: [
       {
-        id: 'u-b1', rounds: 3, rest: 15, roundRest: 30,
+        id: 'u-b1', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
           I('pull-up', 'Pull Up', ['lats'], null, 'Full hang to chin over the bar. Use a band or jump and lower slowly if needed.'),
           I('db-bicep-curl', 'Dumbbell Bicep Curl', ['biceps'], 15, 'Elbows pinned to your sides. Lower slowly.'),
@@ -45,13 +49,13 @@ export const SEED_DAYS = {
         ],
       },
       {
-        id: 'u-b2', rounds: 3, rest: 15, roundRest: 30,
+        id: 'u-b2', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
           I('db-kickback', 'Dumbbell Kickbacks', ['triceps'], 10, 'Hinge forward, upper arm still. Straighten the elbow all the way back.'),
         ],
       },
       {
-        id: 'u-b3', rounds: 3, rest: 15, roundRest: 30,
+        id: 'u-b3', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
           I('plank', 'Plank', ['abs'], null, 'Forearms down, body in one line. Squeeze glutes, breathe.'),
           I('cat-cow', 'Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop. Move with your breath.'),
@@ -75,7 +79,7 @@ export const SEED_DAYS = {
     ],
     blocks: [
       {
-        id: 'l-b1', rounds: 3, rest: 15, roundRest: 30,
+        id: 'l-b1', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
           I('db-lunge', 'Dumbbell Lunge', ['quads'], 5, 'Step forward, both knees to 90°. Push back up through the front heel.'),
           I('single-leg-kickback', 'Single Leg Kickback', ['glutes'], null, 'On hands and knees, kick one heel up to the ceiling. Switch halfway.'),
@@ -84,7 +88,7 @@ export const SEED_DAYS = {
         ],
       },
       {
-        id: 'l-b2', rounds: 3, rest: 15, roundRest: 30,
+        id: 'l-b2', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
           I('trx-squat', 'TRX Squat', ['quads'], null, 'Hold the straps, sit back to a deep squat, stand tall.'),
           I('plank', 'Plank', ['abs'], null, 'Forearms down, body in one line. Squeeze glutes, breathe.'),
@@ -199,5 +203,5 @@ export const SEED_DAYS = {
 };
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4 };

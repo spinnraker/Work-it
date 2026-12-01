@@ -1,7 +1,8 @@
 // Upper and Lower Body Day B, built from library moves. Adds them to SEED_DAYS.
 
+
 import { EXTRA } from './library.js';
-import { SEED_DAYS } from './seeds.js';
+import { BLOCK_REST, SEED_DAYS } from './seeds.js';
 
 // ---------- B days ----------
 //
@@ -14,7 +15,7 @@ export function fromLib(prefix, name, over = {}) {
   if (!x) throw new Error(`Not in the library: ${name}`);
   return { ...JSON.parse(JSON.stringify(x)), id: `${prefix}-${x.id}`, trend: null, ...over };
 }
-export const block = (id, items) => ({ id, rounds: 3, rest: 15, roundRest: 30, items });
+export const block = (id, items) => ({ id, rounds: 3, rest: BLOCK_REST, roundRest: 30, items });
 
 SEED_DAYS['upper-b'] = {
   id: 'upper-b',

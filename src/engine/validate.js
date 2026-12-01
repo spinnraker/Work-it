@@ -1,11 +1,12 @@
 // Loading saved or imported data: validation and one-time upgrades.
 
+
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
 import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
 import { cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { SEED_ADDED, SEED_DAYS, SEED_VERSION } from './seeds.js';
+import { BLOCK_REST, SEED_ADDED, SEED_DAYS, SEED_VERSION } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -24,7 +25,7 @@ export function cleanBlock(b, counter) {
     id: str(b.id) || `b-${rid()}`,
     name: str(b.name).trim().slice(0, 40),
     rounds: int(b.rounds, 1, 10, 3),
-    rest: int(b.rest, 0, 300, 15),
+    rest: int(b.rest, 0, 300, BLOCK_REST),
     roundRest: int(b.roundRest, 0, 600, 30),
     items: b.items.map((x) => {
       const it = cleanItem(x, 'interval');
@@ -86,6 +87,8 @@ export function normalize(raw) {
   if (seedVersion < 5) for (const d of Object.values(days)) addFlow(d);
   // 1.16: the flow's moves changed. Every flow block gets the new list; it keeps its place, name and on/off.
   if (seedVersion < 6) for (const d of Object.values(days)) for (const b of d.blocks) if (/^flow-/.test(b.id)) b.items = flowBlock(d.id).items;
+  // 1.23: shorter rest between back-to-back exercises. Blocks still on the old 15 s default get the new one; your own times stay.
+  if (seedVersion < 7) for (const d of Object.values(days)) for (const b of d.blocks) if (b.rest === 15) b.rest = BLOCK_REST;
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);
