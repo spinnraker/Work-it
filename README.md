@@ -38,7 +38,7 @@ Works on phones and tablets, portrait or landscape (on its side the workout scre
 |---|---|
 | Warm-up | Inchworm · Push-Up to Downward Dog · Tabletop Cat Cow · Alt. World’s Greatest Stretch · Scapular Pull-Up (0:40 each) · Easy Row (1:30) |
 | Row | 7:00 steady on the rowing machine; note your distance |
-| Conditioning | AMRAP 6:00: 8 Pull-Ups · 8 Burpees · 8 Squats (count your rounds) |
+| Conditioning | AMRAP 6:00: 8 Pull-Ups · 20 Mountain Climbers (10 per leg) · 8 Squats (count your rounds) |
 | Strength | Alt. KB Goblet Forward Lunge · KB High Pull · KB Goblet Squat · Russian KB Swing · KB High Plank Drag (1:00 each) |
 | Cool-down | Child’s Pose · Tabletop Thread the Needle · Lizard · Half Split (0:45 per side) |
 

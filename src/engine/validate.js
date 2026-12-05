@@ -6,7 +6,7 @@ import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
 import { cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { BLOCK_REST, SEED_ADDED, SEED_DAYS, SEED_VERSION } from './seeds.js';
+import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -89,6 +89,19 @@ export function normalize(raw) {
   if (seedVersion < 6) for (const d of Object.values(days)) for (const b of d.blocks) if (/^flow-/.test(b.id)) b.items = flowBlock(d.id).items;
   // 1.23: shorter rest between back-to-back exercises. Blocks still on the old 15 s default get the new one; your own times stay.
   if (seedVersion < 7) for (const d of Object.values(days)) for (const b of d.blocks) if (b.rest === 15) b.rest = BLOCK_REST;
+  // 1.24: mountain climbers instead of burpees in the AMRAP. Only if it still has its original name; its time is kept.
+  if (seedVersion < 8) {
+    for (const d of Object.values(days)) {
+      for (const b of d.blocks) {
+        for (const it of b.items) {
+          if (it.name !== OLD_AMRAP_NAME) continue;
+          it.name = AMRAP_NAME;
+          it.cue = AMRAP_CUE;
+          it.muscles = ['lats', 'abs', 'quads'];
+        }
+      }
+    }
+  }
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);

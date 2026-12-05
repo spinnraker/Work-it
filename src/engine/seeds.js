@@ -2,6 +2,11 @@
 
 // ---------- seed data ----------
 
+/** Conditioning's AMRAP. Mountain climbers replaced burpees in 1.24 (20 ≈ the time of 8 burpees). */
+export const AMRAP_NAME = 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats';
+export const AMRAP_CUE = 'As many rounds as you can. Mountain climbers: 20 in all, 10 per leg. Count your rounds.';
+export const OLD_AMRAP_NAME = 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats';
+
 /** Rest between back-to-back exercises in a block, in seconds. Was 15 before 1.23. */
 export const BLOCK_REST = 10;
 
@@ -127,7 +132,7 @@ export const SEED_DAYS = {
       {
         id: 'c-amrap', name: 'Conditioning', rounds: 1, rest: 0, roundRest: 0,
         items: [
-          I('amrap-pbs', 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats', ['lats', 'chest', 'quads'], null, 'As many rounds as you can. Count your rounds.', { seconds: 360, library: false }),
+          I('amrap-pbs', AMRAP_NAME, ['lats', 'abs', 'quads'], null, AMRAP_CUE, { seconds: 360, library: false }),
         ],
       },
       {
@@ -203,5 +208,5 @@ export const SEED_DAYS = {
 };
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4 };

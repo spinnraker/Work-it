@@ -776,3 +776,27 @@ test('rest between back-to-back exercises is 10 s; your own rest times are kept'
   n.days.lower.blocks[1].rest = 15;
   assert.equal(E.normalize(clone(n)).state.days.lower.blocks[1].rest, 15);
 });
+
+test('Conditioning AMRAP: mountain climbers instead of burpees, saved routines too', () => {
+  const amrap = (d) => d.blocks.flatMap((b) => b.items).find((it) => it.id === 'amrap-pbs');
+  assert.equal(amrap(E.SEED_DAYS.conditioning).name, 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats');
+  assert.ok(!JSON.stringify(E.SEED_DAYS).includes('Burpee'), 'no burpees in any built-in routine');
+  assert.equal(E.spokenName(amrap(E.SEED_DAYS.conditioning).name), 'As many rounds as possible: 8 Pull-Ups, 20 Mountain Climbers, 8 Squats');
+  // Saved by 1.23 with the old AMRAP, set to 7 minutes.
+  const s = clone(E.freshState());
+  s.seedVersion = 7;
+  const old = amrap(s.days.conditioning);
+  old.name = 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats';
+  old.cue = 'As many rounds as you can. Count your rounds.';
+  old.seconds = 420;
+  const n = amrap(E.normalize(s).state.days.conditioning);
+  assert.equal(n.name, 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats');
+  assert.match(n.cue, /10 per leg/);
+  assert.equal(n.seconds, 420, 'your time is kept');
+  assert.ok(n.muscles.includes('abs'));
+  // Renamed by you: left alone.
+  const t = clone(E.freshState());
+  t.seedVersion = 7;
+  amrap(t.days.conditioning).name = 'My AMRAP with burpees';
+  assert.equal(amrap(E.normalize(t).state.days.conditioning).name, 'My AMRAP with burpees');
+});
