@@ -36,7 +36,7 @@ export function renderRun() {
 
   const head = blockIntro
     ? `<div class="s-head"><div><div class="s-name">${esc(blockTitle(S.state.active.snapshot.blocks[step.block]))}</div><div class="s-meta">${step.rounds > 1 ? plural(step.rounds, 'round') : E.clock(S.R.flat.filter((f) => f.section === 'block' && f.block === step.block).reduce((a, f) => a + f.item.seconds, 0))}</div></div></div>
-       <ul class="s-list">${S.R.flat.filter((f) => f.section === 'block' && f.block === step.block)
+       <ul class="s-list ${S.R.flat.filter((f) => f.section === 'block' && f.block === step.block).length > 6 ? 'many' : ''}">${S.R.flat.filter((f) => f.section === 'block' && f.block === step.block)
         .map((f) => `<li>${esc(f.item.name)}${f.item.weight ? ` · ${E.lb(f.item.weight)}` : ''} · ${E.clock(f.item.seconds)}</li>`).join('')}</ul>`
     : `<div class="s-head"><div>
         <div class="s-name">${esc(it.name)}</div>
@@ -67,11 +67,12 @@ export function renderRun() {
       <span class="elapsed" id="elapsed">${E.clock(S.R.activeMs / 1000)}</span>
     </div>
     <div class="s-bar" aria-hidden="true"><i style="width:${overall}%"></i></div>
-    ${head}
+    <div class="s-info">${head}</div>
+    <div class="s-main">
     <div class="s-stage">
       <div class="ring ${isWork ? 'work' : 'rest'}" role="timer" aria-live="off">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="46"/>
-          <circle class="arc" id="arc" cx="50" cy="50" r="46" stroke-dasharray="${RING_C} ${RING_C}" stroke-dashoffset="0"/></svg>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-90 50 50)"><circle class="track" cx="50" cy="50" r="46"/>
+          <circle class="arc" id="arc" cx="50" cy="50" r="46" stroke-dasharray="${RING_C} ${RING_C}" stroke-dashoffset="0"/></g></svg>
         <div class="ring-in"><b id="clock">${step.duration}</b><small>${esc(phase)}</small></div>
       </div>
       ${repLine}
@@ -83,6 +84,7 @@ export function renderRun() {
       <button class="ctl" data-run="back" aria-label="Back"><i>${ICON.back}</i>Back</button>
       <button class="ctl main" data-run="${paused ? 'resume' : 'pause'}" aria-label="${paused ? 'Resume' : 'Pause'}"><i>${paused ? ICON.play : ICON.pause}</i></button>
       <button class="ctl" data-run="skip" aria-label="Skip"><i>${ICON.skip}</i>Skip</button>
+    </div>
     </div>
   </div>`;
   const elapsed = S.R.reenter ? 0 : (paused ? S.R.pausedAt : Date.now()) - S.R.stepStart;

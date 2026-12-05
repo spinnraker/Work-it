@@ -14,6 +14,7 @@ export function render() {
   const body = S.view === 'workout' ? workoutView(t) : logView(t);
   app.innerHTML = top() + body;
   app.classList.toggle('has-dock', S.view === 'workout');
+  app.dataset.view = S.view; // lets the wide layout arrange each tab
   renderDock();
 }
 
@@ -91,7 +92,8 @@ export function workoutView(t) {
         ${moreBtn(`data-action="block" data-b="${bi}"`, `Block ${bi + 1} options`)}</div>
       <div class="circuit reorder">${b.items.map((it, i) => row(it, 'block', bi, i, b.rounds, b.items.length)).join('') || '<p class="hint" style="padding-bottom:12px">Empty block. Add an exercise to it.</p>'}</div>
     </div>`).join('');
-  return `<div class="date">${esc(longDate(t))}</div>
+  return `<div class="day-top">
+    <div class="date">${esc(longDate(t))}</div>
     <div class="day-head"><h1>${esc(d.name)}</h1>
       <button class="pill" data-action="switch">${ICON.swap}${S.state.order.length > 2 ? 'Routines' : 'Switch'}</button></div>
     <p class="day-sub">${st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')}` : 'Empty. Tap Add exercise to fill it from the library.'}</p>
@@ -106,10 +108,13 @@ export function workoutView(t) {
       return n ? `<p class="nudge-note">${ICON.up}<span>${n === 1 ? '1 exercise has' : `${n} exercises have`} been at the same weight for 4 weeks. Tap ↑ to go up a dumbbell.</span></p>` : '';
     })()}
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
+    </div>
+    <div class="day-list">
     ${stretchSection('warmup')}
     <section class="sec">${blocks}</section>
     ${stretchSection('cooldown')}
-    <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>`;
+    <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>
+    </div>`;
 }
 
 export function calendar(t) {
@@ -142,7 +147,8 @@ export function logView(t) {
       <div class="srow-sub">${esc(shortDate(x.date))} · ${minutes(x.durationSec)}${x.status === 'completed' ? '' : ' · ended early'}</div>
       <div class="mini"><i style="width:${x.completionPct}%"></i></div>
     </button>`).join('');
-  return `<div class="date">${esc(longDate(t))}</div>
+  return `<div class="log-side">
+    <div class="date">${esc(longDate(t))}</div>
     <h1>Log</h1>
     <div class="stats">
       <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>
@@ -151,6 +157,9 @@ export function logView(t) {
     </div>
     <p class="hint">A week counts toward the streak with 2 or more workouts.</p>
     ${calendar(t)}
+    </div>
+    <div class="log-list">
     <div class="section-label">History</div>
-    <div class="rows">${rows || '<p class="empty-note">No workouts yet.</p>'}</div>`;
+    <div class="rows">${rows || '<p class="empty-note">No workouts yet.</p>'}</div>
+    </div>`;
 }

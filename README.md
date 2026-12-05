@@ -9,7 +9,7 @@ npm start          # http://localhost:8080
 npm test           # engine tests
 ```
 
-Works on phones and tablets, portrait or landscape (on its side the workout screen puts the exercise on the left and the timer on the right). No dependencies and no build step. To put it on your iPhone, host the folder on any static host (GitHub Pages works: Settings → Pages → deploy from this branch), open it in Safari, then Share → Add to Home Screen. It runs full-screen and offline. Data stays on the device; use ⋯ → Export backup to keep a copy.
+Works on phones and tablets, portrait or landscape. While a workout runs the screen always fits without scrolling: the timer shrinks to whatever room is left. In landscape the workout screen puts the exercise on the left and the timer and controls on the right; on wide screens the Workout tab and the Log go into two columns too. No dependencies and no build step. To put it on your iPhone, host the folder on any static host (GitHub Pages works: Settings → Pages → deploy from this branch), open it in Safari, then Share → Add to Home Screen. It runs full-screen and offline. Data stays on the device; use ⋯ → Export backup to keep a copy.
 
 ## The starting routines
 

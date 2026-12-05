@@ -260,8 +260,12 @@ textarea:focus { border-color: var(--fg); }
 
 /* ---------- session ---------- */
 
-.session { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; z-index: 9; }
-.session .sheet-inner { flex: 1; display: flex; flex-direction: column; width: 100%; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+/* The workout screen is exactly one screen tall and never scrolls: the timer
+   ring shrinks to whatever room the exercise info and controls leave. */
+.session { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; z-index: 9; --ring-max: 280px; --ring-gap: 28px; }
+.session .sheet-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
+.s-info { flex: none; }
+.s-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
 .s-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 44px; gap: 12px; }
 .s-top > button { font-size: 17px; padding: 10px 0; justify-self: start; }
 .s-top .count { font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
@@ -276,30 +280,38 @@ textarea:focus { border-color: var(--fg); }
 .s-meta { font-size: 17px; font-weight: 600; margin-top: 2px; }
 .s-cue { color: var(--muted); font-size: 17px; line-height: 1.35; margin-top: 12px; }
 .s-list { margin-top: 12px; color: var(--muted); font-size: 17px; }
-.s-list li { list-style: none; padding: 3px 0; }
+.s-list li { list-style: none; padding: 3px 0; break-inside: avoid; }
+.s-list.many { columns: 2; column-gap: 24px; font-size: 15px; }
+.s-list.many li { padding: 2px 0; }
 
-.s-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0; min-height: 280px; }
-.ring { position: relative; width: min(68vw, 280px); aspect-ratio: 1; }
-.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.s-stage { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0 8px; }
+/* The ring's box flexes; the circle is drawn at the box's smaller side, and the
+   numbers scale with it (container query units). */
+.ring { position: relative; flex: 0 1 var(--ring-max); width: 100%; max-width: var(--ring-max); min-height: 120px; container-type: size; }
+/* The circle is turned inside the drawing (so the arc starts at 12 o'clock); turning the
+   whole svg would stick out of a wide, short ring box. */
+.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ring circle { fill: none; stroke-width: 6; }
 .ring .track { stroke: var(--line); }
 .ring .arc { stroke: var(--fg); stroke-linecap: round; }
 .ring.rest .arc { stroke: var(--muted); }
 .ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ring-in b { font-size: 92px; font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.ring-in small { font-size: 15px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+.ring-in b { font-size: min(132px, 32cqmin); font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ring-in small { font-size: clamp(11px, 5.4cqmin, 17px); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 .ring.work .ring-in small { color: var(--fg); }
 .ring.work { animation: none; }
 
-.s-rep { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.s-rep { flex: none; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 10px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .side { height: 30px; padding: 0 14px; border-radius: 15px; background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; display: inline-flex; align-items: center; }
 .side.right { background: none; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--fg); }
-.s-next { margin-top: 12px; font-size: 15px; color: var(--muted); text-align: center; }
+.s-next { flex: none; margin-top: 10px; font-size: 15px; color: var(--muted); text-align: center; }
+/* Whatever comes first under the timer keeps the same clear gap. */
+.s-stage > .ring + * { margin-top: var(--ring-gap); }
 .s-next b { color: var(--fg); font-weight: 600; }
-.s-now { margin-top: 12px; color: var(--muted); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 12px; }
-.paused-note { margin-top: 12px; font-size: 15px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.s-now { flex: none; margin-top: 12px; color: var(--muted); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 8px 12px; }
+.paused-note { flex: none; margin-top: 12px; font-size: 15px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
 
-.controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 8px; }
+.controls { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 8px; }
 .ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .ctl i { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--fg); display: grid; place-items: center; color: var(--fg); }
 .ctl svg { width: 22px; height: 22px; fill: currentColor; }
@@ -445,8 +457,7 @@ textarea:focus { border-color: var(--fg); }
   /* Workout screen: bigger type and timer. */
   .s-name { font-size: 40px; }
   .s-meta, .s-cue, .s-list { font-size: 19px; }
-  .ring { width: min(58vw, 420px); }
-  .ring-in b { font-size: 132px; }
+  .session { --ring-max: 420px; --ring-gap: 32px; }
   .ring-in small { font-size: 17px; }
   .s-rep { font-size: 24px; }
   .s-next { font-size: 17px; }
@@ -460,41 +471,87 @@ textarea:focus { border-color: var(--fg); }
   :root { --col: 800px; }
 }
 
-/* Workout screen side by side: tablets in landscape, and phones on their side. */
+/* Workout screen side by side, in landscape (tablets, and phones on their side):
+   the exercise on the left, the timer with its round, next-up and controls on the right. */
 @media (orientation: landscape) and (min-width: 700px), (orientation: landscape) and (max-height: 520px) {
   .session .sheet-inner {
-    max-width: 1100px;
+    max-width: 1180px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto 1fr auto;
-    column-gap: 48px;
-    align-content: start;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: 64px;
   }
   .session .s-top, .session .s-bar { grid-column: 1 / -1; }
-  .session .s-head { grid-column: 1; grid-row: 3; }
-  .session .s-cue, .session .s-list { grid-column: 1; grid-row: 4; align-self: start; }
-  .session .s-stage { grid-column: 2; grid-row: 3 / 5; min-height: 0; padding: 8px 0; }
-  .session .controls { grid-column: 2; grid-row: 5; }
-  .session .ring { width: min(38vw, 56vh, 420px); }
+  .session .s-info { grid-column: 1; grid-row: 3; align-self: center; }
+  .session .s-info .s-head { margin-top: 0; }
+  .session .s-main { grid-column: 2; grid-row: 3; height: 100%; }
+  .session .controls { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
 }
 
-/* Phones on their side: tighter so everything fits without scrolling. */
+/* Phones on their side: tighter type and controls. */
 @media (orientation: landscape) and (max-height: 520px) {
+  .session { --ring-max: 260px; --ring-gap: 20px; }
   .session .sheet-inner { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); column-gap: 28px; }
-  .session .s-head { margin-top: 10px; }
   .session .s-name { font-size: 26px; }
   .session .s-cue, .session .s-list { font-size: 15px; margin-top: 6px; }
-  .session .ring { width: min(34vw, 58vh); }
-  .session .ring-in b { font-size: 64px; }
-  .session .ring-in small { font-size: 13px; }
-  .session .s-rep { margin-top: 8px; font-size: 17px; }
-  .session .s-next, .session .s-now { margin-top: 4px; font-size: 13px; }
-  .session .ctl i { width: 46px; height: 46px; }
-  .session .ctl.main i { width: 64px; height: 64px; }
-  /* Controls under the exercise on the left; the timer gets the whole right column. */
-  .session .sheet-inner { grid-template-rows: auto auto auto 1fr auto; min-height: 100dvh; }
-  .session .s-stage { grid-row: 3 / 6; justify-content: center; }
-  .session .controls { grid-column: 1; grid-row: 5; margin-top: 4px; align-self: end; }
+  .session .s-list.many { font-size: 13px; }
+  .session .s-stage { padding: 6px 0 4px; }
+  .session .ring { min-height: 96px; }
+  .session .s-rep { font-size: 16px; }
+  .session .s-next, .session .s-now, .session .paused-note { font-size: 13px; }
+  .session .s-stage > * { margin-top: 4px; }
+  .session .s-stage > .ring { margin-top: 0; }
+  .session .s-stage > .ring + * { margin-top: var(--ring-gap); }
+  .session .s-now { padding: 4px 10px; }
+  .session .ctl { gap: 2px; font-size: 12px; }
+  .session .ctl i { width: 44px; height: 44px; }
+  .session .ctl.main i { width: 60px; height: 60px; }
+  .session .controls { margin-top: 2px; }
   .dock { padding-top: 16px; }
   .dock .btn.big { height: 50px; font-size: 17px; }
 }
+
+/* Short screens: the "Skip rest" / "Start now" link goes (the Skip button does the same),
+   and on the very shortest the labels under the control buttons go too. */
+@media (max-height: 420px) {
+  .s-now { display: none; }
+  .s-stage:has(.paused-note) .s-next { display: none; } /* paused: nothing is coming up */
+}
+@media (max-height: 340px) {
+  .session .ctl { font-size: 0; gap: 0; }
+  .session .s-top { height: 36px; }
+}
+
+/* ---------- wide landscape (tablets on their side, desktop) ----------
+   Workout tab: the routine and Start on the left, its exercises on the right.
+   Log: stats and calendar on the left, history on the right. */
+@media (orientation: landscape) and (min-width: 900px) {
+  :root { --col: 1180px; --side: 360px; }
+  main[data-view] { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); column-gap: 64px; align-items: start; }
+  main[data-view] > .top { grid-column: 1 / -1; }
+  .day-top, .log-side { position: sticky; top: 24px; }
+  .day-top { display: flex; flex-direction: column; align-items: flex-start; }
+  .day-top .day-head { display: contents; }
+  .day-top .date { order: 0; }
+  .day-top h1 { order: 1; margin-top: 2px; }
+  .day-top .day-sub { order: 2; }
+  .day-top .rot-line { order: 3; }
+  .day-top .pill { order: 4; margin-top: 20px; }
+  .day-top .nudge-note, .day-top .banner { order: 5; width: 100%; }
+  .day-list, .log-list { margin-top: 28px; }
+  .day-list > .sec:first-child { margin-top: 0; }
+  .log-list .section-label { margin-top: 0; }
+  main.has-dock { padding-bottom: calc(env(safe-area-inset-bottom) + 48px); }
+  /* Start sits under the routine in the left column instead of across the list. */
+  .dock {
+    left: calc(max(0px, (100vw - var(--col)) / 2) + 32px);
+    right: auto;
+    width: var(--side);
+    padding: 0 0 calc(env(safe-area-inset-bottom) + 28px);
+    background: none;
+  }
+  .dock > * { max-width: none; }
+}
+
+/* The calendar stays a sensible size on wide screens. */
+.month-head, .cal, .cal-legend { max-width: 440px; }
