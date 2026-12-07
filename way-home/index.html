@@ -13,7 +13,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#e6f1de,#0f1c13);--ink:light-dark(#14321f,#e4f1e1);--mute:light-dark(#4b6b55,#a9c4ad);--coral:#ff6b4a;--hedge:#14321f;--panel:#fffdf6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 header{max-width:1400px;margin:0 auto;padding:16px max(3vw,14px) 10px;display:flex;gap:4px 16px;align-items:baseline;flex-wrap:wrap}
 h1{font-size:34px;line-height:1.05;margin:0;font-weight:900}
 header p{margin:0;color:var(--mute)}
@@ -34,7 +34,7 @@ button:disabled{opacity:.5;cursor:default}
 .cap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:2;background:#14321fe6;color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;font-size:18px;text-align:center;max-width:calc(100% - 32px);width:max-content;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;transition:opacity .4s}
 .cap.off{opacity:0;pointer-events:none}
 .cap button{min-height:38px;font-size:15px}
-.over{position:absolute;inset:0;z-index:4;display:grid;place-items:center;padding:16px;background:#14321f55}
+.over{position:absolute;inset:0;z-index:4;padding:16px;background:#14321f55}
 .over[hidden]{display:none}
 .card{background:var(--panel);color:var(--hedge);border-radius:20px;padding:26px clamp(18px,4vw,34px);max-width:520px;width:100%;box-shadow:0 20px 50px #0004;text-align:center}
 .card h2{font-size:40px;line-height:1.05;margin:0 0 8px;font-weight:900;text-wrap:balance}
@@ -46,11 +46,15 @@ button:disabled{opacity:.5;cursor:default}
 .arrow{position:absolute;top:76px;left:50%;transform:translateX(-50%);width:92px;height:92px;border-radius:50%;background:#fffdf6e8;box-shadow:0 6px 18px #0003;z-index:2;display:grid;place-items:center}
 .arrow[hidden]{display:none}
 .arrow svg{width:60px;height:60px;transition:transform .08s linear}
-.pad{position:absolute;bottom:18px;z-index:3;display:none;gap:10px}
-.pad button{width:64px;height:64px;font-size:26px;border-radius:50%;padding:0;touch-action:none}
-.pad.l{left:16px}.pad.r{right:16px;flex-direction:column}
-.touch .pad{display:flex}
-.touch .cap{bottom:100px}
+.joy{position:absolute;left:22px;bottom:26px;width:132px;height:132px;border-radius:50%;background:#fffdf655;border:3px solid #fffdf6cc;box-shadow:0 6px 18px #0003;z-index:3;display:none;touch-action:none}
+.joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--coral);border:3px solid #fff;box-shadow:0 4px 10px #0004}
+.joy::before{content:"";position:absolute;inset:14px;border-radius:50%;border:2px dashed #ffffff99}
+.touch .joy{display:block}
+.touch .cap{bottom:176px;font-size:16px}
+.touch .stage{height:calc(100dvh - 70px);min-height:440px;max-height:none;border-radius:14px}
+.touch header{padding-block:10px 8px}.touch header p{display:none}
+.touch .hud button{padding:0 12px}
+.over{overflow:auto;display:flex}.card{margin:auto}
 .note{color:var(--mute);font-size:14px;margin:12px 2px 0;max-width:70ch}
 @media(prefers-reduced-motion:reduce){.cap{transition:none}}
 @media(max-width:600px){h1{font-size:28px}.stage{height:72vh}.card h2{font-size:32px}.chip{padding:6px 10px}}
@@ -61,16 +65,15 @@ button:disabled{opacity:.5;cursor:default}
   <canvas id="cv" aria-label="3D garden maze"></canvas>
   <div class="hud">
     <div><span class="chip">Level <b id="lvl">1</b></span><span class="chip"><b id="time">0:00</b></span><span class="chip stars" id="stars" aria-label="Stars">★★★</span><span class="chip">💎 <b id="gems">0</b></span></div>
-    <div><button id="compass" title="Compass (C), costs a star">Compass</button><button id="rewatch" title="Rewatch the route (R), costs a star">Rewatch</button><button id="mute" aria-pressed="false">Sound on</button></div>
+    <div><button id="compass" title="Compass (C), costs a star">Compass</button><button id="rewatch" title="Rewatch the route (R), costs a star">Rewatch</button><button id="mute" aria-pressed="false">Sound</button></div>
   </div>
   <div class="arrow" id="arrow" hidden><svg viewBox="0 0 60 60" id="arr"><path d="M30 6 L46 44 L30 36 L14 44 Z" fill="#ff6b4a" stroke="#14321f" stroke-width="3" stroke-linejoin="round"/></svg></div>
   <div class="cap off" id="cap"><span id="capT"></span><button id="skip" hidden>Skip</button></div>
-  <div class="pad l"><button data-k="l" aria-label="Turn left">◀</button><button data-k="r" aria-label="Turn right">▶</button></div>
-  <div class="pad r"><button data-k="f" aria-label="Walk forward">▲</button><button data-k="b" aria-label="Walk back">▼</button></div>
+  <div class="joy" id="joy" aria-label="Joystick: push up to walk, sideways to turn"><i id="knob"></i></div>
   <div class="over" id="title"><div class="card">
     <h2>Which Way Is Home?</h2>
     <p>A gust of wind has carried you deep into the garden maze. You'll see the route from the air once, then it's up to your memory.</p>
-    <ul><li>Watch the flight and note the turns and landmarks.</li><li>You land facing the way you were travelling, so home is <em>behind</em> you.</li><li>Walk with arrows or WASD; drag to look around. Grab 💎 in dead ends if you dare.</li><li>The fog gets thicker every level.</li></ul>
+    <ul><li>Watch the flight and note the turns and landmarks.</li><li>You land facing the way you were travelling, so home is <em>behind</em> you.</li><li><span id="ctl">Walk with the arrow keys (or W A S D); drag to look around.</span> Grab 💎 in dead ends if you dare.</li><li>The fog gets thicker every level.</li></ul>
     <button class="go" id="play">Play</button>
     <p id="bestT" style="margin:14px 0 0;font-size:14px"></p>
   </div></div>
@@ -91,18 +94,19 @@ const C=4,T=.5,H=3.1,EYE=1.6,R=.42,WALK=4.4,TURN=2.4,FLY=1.9;
 const DIRS=[[0,-1,1,4],[1,0,2,8],[0,1,4,1],[-1,0,8,2]];
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const stage=$('stage'),cv=$('cv');
-if(matchMedia('(pointer:coarse)').matches)stage.classList.add('touch');
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+if(TOUCH){document.documentElement.classList.add('touch');$('ctl').textContent='Push the joystick up to walk and sideways to turn; swipe anywhere else to look around.'}
 let store={};try{store=JSON.parse(localStorage.getItem('wayhome')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('wayhome',JSON.stringify(store))}catch(e){}};
 if(store.best)$('bestT').textContent=`Your best: level ${store.best} · ${store.score||0} points`;
 
 // ---------- scene ----------
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setPixelRatio(Math.min(devicePixelRatio,TOUCH?1.5:2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene(),SKY=new THREE.Color('#a9dcf2');scene.background=SKY;scene.fog=new THREE.Fog(SKY,10,90);
 const cam=new THREE.PerspectiveCamera(70,1,.1,300);
 scene.add(new THREE.HemisphereLight(0xe4f6ff,0x5d7f2c,1.5));
-const sun=new THREE.DirectionalLight(0xfff1d2,2.3);sun.position.set(18,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff1d2,2.3);sun.position.set(18,30,12);sun.castShadow=true;sun.shadow.mapSize.set(TOUCH?1024:2048,TOUCH?1024:2048);
 Object.assign(sun.shadow.camera,{left:-36,right:36,top:36,bottom:-36,near:1,far:90});sun.shadow.bias=-.0005;scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:'#86b84e',roughness:1}));
 ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
@@ -210,7 +214,7 @@ function startFly(){phase='fly';fly={t:0,s:0,hold:0,dir:new THREE.Vector3(0,0,-1
 function startSwoop(){phase='swoop';sw={t:0,p0:cam.position.clone(),q0:cam.quaternion.clone(),q1:new THREE.Quaternion().setFromEuler(new THREE.Euler(0,yaw,0,'YXZ'))};tone(300,.6,'sine',.06);tone(200,.7,'sine',.05,.1)}
 const fogFar=()=>Math.max(11,34-level*2.4);
 function startWalk(){phase='walk';marker.visible=false;foot.visible=false;$('compass').disabled=$('rewatch').disabled=false;
-  caption(level===1?'Home is behind you somewhere. Arrows or WASD to walk, drag to look.':'Find your way home!',false,4)}
+  caption(level===1?(TOUCH?'Home is behind you somewhere. Use the joystick to walk.':'Home is behind you somewhere. Arrow keys or W A S D to walk.'):'Find your way home!',false,4)}
 function starsNow(){let s=tWalk<=par?3:tWalk<=par*1.7?2:1;return Math.max(1,s-helps)}
 function hud(){const s=phase==='walk'||phase==='won'?starsNow():Math.max(1,3-helps);$('stars').textContent='★'.repeat(s)+'☆'.repeat(3-s);$('stars').setAttribute('aria-label',s+' stars');$('time').textContent=fmt(tWalk)}
 const fmt=s=>{s=Math.floor(s);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -245,18 +249,24 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,off=()=>keys[k]=false;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)});b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
+// thumb joystick: up/down walks, left/right turns, analog
+const joy=$('joy'),knob=$('knob'),J={x:0,y:0,id:null};
+function joyMove(e){const r=joy.getBoundingClientRect(),max=r.width/2-18;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy);if(d>max){dx*=max/d;dy*=max/d}
+  J.x=dx/max;J.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
+function joyEnd(){J.x=J.y=0;J.id=null;knob.style.transform=''}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();J.id=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===J.id)joyMove(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>joy.addEventListener(t,joyEnd));
 let drag=null;
-cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(drag===null)return;if(phase==='walk')yaw-=(e.clientX-drag)*.006;drag=e.clientX});
+cv.addEventListener('pointerdown',e=>{if(drag!==null)return;drag=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag===null)return;if(phase==='walk')yaw-=(e.clientX-drag)*(TOUCH?.009:.006);drag=e.clientX});
 const endDrag=()=>drag=null;cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 function skipFly(){if(phase==='fly'){fly.t=99;fly.s=path.length-1;fly.hold=1.2}}
 function useCompass(){if(phase!=='walk')return;helps++;arrowT=3.5;$('arrow').hidden=false;tone(660,.15,'sine',.08);hud()}
 function rewatch(){if(phase!=='walk')return;helps++;hud();startFly()}
 $('skip').addEventListener('click',skipFly);$('compass').addEventListener('click',useCompass);$('rewatch').addEventListener('click',rewatch);
-$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',muted)});
-$('play').addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}$('title').hidden=true;level=1;score=0;newLevel()});
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Muted':'Sound';$('mute').setAttribute('aria-pressed',muted)});
+$('play').addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}$('title').hidden=true;if(TOUCH)stage.scrollIntoView({block:'end'});level=1;score=0;newLevel()});
 $('next').addEventListener('click',()=>{$('win').hidden=true;level++;newLevel()});
 
 // ---------- movement ----------
@@ -271,7 +281,7 @@ function collide(p){
 }
 let stepPhase=0;
 function walk(dt){
-  const f=(keys.f?1:0)-(keys.b?1:0),t=(keys.l?1:0)-(keys.r?1:0);yaw+=t*TURN*dt;
+  const dz=v=>Math.abs(v)<.15?0:v,f=THREE.MathUtils.clamp((keys.f?1:0)-(keys.b?1:0)-dz(J.y),-1,1),t=THREE.MathUtils.clamp((keys.l?1:0)-(keys.r?1:0)-dz(J.x)*.85,-1,1);yaw+=t*TURN*dt;
   if(f){P.x-=Math.sin(yaw)*f*WALK*dt;P.z-=Math.cos(yaw)*f*WALK*dt;collide(P);bob+=dt*9;const s=Math.sin(bob)>0;if(s!==stepPhase>0){stepPhase=s?1:-1;if(s)tone(110+Math.random()*40,.06,'triangle',.05)}}
   cam.position.set(P.x,EYE+Math.sin(bob)*.05,P.z);cam.rotation.set(0,yaw,0,'YXZ');
   tWalk+=dt;
@@ -299,7 +309,7 @@ function swoopStep(dt){
 }
 
 // ---------- loop ----------
-function fit(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.8?80:70;cam.updateProjectionMatrix()}
+function fit(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?Math.min(100,2*Math.atan(Math.tan(THREE.MathUtils.degToRad(36))/(w/h))*180/Math.PI):70;cam.updateProjectionMatrix()}
 const ro=new ResizeObserver(fit);ro.observe(stage);fit();
 let last=performance.now();
 // title backdrop: a slow orbit over a sample garden
