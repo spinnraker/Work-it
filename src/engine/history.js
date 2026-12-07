@@ -1,4 +1,4 @@
-// Stats from the log: workouts this week, streaks, last weight used.
+// Stats from the log: workouts this week, streaks, cardio minutes, last weight used.
 
 import { addDays, weekStart } from './dates.js';
 
@@ -35,4 +35,23 @@ export function lastWeight(sessions, name) {
     if (r) return { weight: r.weight, date: x.date };
   }
   return null;
+}
+
+// ---------- cardio ----------
+
+/** Weekly aerobic goal, in minutes (moderate effort). */
+export const CARDIO_GOAL = 150;
+
+/**
+ * Cardio minutes this week (Monday to Sunday): rowing done in workouts, plus
+ * cardio logged outside the app. Returns { app, other, total, goal }.
+ */
+export function cardioWeek(sessions, cardio, today) {
+  const from = weekStart(today);
+  const to = addDays(from, 6);
+  const inWeek = (d) => d >= from && d <= to;
+  const appSec = sessions.filter((s) => inWeek(s.date)).reduce((n, s) => n + s.results.reduce((m, r) => m + (r.cardioSec || 0), 0), 0);
+  const other = (cardio || []).filter((c) => inWeek(c.date)).reduce((n, c) => n + c.minutes, 0);
+  const app = Math.round(appSec / 60);
+  return { app, other, total: app + other, goal: CARDIO_GOAL };
 }

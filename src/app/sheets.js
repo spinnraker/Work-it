@@ -6,7 +6,7 @@ import { itemSheet } from './sheet-exercise.js';
 import { librarySheet } from './sheet-library.js';
 import { newRoutineSheet, rotationSheet, routineSheet, routinesSheet } from './sheet-routines.js';
 import { settingsSheet } from './sheet-settings.js';
-import { blockSheet, reviewSheet, sectionSheet, sessionSheet } from './sheet-workout.js';
+import { blockSheet, cardioSheet, reviewSheet, sectionSheet, sessionSheet } from './sheet-workout.js';
 import { S } from './store.js';
 import { render } from './views.js';
 
@@ -58,6 +58,7 @@ export function renderSheet() {
     rotation: rotationSheet,
     routine: routineSheet,
     'new-routine': newRoutineSheet,
+    cardio: cardioSheet,
   }[S.sheet.type]();
   sheetEl.innerHTML = `<div class="sheet-inner">${html}</div>`;
 }

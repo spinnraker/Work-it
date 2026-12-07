@@ -145,6 +145,8 @@ export function summarize(day, steps, done, status, index) {
     return {
       id: f.item.id, name: f.item.name, section: f.section, muscles: f.item.muscles.slice(),
       weight: f.item.weight, done: got[i], target: targets[i], status: status2, rating: null,
+      // Seconds of cardio actually done (each completed interval counts in full).
+      cardioSec: f.item.cardio ? got[i] * f.item.seconds : 0,
     };
   });
   const total = targets.reduce((a, b) => a + b, 0);

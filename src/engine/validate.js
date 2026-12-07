@@ -4,9 +4,9 @@
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
 import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
-import { cleanRotation } from './rotation.js';
+import { DEFAULT_ROTATION, OLD_ROTATION_8, OLD_TO_NEW_SLOT, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION } from './seeds.js';
+import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION, cardioBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -62,7 +62,32 @@ export function cleanResult(r) {
     target: int(r.target, 0, 1000, 0),
     status: ['done', 'partial', 'skipped', 'not reached'].includes(r.status) ? r.status : 'partial',
     rating: ['easy', 'right', 'hard'].includes(r.rating) ? r.rating : null,
+    cardioSec: int(r.cardioSec, 0, 86400, 0),
   };
+}
+
+const CARDIO_KINDS = ['walk', 'bike', 'row', 'swim', 'other'];
+
+/** Cardio done outside the app ("Add cardio" in the Log). */
+export function cleanCardio(c) {
+  if (!c || typeof c !== 'object' || !isKey(c.date)) return null;
+  return {
+    id: str(c.id) || `c-${rid()}`,
+    date: c.date,
+    minutes: int(c.minutes, 1, 600, 30),
+    kind: CARDIO_KINDS.includes(c.kind) ? c.kind : 'other',
+  };
+}
+
+/**
+ * 1.26: the default rotation gained two Zone 2 days. A rotation still on the
+ * old default moves to the new one, keeping your place; a rotation you've
+ * changed is left alone.
+ */
+function upgradeRotation(r, seedVersion, days) {
+  const same = r.rotation.length === OLD_ROTATION_8.length && r.rotation.every((id, k) => id === OLD_ROTATION_8[k]);
+  if (seedVersion >= 9 || !same || !days.zone2) return r;
+  return { ...r, rotation: DEFAULT_ROTATION.slice(), rotationAt: OLD_TO_NEW_SLOT[r.rotationAt] || 0 };
 }
 
 /** Validate loaded/imported data. Returns { state, dropped } where dropped counts unreadable records. */
@@ -102,6 +127,16 @@ export function normalize(raw) {
       }
     }
   }
+  // 1.26: more aerobic exercise. Rowing counts as cardio; strength days end with a 15-minute Zone 2 row.
+  if (seedVersion < 9) {
+    for (const d of Object.values(days)) {
+      for (const b of d.blocks) for (const it of b.items) if (/^(easy row|row|zone 2 row)$/i.test(it.name)) it.cardio = true;
+    }
+    for (const id of ['upper', 'lower', 'upper-b', 'lower-b']) {
+      const d = days[id];
+      if (d && !d.blocks.some((b) => /^cardio-/.test(b.id))) d.blocks.push(cardioBlock(id));
+    }
+  }
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);
@@ -114,6 +149,11 @@ export function normalize(raw) {
     voiceRate: Number.isFinite(Number(s.voiceRate)) ? Math.min(1.2, Math.max(0.8, Number(s.voiceRate))) : 1,
     repSeconds: int(s.repSeconds, 2, 6, 3),
   };
+  const cardio = [];
+  for (const c of Array.isArray(raw.cardio) ? raw.cardio : []) {
+    const clean = cleanCardio(c);
+    if (clean) cardio.push(clean); else counter.n++;
+  }
   const sessions = [];
   for (const x of Array.isArray(raw.sessions) ? raw.sessions : []) {
     if (!x || !isKey(x.date) || !Array.isArray(x.results)) { counter.n++; continue; }
@@ -149,7 +189,7 @@ export function normalize(raw) {
     };
   }
   return {
-    state: { days, order, ...cleanRotation(raw, days, order), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, active },
+    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, active },
     dropped: counter.n,
   };
 }

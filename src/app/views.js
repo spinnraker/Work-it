@@ -2,7 +2,7 @@
 
 import * as E from '../engine/index.js';
 import { DAY_LETTERS, ICON, SEC_NAME, app, dock } from './base.js';
-import { blockLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
+import { blockLabel, cardioLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
 import { closeStale } from './runner.js';
 import { S } from './store.js';
 
@@ -140,16 +140,38 @@ export function calendar(t) {
     <div class="cal-legend"><span><i></i>Finished</span><span><i class="p"></i>Ended early</span></div>`;
 }
 
+/** Cardio this week: minutes toward the weekly goal, from workouts and logged outside the app. */
+function cardioCard(t) {
+  const cw = E.cardioWeek(S.state.sessions, S.state.cardio, t);
+  const pct = Math.min(100, Math.round((cw.total / cw.goal) * 100));
+  const left = cw.goal - cw.total;
+  return `<div class="cardio-card">
+    <div class="cardio-head"><span class="section-label">Cardio this week</span>
+      <button class="btn small ghost" data-action="add-cardio">+ Add cardio</button></div>
+    <div class="cardio-num"><b>${cw.total}</b> of ${cw.goal} min</div>
+    <div class="cardio-bar" role="progressbar" aria-label="Cardio this week" aria-valuemin="0" aria-valuemax="${cw.goal}" aria-valuenow="${cw.total}"><i style="width:${pct}%"></i></div>
+    <p class="hint">${cw.app} min rowing in workouts · ${cw.other} min other cardio. ${left > 0 ? `${left} min to go by Sunday.` : 'Goal reached this week.'}</p>
+  </div>`;
+}
+
 export function logView(t) {
-  const s = S.state.sessions.slice().sort((a, b) => b.startedAt - a.startedAt);
-  const rows = s.slice(0, 60).map((x) => `<button class="srow" data-action="session" data-id="${esc(x.id)}">
+  // Workouts and cardio logged outside the app, newest first.
+  const entries = [
+    ...S.state.sessions.map((x) => ({ at: x.startedAt, html: `<button class="srow" data-action="session" data-id="${esc(x.id)}">
       <div class="srow-head"><b>${esc(x.dayName)}</b><span>${x.completionPct}%</span></div>
       <div class="srow-sub">${esc(shortDate(x.date))} · ${minutes(x.durationSec)}${x.status === 'completed' ? '' : ' · ended early'}</div>
       <div class="mini"><i style="width:${x.completionPct}%"></i></div>
-    </button>`).join('');
+    </button>` })),
+    ...(S.state.cardio || []).map((c) => ({ at: E.fromKey(c.date).getTime(), html: `<button class="srow" data-action="cardio-entry" data-id="${esc(c.id)}">
+      <div class="srow-head"><b>${esc(cardioLabel(c.kind))}</b><span>${c.minutes} min</span></div>
+      <div class="srow-sub">${esc(shortDate(c.date))} · cardio</div>
+    </button>` })),
+  ].sort((a, b) => b.at - a.at);
+  const rows = entries.slice(0, 80).map((e) => e.html).join('');
   return `<div class="log-side">
     <div class="date">${esc(longDate(t))}</div>
     <h1>Log</h1>
+    ${cardioCard(t)}
     <div class="stats">
       <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>
       <div class="stat"><b>${E.weekStreak(S.state.sessions, t)}</b><small>Week streak</small></div>

@@ -6,7 +6,11 @@
 // list, so a routine can come up more than once per cycle. `rotationAt` is
 // the slot that's up next.
 
-export const DEFAULT_ROTATION = ['upper', 'lower', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'conditioning', 'mobility'];
+export const DEFAULT_ROTATION = ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'zone2', 'conditioning', 'mobility'];
+
+/** The default before Zone 2 days (1.14–1.25), and where each of its slots sits in the new one. */
+export const OLD_ROTATION_8 = ['upper', 'lower', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'conditioning', 'mobility'];
+export const OLD_TO_NEW_SLOT = [0, 1, 3, 4, 5, 6, 8, 9];
 
 export function defaultRotation(days) {
   const r = DEFAULT_ROTATION.filter((id) => days[id]);

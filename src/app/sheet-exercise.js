@@ -35,7 +35,7 @@ export function itemSheet() {
     </div>` : '';
   const weightFmt = (w) => (w ? E.lb(w) : 'Bodyweight');
   const fields = interval
-    ? `<div class="field"><span>Interval</span>${stepper('seconds', x.seconds, 'time', 15, 600, (v) => (S.sheet.sec === 'block' && (day().blocks[S.sheet.b] || {}).rounds === 1 ? E.clock(v) : `${E.clock(v)} each`))}</div>
+    ? `<div class="field"><span>Interval</span>${stepper('seconds', x.seconds, 'time', 15, 3600, (v) => (S.sheet.sec === 'block' && (day().blocks[S.sheet.b] || {}).rounds === 1 ? E.clock(v) : `${E.clock(v)} each`))}</div>
        <div class="field"><span>Weight</span>${stepper('weight', x.weight || 0, 'weight', 0, 200, weightFmt)}
        ${last && last.weight !== x.weight ? `<p class="hint" style="text-align:center">Last time: ${esc(last.weight ? E.lb(last.weight) : 'bodyweight')} on ${esc(shortDate(last.date))}</p>` : ''}</div>`
     : `<div class="field"><span>Type</span>${seg('kind', x.kind, [['static', 'Static hold'], ['dynamic', 'Dynamic reps']])}</div>

@@ -2,7 +2,7 @@
 
 import * as E from '../engine/index.js';
 import { SEC_NAME } from './base.js';
-import { day, esc, longDate, minutes, plural } from './helpers.js';
+import { CARDIO_KINDS, day, esc, longDate, minutes, plural } from './helpers.js';
 import { closeSheet, seg, stepper } from './sheets.js';
 import { S, save } from './store.js';
 import { toast } from './toast.js';
@@ -19,7 +19,7 @@ export function blockSheet() {
     <div class="field"><span>Rounds</span>${stepper('rounds', x.rounds, 'rounds', 1, 8)}</div>
     ${n > 1 ? `<div class="field"><span>Rest between exercises</span>${stepper('rest', x.rest, 'rest', 0, 60, (v) => (v ? E.clock(v) : 'None'))}</div>` : ''}
     <div class="field"><span>Rest between rounds</span>${stepper('roundRest', x.roundRest, 'round rest', 0, 180, (v) => (v ? E.clock(v) : 'None'))}</div>
-    <div class="field"><span>Every interval in this block</span>${stepper('allSeconds', x.allSeconds, 'time', 15, 600, (v) => `${E.clock(v)} each`)}
+    <div class="field"><span>Every interval in this block</span>${stepper('allSeconds', x.allSeconds, 'time', 15, 3600, (v) => `${E.clock(v)} each`)}
       <p class="hint" style="text-align:center">${x.allTouched ? 'Will set all of them' : 'Leave as is to keep each exercise’s own time'}</p></div>
     <div class="detail-actions">
       <button class="link" data-action="block-move" data-delta="-1" ${S.sheet.b === 0 ? 'disabled' : ''}>Move up</button>
@@ -115,4 +115,17 @@ export function sessionSheet() {
       ${s.reviewed ? '' : '<button class="link" data-action="review">Rate this workout</button>'}
       <button class="link danger" data-action="delete-session">Delete</button>
     </div>`;
+}
+
+// ----- add cardio -----
+
+export function cardioSheet() {
+  const x = S.sheet.draft;
+  return `<div class="sheet-top"><button data-action="close">Cancel</button><button class="done" data-action="save-cardio">Add</button></div>
+    <h1 id="sheet-title" class="detail-name" tabindex="-1">Add cardio</h1>
+    <p class="lead">Cardio outside the app counts toward your ${E.CARDIO_GOAL} minutes a week. Rowing in your workouts is counted for you.</p>
+    <div class="field"><span>What</span>
+      <div class="chips">${CARDIO_KINDS.map(([k, l]) => `<button class="chip" data-action="cardio-kind" data-value="${k}" aria-pressed="${x.kind === k}">${l}</button>`).join('')}</div></div>
+    <div class="field"><span>Minutes</span>${stepper('cardioMin', x.minutes, 'minutes', 5, 240, (v) => `${v} min`)}</div>
+    <div class="field"><span>When</span>${seg('cardioDay', x.when, [['today', 'Today'], ['yesterday', 'Yesterday']])}</div>`;
 }

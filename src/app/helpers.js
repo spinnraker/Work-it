@@ -41,3 +41,7 @@ export function list(sec, b) {
   if (sec === 'cooldown') return d.cooldown;
   return d.blocks[b] ? d.blocks[b].items : [];
 }
+
+/** Kinds of cardio you can log outside the app. */
+export const CARDIO_KINDS = [['walk', 'Walk'], ['bike', 'Bike'], ['row', 'Row'], ['swim', 'Swim'], ['other', 'Other']];
+export const cardioLabel = (kind) => (CARDIO_KINDS.find(([k]) => k === kind) || ['', 'Cardio'])[1];

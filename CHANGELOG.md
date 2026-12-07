@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.25.0** | Dec 5, 2026 | Cleaner tablet landscape: Workout tab and Log in two columns, workout screen with the exercise left and the timer and controls together on the right. The workout screen always fits without scrolling (the timer shrinks to fit), with more space under the timer. |
+| **1.26.0** | Dec 7, 2026 | More aerobic exercise: a 15-minute Zone 2 row ends every strength day, a new Zone 2 Row day (30 min steady), twice per rotation, and Cardio this week in the Log (goal 150 min, rowing counted automatically, Add cardio for walks and rides). Intervals up to an hour. |
+| 1.25.0 | Dec 5, 2026 | Cleaner tablet landscape: Workout tab and Log in two columns, workout screen with the exercise left and the timer and controls together on the right. The workout screen always fits without scrolling (the timer shrinks to fit), with more space under the timer. |
 | 1.24.0 | Dec 5, 2026 | Conditioning’s AMRAP: mountain climbers instead of burpees (8 Pull-Ups · 20 Mountain Climbers · 8 Squats). |
 | 1.23.0 | Dec 1, 2026 | Shorter rest between back-to-back exercises in a block: 10 s instead of 15 s. Blocks where you set your own rest keep it. |
 | 1.22.0 | Nov 29, 2026 | Conditioning’s Warm-up block and Mobility’s Movement Prep are back on. Blocks no longer have an on/off switch: everything in a routine always runs. |

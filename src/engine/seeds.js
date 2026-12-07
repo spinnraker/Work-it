@@ -21,12 +21,31 @@ export const S = (id, name, muscles, kind, extra) => ({
 // Rowing machine (in place of running: there's a rower, not a run).
 export const ROW_EASY = {
   id: 'row-easy', name: 'Easy Row', muscles: ['quads', 'lats'], kind: 'interval', sets: 2, seconds: 90, reps: 8, weight: null, sides: 'none', trend: null,
-  cue: 'Easy pace, about 20 strokes a minute. Legs, lean back, then arms.', equipment: 'rower',
+  cue: 'Easy pace, about 20 strokes a minute. Legs, lean back, then arms.', equipment: 'rower', cardio: true,
 };
 export const ROW_STEADY = {
   id: 'row', name: 'Row', muscles: ['quads', 'glutes', 'lats'], kind: 'interval', sets: 2, seconds: 420, reps: 8, weight: null, sides: 'none', trend: null,
-  cue: 'Steady pace you can hold, about 24–26 strokes a minute. Note your distance at the end.', equipment: 'rower',
+  cue: 'Steady pace you can hold, about 24–26 strokes a minute. Note your distance at the end.', equipment: 'rower', cardio: true,
 };
+
+// Zone 2: steady aerobic work at a conversational effort, the kind of "regular
+// aerobic exercise" recommended for heart health. About 150 minutes a week is the goal.
+export const ZONE2_CUE = 'Easy to moderate: you can still talk in short sentences. About 20–22 strokes a minute. Ease off if you can’t.';
+export const ROW_ZONE2 = {
+  id: 'row-zone2', name: 'Zone 2 Row', muscles: ['quads', 'glutes', 'lats'], kind: 'interval', sets: 2, seconds: 1800, reps: 8, weight: null, sides: 'none', trend: null,
+  cue: ZONE2_CUE, equipment: 'rower', cardio: true,
+};
+
+/** Minutes of the cardio finisher on strength days. */
+export const FINISHER_SECONDS = 900;
+
+/** A 15-minute Zone 2 row that ends a strength day, before the cool-down. */
+export function cardioBlock(dayId, seconds = FINISHER_SECONDS) {
+  return {
+    id: `cardio-${dayId}`, name: 'Cardio Finisher', rounds: 1, rest: 0, roundRest: 0,
+    items: [{ ...ROW_ZONE2, id: `cardio-${dayId}-row`, seconds }],
+  };
+}
 
 // Mobility moves: timed intervals with no equipment (mat optional).
 export const M = (id, name, muscles, seconds, cue) => ({
@@ -205,8 +224,32 @@ export const SEED_DAYS = {
     ],
     cooldown: [],
   },
+  // Steady cardio day: 5 easy minutes, then 30 in Zone 2.
+  zone2: {
+    id: 'zone2',
+    name: 'Zone 2 Row',
+    warmup: [],
+    blocks: [
+      {
+        id: 'z-row', name: 'Steady Row', rounds: 1, rest: 0, roundRest: 0,
+        items: [
+          { ...ROW_EASY, id: 'z-row-easy', seconds: 300, cue: 'Warm up: easy pace, about 18–20 strokes a minute.' },
+          { ...ROW_ZONE2, id: 'z-row-zone2', seconds: 1800 },
+        ],
+      },
+    ],
+    cooldown: [
+      S('z-quad', 'Standing Quad Stretch', ['quads'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'Heel to glute, knees together, hips forward. Hold a wall if needed.' }),
+      S('z-hamstring', 'Seated Hamstring Stretch', ['hamstrings'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'One leg straight, reach toward the toes with a long back.' }),
+      S('z-figure-four', 'Figure-Four Stretch', ['glutes'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'On your back, ankle over the opposite knee. Pull the thigh toward you.' }),
+      S('z-childs', 'Child’s Pose', ['lats', 'lower-back'], 'static', { sets: 1, seconds: 45, cue: 'Knees wide, hips to heels, arms long. Breathe into your back.' }),
+    ],
+  },
 };
 
+// Strength days end with a Zone 2 row (the B days add theirs in b-days.js).
+for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
+
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 8;
-export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4 };
+export const SEED_VERSION = 9;
+export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9 };

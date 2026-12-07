@@ -1,8 +1,9 @@
 // Buttons for the rest of the app: tabs, starting a workout, settings, the review and the log, backups.
 
+import * as E from '../engine/index.js';
 import { Cues } from './audio.js';
 import { importData, shareFile } from './files.js';
-import { today } from './helpers.js';
+import { cardioLabel, shortDate, today, uid } from './helpers.js';
 import { beginSession } from './runner.js';
 import { saveReview } from './sheet-workout.js';
 import { closeSheet, openSheet, renderSheet } from './sheets.js';
@@ -37,6 +38,29 @@ export const appActions = {
     const ratings = {};
     s.results.forEach((r) => { if (r.rating) ratings[r.id] = r.rating; });
     openSheet({ type: 'review', id: s.id, draft: { ratings, note: s.note }, fresh: false });
+  },
+  'add-cardio'() {
+    openSheet({ type: 'cardio', draft: { kind: 'walk', minutes: 30, when: 'today' } });
+  },
+  'cardio-kind'({ ds }) {
+    S.sheet.draft.kind = ds.value;
+    renderSheet();
+  },
+  'save-cardio'() {
+    const x = S.sheet.draft;
+    const date = x.when === 'yesterday' ? E.addDays(today(), -1) : today();
+    if (!S.state.cardio) S.state.cardio = [];
+    S.state.cardio.push({ id: `c-${uid()}`, date, minutes: x.minutes, kind: x.kind });
+    save();
+    closeSheet();
+    toast(`Added ${x.minutes} min · ${cardioLabel(x.kind)}`);
+  },
+  'cardio-entry'({ ds }) {
+    const c = (S.state.cardio || []).find((y) => y.id === ds.id);
+    if (!c || !confirm(`Delete ${c.minutes} min ${cardioLabel(c.kind).toLowerCase()} on ${shortDate(c.date)}?`)) return;
+    S.state.cardio = S.state.cardio.filter((y) => y.id !== c.id);
+    save();
+    render();
   },
   session({ ds }) {
     openSheet({ type: 'session', id: ds.id });

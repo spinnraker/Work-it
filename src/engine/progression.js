@@ -4,9 +4,9 @@ import { diffDays } from './dates.js';
 
 // ---------- progression ----------
 
-/** Step an interval length: 5 s steps up to 2 min, 15 s to 5 min, 30 s to 10 min. */
-export function stepSeconds(v, dir, min = 15, max = 600) {
-  const step = (x) => (x < 120 ? 5 : x < 300 ? 15 : 30);
+/** Step an interval length: 5 s steps up to 2 min, 15 s to 5 min, 30 s to 10 min, then whole minutes up to an hour. */
+export function stepSeconds(v, dir, min = 15, max = 3600) {
+  const step = (x) => (x < 120 ? 5 : x < 300 ? 15 : x < 600 ? 30 : 60);
   const next = dir > 0 ? v + step(v) : v - step(v - 1);
   return Math.min(max, Math.max(min, next));
 }

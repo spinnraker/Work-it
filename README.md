@@ -55,6 +55,12 @@ If you already had the app, Conditioning is added once to the end of your routin
 
 **No running.** Cardio is on the rowing machine: Conditioning’s warm-up jog is an Easy Row and its run is a 7:00 Row. Saved routines from earlier versions were switched over too (any interval named Run or Jog), keeping your times.
 
+**Zone 2 Row**: about 45 minutes of steady cardio. Mobility Flow → 5:00 easy row → **30:00 Zone 2 row** (easy to moderate: you can still talk in short sentences, about 20–22 strokes a minute) → cool-down for legs, hips and back.
+
+**Cardio finisher**: every strength day (Upper, Lower, Upper B, Lower B) ends with a 15:00 Zone 2 row before the cool-down. Change its length with ⋯ on the row.
+
+**Cardio this week** (Log): minutes toward 150 a week, the usual goal for regular aerobic exercise. Rowing in workouts counts automatically; **+ Add cardio** logs walks, rides, swims and other cardio done outside the app (tap one in History to delete it). One full rotation holds about 150 minutes of rowing, so how much of the weekly goal the app covers depends on how many days a week you train.
+
 **Mobility**: about 30 minutes on a mat, no equipment. Reps and breaths are timed at roughly 8 seconds each, with 5 s to change position.
 
 | Block | Rounds | What |
@@ -76,7 +82,7 @@ Upper and Lower are just the two routines you start with. Tap **Switch** (it rea
 - **Tap a routine** to do it now.
 - **New routine**: name it ("Full Body", "Arms & Abs", "Hotel TRX") and start blank (one empty block, fill it from the library) or as a copy of any routine you have.
 - **⋯ on a routine**: rename, move it earlier or later in the rotation, duplicate, reset (Upper and Lower only) or delete. You always keep at least one.
-- **Rotation**: the cycle the app follows, separate from the routine list, so a routine can come up more than once. The default is Upper → Lower → Conditioning → Mobility → Upper B → Lower B → Conditioning → Mobility, then repeat (A and B days alternate). Finishing a workout moves to the next slot; ending early doesn't. Routines → **Edit rotation** reorders, adds or removes slots, or makes any slot up next. If you do a routine out of turn, the rotation carries on from that routine's next slot. New routines aren't added to the rotation until you add them.
+- **Rotation**: the cycle the app follows, separate from the routine list, so a routine can come up more than once. The default is Upper → Lower → Zone 2 → Conditioning → Mobility → Upper B → Lower B → Zone 2 → Conditioning → Mobility, then repeat (A and B days alternate). Finishing a workout moves to the next slot; ending early doesn't. Routines → **Edit rotation** reorders, adds or removes slots, or makes any slot up next. If you do a routine out of turn, the rotation carries on from that routine's next slot. New routines aren't added to the rotation until you add them.
 
 Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log and streak count every routine. Deleting a routine keeps its past workouts in the log.
 

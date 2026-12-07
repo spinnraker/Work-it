@@ -46,11 +46,17 @@ export function stepDraft(field, delta) {
     case 'rest': x.rest = clamp(x.rest + delta * 5, 0, 60); break;
     case 'roundRest': x.roundRest = clamp(x.roundRest + delta * 15, 0, 180); break;
     case 'allSeconds': x.allSeconds = E.stepSeconds(x.allSeconds, delta); x.allTouched = true; break;
+    case 'cardioMin': x.minutes = clamp(x.minutes + delta * 5, 5, 240); break;
   }
   renderSheet();
 }
 
 export function setSeg(field, value) {
+  if (S.sheet.type === 'cardio' && field === 'cardioDay') {
+    S.sheet.draft.when = value === 'yesterday' ? 'yesterday' : 'today';
+    renderSheet();
+    return;
+  }
   if (S.sheet.type === 'settings') {
     const s = S.state.settings;
     if (field === 'tones') s.tones = value === 'on';

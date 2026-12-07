@@ -27,6 +27,7 @@ export function freshState() {
     seedVersion: SEED_VERSION,
     settings: defaultSettings(),
     sessions: [],
+    cardio: [], // cardio done outside the app: { id, date, minutes, kind }
     active: null,
   };
 }

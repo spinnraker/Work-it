@@ -95,7 +95,10 @@ export function updateClock(remaining, total) {
   const clock = document.getElementById('clock');
   const arc = document.getElementById('arc');
   const s = Math.max(0, Math.ceil(remaining / 1000));
-  if (clock) clock.textContent = s >= 60 ? E.clock(s) : String(s);
+  if (clock) {
+    clock.textContent = s >= 60 ? E.clock(s) : String(s);
+    clock.classList.toggle('long', s >= 60); // m:ss needs a smaller size to stay inside the ring
+  }
   if (arc) arc.setAttribute('stroke-dashoffset', String(RING_C * Math.min(1, Math.max(0, 1 - remaining / total))));
 }
 

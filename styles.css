@@ -299,6 +299,7 @@ textarea:focus { border-color: var(--fg); }
 .ring-in b { font-size: min(132px, 32cqmin); font-weight: 700; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .ring-in small { font-size: clamp(11px, 5.4cqmin, 17px); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
 .ring.work .ring-in small { color: var(--fg); }
+.ring-in b.long { font-size: min(96px, 22cqmin); letter-spacing: -.03em; }
 .ring.work { animation: none; }
 
 .s-rep { flex: none; display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 10px; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -555,3 +556,14 @@ textarea:focus { border-color: var(--fg); }
 
 /* The calendar stays a sensible size on wide screens. */
 .month-head, .cal, .cal-legend { max-width: 440px; }
+
+/* ---------- cardio this week (Log) ---------- */
+
+.cardio-card { margin-top: 24px; padding: 16px; border-radius: 14px; background: var(--faint); }
+.cardio-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cardio-head .section-label { margin-top: 0; }
+.cardio-num { margin-top: 10px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cardio-num b { font-size: 32px; font-weight: 700; color: var(--fg); letter-spacing: -.02em; margin-right: 4px; }
+.cardio-bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 10px; overflow: hidden; }
+.cardio-bar > i { display: block; height: 100%; background: var(--fg); border-radius: 3px; }
+.cardio-card .hint { margin-top: 10px; }

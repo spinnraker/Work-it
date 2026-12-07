@@ -2,7 +2,7 @@
 
 
 import { EXTRA } from './library.js';
-import { BLOCK_REST, SEED_DAYS } from './seeds.js';
+import { BLOCK_REST, SEED_DAYS, cardioBlock } from './seeds.js';
 
 // ---------- B days ----------
 //
@@ -40,6 +40,7 @@ SEED_DAYS['upper-b'] = {
       fromLib('ub', 'Renegade Row', { weight: 10 }),
       fromLib('ub', 'Dead Bug'),
     ]),
+    cardioBlock('upper-b'),
   ],
   cooldown: [
     fromLib('ub', 'Doorway Chest Stretch'),
@@ -68,6 +69,7 @@ SEED_DAYS['lower-b'] = {
       fromLib('lb', 'TRX Crossing Balance Lunge'),
       fromLib('lb', 'Side Plank'),
     ]),
+    cardioBlock('lower-b'),
   ],
   cooldown: [
     fromLib('lb', 'Pigeon Pose'),

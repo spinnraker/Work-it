@@ -27,12 +27,14 @@ export function cleanItem(x, kindHint) {
     muscles: Array.isArray(x.muscles) ? [...new Set(x.muscles.filter((m) => MUSCLES[m]))] : [],
     kind,
     sets: int(x.sets, 1, 10, 2),
-    seconds: int(x.seconds, 5, 600, kind === 'interval' ? 45 : 15),
+    seconds: int(x.seconds, 5, 3600, kind === 'interval' ? 45 : 15),
     reps: int(x.reps, 1, 100, 8),
     weight: cleanWeight(x.weight),
     sides: x.sides === 'each' ? 'each' : 'none',
     cue: str(x.cue).slice(0, 400),
     trend: x.trend === 'up' || x.trend === 'down' ? x.trend : null,
+    // Counts toward "Cardio this week" (rowing). Library rower moves are cardio.
+    cardio: x.cardio === true || x.equipment === 'rower',
     // "Not yet" on a 4-week weight suggestion: don't ask again before this date.
     holdUntil: typeof x.holdUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.holdUntil) ? x.holdUntil : null,
   };
