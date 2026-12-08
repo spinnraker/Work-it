@@ -32,7 +32,8 @@ export function renderDock() {
   dock.hidden = false;
   const a = S.state.active && S.state.active.date === today() ? S.state.active : null;
   const label = a ? 'Resume workout' : 'Start workout';
-  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(day(), { repSeconds: S.state.settings.repSeconds })))}`;
+  const plan = S.state.settings.express ? E.expressDay(day()) : day();
+  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))}${S.state.settings.express ? ' · Express' : ''}`;
   dock.innerHTML = `<button class="btn big block" data-action="start">${label}</button><div class="dock-sub">${sub}</div>`;
 }
 
@@ -83,9 +84,29 @@ export function stretchSection(sec) {
   </section>`;
 }
 
+/** Full or Express: which version of the routine Start runs. */
+function modeSeg() {
+  const ex = S.state.settings.express;
+  const b = (v, label, on) => `<button data-action="mode" data-value="${v}" aria-pressed="${on}">${label}</button>`;
+  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${b('full', 'Full', !ex)}${b('express', `Express · ${E.EXPRESS_MINUTES} min`, ex)}</div>`;
+}
+
+/** The Express version, read-only: it follows the routine, so edits happen in Full. */
+function expressList(d) {
+  const x = E.expressDay(d);
+  const ro = (it, rounds) => `<div class="ex"><div class="ex-body"><b>${esc(it.name)}</b><span>${esc(E.describe(it, rounds))}</span></div></div>`;
+  const blocks = x.blocks.map((b) => `<div class="block">
+      <div class="sec-head"><h3>${esc(blockLabel(b))}</h3></div>
+      <div class="circuit">${b.items.map((it) => ro(it, b.rounds)).join('')}</div>
+    </div>`).join('');
+  const cool = x.cooldown.length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME.cooldown}</h2></div>${x.cooldown.map((it) => ro(it, it.sets)).join('')}</section>` : '';
+  return `<p class="hint express-note">A ${E.EXPRESS_MINUTES}-minute version with this routine’s own exercises and weights: the main lifts or intervals, fewer rounds, a short warm-up and cool-down. Switch to Full to edit.</p>
+    <section class="sec">${blocks}</section>${cool}`;
+}
+
 export function workoutView(t) {
   const d = day();
-  const st = E.dayStats(d);
+  const st = E.dayStats(S.state.settings.express ? E.expressDay(d) : d);
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
   const blocks = d.blocks.map((b, bi) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>
@@ -107,13 +128,14 @@ export function workoutView(t) {
       const n = d.blocks.flatMap((b) => b.items).filter((it) => suggestionFor(it, 'block')).length;
       return n ? `<p class="nudge-note">${ICON.up}<span>${n === 1 ? '1 exercise has' : `${n} exercises have`} been at the same weight for 4 weeks. Tap ↑ to go up a dumbbell.</span></p>` : '';
     })()}
+    ${modeSeg()}
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
     </div>
     <div class="day-list">
-    ${stretchSection('warmup')}
+    ${S.state.settings.express ? expressList(d) : `${stretchSection('warmup')}
     <section class="sec">${blocks}</section>
     ${stretchSection('cooldown')}
-    <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>
+    <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>`}
     </div>`;
 }
 

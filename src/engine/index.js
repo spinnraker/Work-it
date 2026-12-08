@@ -20,3 +20,4 @@ export * from './progression.js';
 export * from './reorder.js';
 export * from './routines.js';
 export * from './history.js';
+export * from './express.js';

@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.28.0** | Dec 8, 2026 | Zone 2 Row is out of the rotation (still in your routines), 1:00 between Heavy Lifts rounds instead of 1:30, and a 5-minute finisher row instead of 15. Your place in the rotation is kept; times you set yourself stay. |
+| **1.29.0** | Dec 8, 2026 | Full or Express: a toggle on the Workout tab. Express runs a 13–15 minute version of every routine with its own exercises and weights (heavy lifts, jumps, sprints or intervals, fewer rounds, short warm-up and cool-down). Works for your own routines too. |
+| 1.28.0 | Dec 8, 2026 | Zone 2 Row is out of the rotation (still in your routines), 1:00 between Heavy Lifts rounds instead of 1:30, and a 5-minute finisher row instead of 15. Your place in the rotation is kept; times you set yourself stay. |
 | 1.27.0 | Dec 8, 2026 | Lift heavy, jump, sprint (Stacy Sims' approach): strength days open with Heavy Lifts (1:30 between rounds), Lower Body Day swaps Single Leg Kickback and Reverse Lunge for Dumbbell Glute Bridge and Sumo Squat, lower days start with short Jumps, Conditioning's steady row is now 6 rowing sprints, and a new Row Intervals day (4 × 4 min hard) takes the second Zone 2 slot. Easy rowing stays easy. |
 | 1.26.0 | Dec 7, 2026 | More aerobic exercise: a 15-minute Zone 2 row ends every strength day, a new Zone 2 Row day (30 min steady), twice per rotation, and Cardio this week in the Log (goal 150 min, rowing counted automatically, Add cardio for walks and rides). Intervals up to an hour. |
 | 1.25.0 | Dec 5, 2026 | Cleaner tablet landscape: Workout tab and Log in two columns, workout screen with the exercise left and the timer and controls together on the right. The workout screen always fits without scrolling (the timer shrinks to fit), with more space under the timer. |

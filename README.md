@@ -101,6 +101,20 @@ Upper and Lower are just the two routines you start with. Tap **Switch** (it rea
 
 Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log and streak count every routine. Deleting a routine keeps its past workouts in the log.
 
+## Full or Express
+
+Short on time? Tap **Express · 15 min** under the routine's name. Start then runs a 13–15 minute version of the same routine, using its own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
+
+| Routine | Express |
+|---|---|
+| Upper / Upper B | Quick warm-up (3 flow moves) · Heavy Lifts × 2 rounds · the next block (Upper: Kickbacks × 2; Upper B: curls and triceps × 1) · 2 stretches |
+| Lower / Lower B | Quick warm-up · Jumps × 1 round · Heavy Lifts × 2 rounds · 2 stretches |
+| Conditioning | Easy Row 1:30 · Sprint Row × 3 rounds · the AMRAP |
+| Row Intervals | 3:00 easy · 3 × (2:00 hard, 1:30 easy) · 1 stretch |
+| Zone 2 Row | 2:00 easy · 11:30 Zone 2 · 1 stretch |
+| Mobility | Mobility 1–4, one round each |
+| Your own routines | Quick warm-up if it has the Mobility Flow, then its blocks in order at up to 2 rounds, dropping the last ones until it fits in 15 minutes, and 2 stretches |
+
 ## The workout
 
 Tap **Start workout** and put the phone where you can see it.
@@ -169,6 +183,7 @@ src/
     validate.js    loading saved data, upgrades clean.js     validating one exercise
     rotation.js    the cycle of routines        progression.js  ↑ / ↓ and the 4-week suggestion
     history.js     log stats                    state.js     defaults, fresh state
+    express.js     the 15-minute Express version
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving

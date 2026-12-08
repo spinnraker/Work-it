@@ -22,6 +22,11 @@ export const appActions = {
   start() {
     beginSession();
   },
+  mode({ ds }) {
+    S.state.settings.express = ds.value === 'express';
+    save();
+    render();
+  },
   settings() {
     openSheet({ type: 'settings' });
   },

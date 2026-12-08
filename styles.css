@@ -567,3 +567,8 @@ textarea:focus { border-color: var(--fg); }
 .cardio-bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 10px; overflow: hidden; }
 .cardio-bar > i { display: block; height: 100%; background: var(--fg); border-radius: 3px; }
 .cardio-card .hint { margin-top: 10px; }
+
+/* Full / Express */
+.mode-seg { margin-top: 14px; max-width: 360px; }
+.express-note { margin: 4px 0 8px; }
+.day-list .ex > div.ex-body { cursor: default; }
