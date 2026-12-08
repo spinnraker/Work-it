@@ -40,7 +40,7 @@ export const ROW_ZONE2 = {
 // and make hard intervals truly hard and short, keeping easy work easy.
 
 /** Rest between rounds of a heavy block, in seconds: time to lift heavy again. */
-export const HEAVY_REST = 60;
+export const HEAVY_REST = 45;
 export const HEAVY_NAME = 'Heavy Lifts';
 
 /** Short, low-volume jump training before lifting, for bone and power. */
@@ -311,5 +311,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 11;
+export const SEED_VERSION = 12;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

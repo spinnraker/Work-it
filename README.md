@@ -18,7 +18,7 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 | Section | Exercises |
 |---|---|
 | Warm-up | Chest Expansion (static, 2 × 0:15) · Bench T-Spine Stretch (static, 2 × 0:15) · Backward Arm Circle (dynamic, 2 × 8 reps) |
-| Heavy Lifts · 3 rounds, 1:00 between rounds | Pull Up · Dumbbell Bicep Curl 15 lb · Dumbbell Bench Press 17.5 lb · Side Laterals to Front Raise 5 lb (0:45 each) |
+| Heavy Lifts · 3 rounds, 0:45 between rounds | Pull Up · Dumbbell Bicep Curl 15 lb · Dumbbell Bench Press 17.5 lb · Side Laterals to Front Raise 5 lb (0:45 each) |
 | Timed intervals · 3 rounds | Dumbbell Kickbacks 10 lb (0:45) |
 | Timed intervals · 3 rounds | Plank · Cat Cow (0:45 each) |
 | Cool-down | Doorway Chest Stretch · Cross-Body Shoulder Stretch · Overhead Triceps Stretch · Child’s Pose |
@@ -29,7 +29,7 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 |---|---|
 | Warm-up | Lunge with Ankle Grab (static, 2 × 0:15 per side) · Bird Dog (dynamic, 2 × 8 reps) |
 | Jumps · 3 rounds | Squat Jump · Pogo Hops (0:20 each) |
-| Heavy Lifts · 3 rounds, 1:00 between rounds | Dumbbell Lunge 5 lb · Dumbbell Glute Bridge 20 lb · Dumbbell Sumo Squat 20 lb · Standing Hip Abduction (0:45 each) |
+| Heavy Lifts · 3 rounds, 0:45 between rounds | Dumbbell Lunge 5 lb · Dumbbell Glute Bridge 20 lb · Dumbbell Sumo Squat 20 lb · Standing Hip Abduction (0:45 each) |
 | Timed intervals · 3 rounds | TRX Squat · Plank · Cat Cow (0:45 each) |
 | Cool-down | Standing Quad Stretch · Figure-Four Stretch · Seated Hip Cross-Over · Knees to Chest |
 
@@ -64,7 +64,7 @@ If you already had the app, Conditioning is added once to the end of your routin
 
 | What | How |
 |---|---|
-| Heavy Lifts | The first block of each strength day. Pick a weight where the last 2 reps of each interval are hard; 1:00 between rounds to recover. The ↑ / ↓ arrows and the 4-week suggestion still apply. |
+| Heavy Lifts | The first block of each strength day. Pick a weight where the last 2 reps of each interval are hard; 0:45 between rounds. The ↑ / ↓ arrows and the 4-week suggestion still apply. |
 | Jumps | Lower days start with 3 short rounds of Squat Jumps and Pogo Hops (about 8 jumps each), before lifting. Land soft; swap for fast step-ups if your knees complain. |
 | Sprints | Conditioning's steady 7:00 row is now 6 × 0:20 hard with 1:40 very easy. |
 | Intervals | Row Intervals is in the rotation; Zone 2 Row isn't (since 1.28), but it's still in your routines to pick any time. |

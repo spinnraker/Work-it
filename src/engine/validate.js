@@ -191,6 +191,8 @@ export function normalize(raw) {
       }
     }
   }
+  // 1.30: 0:45 between Heavy Lifts rounds. Only blocks still at 1.28's 1:00.
+  if (seedVersion < 12) for (const d of Object.values(days)) for (const b of d.blocks) if (/^(u|l|ub|lb)-b1$/.test(b.id) && b.roundRest === 60) b.roundRest = HEAVY_REST;
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);

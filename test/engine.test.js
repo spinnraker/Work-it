@@ -893,7 +893,7 @@ test('lift heavy, jump, sprint: heavy blocks rest longer, lower days jump, Condi
     assert.equal(b.name, 'Heavy Lifts', id);
     assert.equal(b.roundRest, E.HEAVY_REST);
   }
-  assert.equal(E.HEAVY_REST, 60);
+  assert.equal(E.HEAVY_REST, 45);
   // Lower Body Day lifts heavier: glute bridge and sumo squat in place of two bodyweight moves.
   const l = E.SEED_DAYS.lower.blocks.find((x) => x.id === 'l-b1').items.map((x) => x.name);
   assert.deepEqual(l, ['Dumbbell Lunge', 'Dumbbell Glute Bridge', 'Dumbbell Sumo Squat', 'Standing Hip Abduction']);
@@ -941,7 +941,7 @@ test('1.27 upgrade: heavy rest, lower swaps, jumps and sprints added once; your 
   const c = s.days.conditioning;
   c.blocks[c.blocks.findIndex((b) => b.id === 'c-sprint')] = { id: 'c-run', name: 'Row', rounds: 1, rest: 0, roundRest: 0, items: [{ id: 'row', name: 'Row', kind: 'interval', seconds: 420, muscles: ['quads'], equipment: 'rower', cardio: true }] };
   const n = E.normalize(s).state;
-  assert.equal(n.days.upper.blocks.find((x) => x.id === 'u-b1').roundRest, 60);
+  assert.equal(n.days.upper.blocks.find((x) => x.id === 'u-b1').roundRest, E.HEAVY_REST);
   assert.equal(n.days.upper.blocks.find((x) => x.id === 'u-b1').name, 'Heavy Lifts');
   assert.equal(n.days['lower-b'].blocks.find((x) => x.id === 'lb-b1').roundRest, 45);
   assert.deepEqual(n.days.lower.blocks.find((x) => x.id === 'l-b1').items.map((x) => x.name), ['Dumbbell Lunge', 'Dumbbell Glute Bridge', 'My Own Move', 'Standing Hip Abduction']);
@@ -986,7 +986,7 @@ test('1.28 upgrade: Zone 2 out of the rotation, heavy rest 1:00, 5-minute finish
   assert.equal(z.current, 'conditioning');
   assert.equal(at(8, 'conditioning').rotationAt, 7);
   assert.equal(at(2, 'upper').current, 'upper', 'a routine you picked yourself stays picked');
-  assert.equal(n.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest, 60);
+  assert.equal(n.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest, E.HEAVY_REST);
   assert.equal(n.days['upper-b'].blocks.find((b) => b.id === 'ub-b1').roundRest, 120);
   assert.equal(n.days.upper.blocks.find((b) => /^cardio-/.test(b.id)).items[0].seconds, 300);
   assert.equal(n.days['lower-b'].blocks.find((b) => /^cardio-/.test(b.id)).items[0].seconds, 600);
@@ -1034,4 +1034,17 @@ test('Express: a ~15-minute version of every routine, from its own exercises', (
   assert.equal(E.freshState().settings.express, false);
   assert.equal(E.normalize({ ...clone(E.freshState()), settings: { express: true } }).state.settings.express, true);
   assert.equal(E.normalize({ ...clone(E.freshState()), settings: { express: 'yes' } }).state.settings.express, false);
+});
+
+test('1.30 upgrade: 0:45 between Heavy Lifts rounds; a rest you set yourself stays', () => {
+  const s = clone(E.freshState());
+  s.seedVersion = 11;
+  for (const d of Object.values(s.days)) for (const b of d.blocks) if (/^(u|l|ub|lb)-b1$/.test(b.id)) b.roundRest = 60;
+  s.days.lower.blocks.find((b) => b.id === 'l-b1').roundRest = 90; // yours
+  const n = E.normalize(s).state;
+  for (const [id, bid] of [['upper', 'u-b1'], ['upper-b', 'ub-b1'], ['lower-b', 'lb-b1']]) assert.equal(n.days[id].blocks.find((b) => b.id === bid).roundRest, 45, id);
+  assert.equal(n.days.lower.blocks.find((b) => b.id === 'l-b1').roundRest, 90);
+  // Only once: a 1:00 you choose later stays.
+  n.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest = 60;
+  assert.equal(E.normalize(clone(n)).state.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest, 60);
 });
