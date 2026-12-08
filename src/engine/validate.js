@@ -4,9 +4,9 @@
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
 import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
-import { DEFAULT_ROTATION, OLD_ROTATION_8, OLD_TO_NEW_SLOT, cleanRotation } from './rotation.js';
+import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_8, OLD_TO_NEW_SLOT, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION, cardioBlock } from './seeds.js';
+import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -85,9 +85,50 @@ export function cleanCardio(c) {
  * changed is left alone.
  */
 function upgradeRotation(r, seedVersion, days) {
-  const same = r.rotation.length === OLD_ROTATION_8.length && r.rotation.every((id, k) => id === OLD_ROTATION_8[k]);
-  if (seedVersion >= 9 || !same || !days.zone2) return r;
-  return { ...r, rotation: DEFAULT_ROTATION.slice(), rotationAt: OLD_TO_NEW_SLOT[r.rotationAt] || 0 };
+  const is = (old) => r.rotation.length === old.length && r.rotation.every((id, k) => id === old[k]);
+  if (seedVersion >= 10 || !DEFAULT_ROTATION.every((id) => days[id])) return r;
+  if (seedVersion < 9 && is(OLD_ROTATION_8)) return { ...r, rotation: DEFAULT_ROTATION.slice(), rotationAt: OLD_TO_NEW_SLOT[r.rotationAt] || 0 };
+  // 1.27: the second Zone 2 day becomes Row Intervals, in the same slot, so your place is kept.
+  if (is(OLD_ROTATION_10)) {
+    // If that Zone 2 slot was up next and showing, show Row Intervals instead.
+    const current = r.rotationAt === 7 && r.current === 'zone2' ? 'intervals' : r.current;
+    return { ...r, rotation: DEFAULT_ROTATION.slice(), current };
+  }
+  return r;
+}
+
+/**
+ * 1.27: Stacy Sims' approach. Heavy blocks get longer rest between rounds,
+ * Lower Body Day swaps two bodyweight moves for heavier lifts, lower days
+ * gain a short jump block, and Conditioning's steady row becomes sprints.
+ * Each change applies only where the routine still has the original.
+ */
+function simsUpgrade(days) {
+  const HEAVY = { upper: 'u-b1', lower: 'l-b1', 'upper-b': 'ub-b1', 'lower-b': 'lb-b1' };
+  for (const [dayId, blockId] of Object.entries(HEAVY)) {
+    const b = days[dayId] && days[dayId].blocks.find((x) => x.id === blockId);
+    if (!b) continue;
+    if (b.roundRest === 30) b.roundRest = HEAVY_REST;
+    if (!b.name) b.name = HEAVY_NAME;
+  }
+  const lower = days.lower && days.lower.blocks.find((x) => x.id === 'l-b1');
+  if (lower) {
+    const seed = SEED_DAYS.lower.blocks.find((x) => x.id === 'l-b1').items;
+    const swap = { 'Single Leg Kickback': 'db-glute-bridge', 'Reverse Lunge': 'db-sumo-squat' };
+    lower.items = lower.items.map((it) => {
+      const to = swap[it.name] && seed.find((x) => x.id === swap[it.name]);
+      return to && !lower.items.some((x) => x.name === to.name) ? JSON.parse(JSON.stringify(to)) : it;
+    });
+  }
+  for (const id of ['lower', 'lower-b']) {
+    const d = days[id];
+    if (!d || d.blocks.some((b) => /^jumps-/.test(b.id))) continue;
+    const at = d.blocks.findIndex((b) => /^flow-/.test(b.id)) + 1;
+    d.blocks.splice(at, 0, jumpBlock(id));
+  }
+  const c = days.conditioning;
+  const k = c ? c.blocks.findIndex((b) => b.id === 'c-run' && b.items.length === 1 && b.items[0].name === 'Row') : -1;
+  if (k >= 0) c.blocks[k] = sprintBlock();
 }
 
 /** Validate loaded/imported data. Returns { state, dropped } where dropped counts unreadable records. */
@@ -137,6 +178,7 @@ export function normalize(raw) {
       if (d && !d.blocks.some((b) => /^cardio-/.test(b.id))) d.blocks.push(cardioBlock(id));
     }
   }
+  if (seedVersion < 10) simsUpgrade(days);
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);

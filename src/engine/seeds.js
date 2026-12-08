@@ -36,6 +36,40 @@ export const ROW_ZONE2 = {
   cue: ZONE2_CUE, equipment: 'rower', cardio: true,
 };
 
+// Stacy Sims' approach (1.27): lift heavy with real rest, add short jump sets,
+// and make hard intervals truly hard and short, keeping easy work easy.
+
+/** Rest between rounds of a heavy block, in seconds: time to lift heavy again. */
+export const HEAVY_REST = 90;
+export const HEAVY_NAME = 'Heavy Lifts';
+
+/** Short, low-volume jump training before lifting, for bone and power. */
+export function jumpBlock(dayId) {
+  const J = (id, name, muscles, cue) => I(`jump-${dayId}-${id}`, name, muscles, null, cue, { seconds: 20, equipment: 'bodyweight' });
+  return {
+    id: `jumps-${dayId}`, name: 'Jumps', rounds: 3, rest: BLOCK_REST, roundRest: 45,
+    items: [
+      J('squat-jump', 'Squat Jump', ['quads', 'glutes'], 'About 8 jumps. Jump tall, land soft and quiet, reset between each. Swap for fast step-ups if knees complain.'),
+      J('pogo-hops', 'Pogo Hops', ['calves'], 'Small, quick bounces on the balls of your feet, knees soft. Stay light.'),
+    ],
+  };
+}
+
+/** Sprint intervals on the rower: short and hard, with full easy recovery. */
+export const SPRINT_ROUNDS = 6;
+export const SPRINT_CUE = 'Hard: about 9 out of 10. Strong legs, fast strokes. Stop if you feel chest pain or dizziness.';
+export function sprintBlock() {
+  return {
+    id: 'c-sprint', name: 'Sprint Row', rounds: SPRINT_ROUNDS, rest: 0, roundRest: 0,
+    items: [
+      { ...ROW_STEADY, id: 'row-sprint', name: 'Row Sprint', seconds: 20, cue: SPRINT_CUE },
+      { ...ROW_EASY, id: 'row-recover', name: 'Recovery Row', seconds: 100, cue: 'Very easy. Breathe all the way down before the next sprint.' },
+    ],
+  };
+}
+
+export const INTERVAL_CUE = 'Hard but steady: about 8 out of 10, only a few words at a time. About 26–30 strokes a minute. Hold the same pace all 4 minutes.';
+
 /** Minutes of the cardio finisher on strength days. */
 export const FINISHER_SECONDS = 900;
 
@@ -64,7 +98,7 @@ export const SEED_DAYS = {
     ],
     blocks: [
       {
-        id: 'u-b1', rounds: 3, rest: BLOCK_REST, roundRest: 30,
+        id: 'u-b1', name: HEAVY_NAME, rounds: 3, rest: BLOCK_REST, roundRest: HEAVY_REST,
         items: [
           I('pull-up', 'Pull Up', ['lats'], null, 'Full hang to chin over the bar. Use a band or jump and lower slowly if needed.'),
           I('db-bicep-curl', 'Dumbbell Bicep Curl', ['biceps'], 15, 'Elbows pinned to your sides. Lower slowly.'),
@@ -103,11 +137,11 @@ export const SEED_DAYS = {
     ],
     blocks: [
       {
-        id: 'l-b1', rounds: 3, rest: BLOCK_REST, roundRest: 30,
+        id: 'l-b1', name: HEAVY_NAME, rounds: 3, rest: BLOCK_REST, roundRest: HEAVY_REST,
         items: [
           I('db-lunge', 'Dumbbell Lunge', ['quads'], 5, 'Step forward, both knees to 90°. Push back up through the front heel.'),
-          I('single-leg-kickback', 'Single Leg Kickback', ['glutes'], null, 'On hands and knees, kick one heel up to the ceiling. Switch halfway.'),
-          I('reverse-lunge', 'Reverse Lunge', ['quads'], null, 'Step back, lower the back knee, drive up through the front foot.'),
+          I('db-glute-bridge', 'Dumbbell Glute Bridge', ['glutes', 'hamstrings'], 20, 'On your back, dumbbell on the hips, press up and squeeze.', { equipment: 'dumbbell' }),
+          I('db-sumo-squat', 'Dumbbell Sumo Squat', ['quads', 'glutes'], 20, 'Wide stance, toes out, one dumbbell hanging. Sit straight down.', { equipment: 'dumbbell' }),
           I('standing-hip-abduction', 'Standing Hip Abduction', ['abductors'], null, 'Stand tall, lift one leg out to the side without leaning. Switch halfway.'),
         ],
       },
@@ -145,8 +179,7 @@ export const SEED_DAYS = {
         ],
       },
       {
-        id: 'c-run', name: 'Row', rounds: 1, rest: 0, roundRest: 0,
-        items: [ROW_STEADY],
+        ...sprintBlock(),
       },
       {
         id: 'c-amrap', name: 'Conditioning', rounds: 1, rest: 0, roundRest: 0,
@@ -245,11 +278,38 @@ export const SEED_DAYS = {
       S('z-childs', 'Child’s Pose', ['lats', 'lower-back'], 'static', { sets: 1, seconds: 45, cue: 'Knees wide, hips to heels, arms long. Breathe into your back.' }),
     ],
   },
+  // Hard intervals: aerobic exercise at a higher effort. 4 × 4 minutes hard, 3 easy.
+  intervals: {
+    id: 'intervals',
+    name: 'Row Intervals',
+    warmup: [],
+    blocks: [
+      {
+        id: 'i-warm', name: 'Warm-up', rounds: 1, rest: 0, roundRest: 0,
+        items: [{ ...ROW_EASY, id: 'i-row-easy', seconds: 300, cue: 'Warm up: easy pace, about 18–20 strokes a minute.' }],
+      },
+      {
+        id: 'i-row', name: 'Intervals', rounds: 4, rest: 0, roundRest: 0,
+        items: [
+          { ...ROW_STEADY, id: 'i-row-hard', name: 'Hard Row', seconds: 240, cue: INTERVAL_CUE },
+          { ...ROW_EASY, id: 'i-row-recover', name: 'Recovery Row', seconds: 180, cue: 'Very easy. Let your breathing settle before the next one.' },
+        ],
+      },
+    ],
+    cooldown: [
+      S('i-quad', 'Standing Quad Stretch', ['quads'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'Heel to glute, knees together, hips forward. Hold a wall if needed.' }),
+      S('i-hamstring', 'Seated Hamstring Stretch', ['hamstrings'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'One leg straight, reach toward the toes with a long back.' }),
+      S('i-figure-four', 'Figure-Four Stretch', ['glutes'], 'static', { sets: 1, seconds: 30, sides: 'each', cue: 'On your back, ankle over the opposite knee. Pull the thigh toward you.' }),
+      S('i-childs', 'Child’s Pose', ['lats', 'lower-back'], 'static', { sets: 1, seconds: 45, cue: 'Knees wide, hips to heels, arms long. Breathe into your back.' }),
+    ],
+  },
 };
 
 // Strength days end with a Zone 2 row (the B days add theirs in b-days.js).
 for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
+// Lower days start with jumps (the flow goes in front of them).
+SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 9;
-export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9 };
+export const SEED_VERSION = 10;
+export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

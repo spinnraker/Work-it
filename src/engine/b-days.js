@@ -2,7 +2,7 @@
 
 
 import { EXTRA } from './library.js';
-import { BLOCK_REST, SEED_DAYS, cardioBlock } from './seeds.js';
+import { BLOCK_REST, HEAVY_NAME, HEAVY_REST, SEED_DAYS, cardioBlock, jumpBlock } from './seeds.js';
 
 // ---------- B days ----------
 //
@@ -16,6 +16,7 @@ export function fromLib(prefix, name, over = {}) {
   return { ...JSON.parse(JSON.stringify(x)), id: `${prefix}-${x.id}`, trend: null, ...over };
 }
 export const block = (id, items) => ({ id, rounds: 3, rest: BLOCK_REST, roundRest: 30, items });
+export const heavy = (id, items) => ({ ...block(id, items), name: HEAVY_NAME, roundRest: HEAVY_REST });
 
 SEED_DAYS['upper-b'] = {
   id: 'upper-b',
@@ -26,7 +27,7 @@ SEED_DAYS['upper-b'] = {
     fromLib('ub', 'Inchworm'),
   ],
   blocks: [
-    block('ub-b1', [
+    heavy('ub-b1', [
       fromLib('ub', 'TRX Row'),
       fromLib('ub', 'Incline Dumbbell Press', { weight: 15 }),
       fromLib('ub', 'Bent-Over Dumbbell Row', { weight: 15 }),
@@ -58,7 +59,8 @@ SEED_DAYS['lower-b'] = {
     fromLib('lb', 'World’s Greatest Stretch'),
   ],
   blocks: [
-    block('lb-b1', [
+    jumpBlock('lower-b'),
+    heavy('lb-b1', [
       fromLib('lb', 'Goblet Squat', { weight: 15 }),
       fromLib('lb', 'Dumbbell Romanian Deadlift', { weight: 15 }),
       fromLib('lb', 'Dumbbell Step Up', { weight: 5, cue: 'Step onto the bench, drive through the top foot, step down slowly. Alternate legs.' }),

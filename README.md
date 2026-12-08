@@ -18,48 +18,63 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 | Section | Exercises |
 |---|---|
 | Warm-up | Chest Expansion (static, 2 × 0:15) · Bench T-Spine Stretch (static, 2 × 0:15) · Backward Arm Circle (dynamic, 2 × 8 reps) |
-| Timed intervals · 3 rounds | Pull Up · Dumbbell Bicep Curl 15 lb · Dumbbell Bench Press 17.5 lb · Side Laterals to Front Raise 5 lb (0:45 each) |
+| Heavy Lifts · 3 rounds, 1:30 between rounds | Pull Up · Dumbbell Bicep Curl 15 lb · Dumbbell Bench Press 17.5 lb · Side Laterals to Front Raise 5 lb (0:45 each) |
 | Timed intervals · 3 rounds | Dumbbell Kickbacks 10 lb (0:45) |
 | Timed intervals · 3 rounds | Plank · Cat Cow (0:45 each) |
 | Cool-down | Doorway Chest Stretch · Cross-Body Shoulder Stretch · Overhead Triceps Stretch · Child’s Pose |
 
-**Lower Body Day**: 13 exercises · 5 muscles
+**Lower Body Day**: 13 exercises · 6 muscles, plus Jumps
 
 | Section | Exercises |
 |---|---|
 | Warm-up | Lunge with Ankle Grab (static, 2 × 0:15 per side) · Bird Dog (dynamic, 2 × 8 reps) |
-| Timed intervals · 3 rounds | Dumbbell Lunge 5 lb · Single Leg Kickback · Reverse Lunge · Standing Hip Abduction (0:45 each) |
+| Jumps · 3 rounds | Squat Jump · Pogo Hops (0:20 each) |
+| Heavy Lifts · 3 rounds, 1:30 between rounds | Dumbbell Lunge 5 lb · Dumbbell Glute Bridge 20 lb · Dumbbell Sumo Squat 20 lb · Standing Hip Abduction (0:45 each) |
 | Timed intervals · 3 rounds | TRX Squat · Plank · Cat Cow (0:45 each) |
 | Cool-down | Standing Quad Stretch · Figure-Four Stretch · Seated Hip Cross-Over · Knees to Chest |
 
-**Conditioning**: about 30 minutes, built as one-round named blocks
+**Conditioning**: about 41 minutes, built as named blocks
 
 | Block | What |
 |---|---|
 | Warm-up | Inchworm · Push-Up to Downward Dog · Tabletop Cat Cow · Alt. World’s Greatest Stretch · Scapular Pull-Up (0:40 each) · Easy Row (1:30) |
-| Row | 7:00 steady on the rowing machine; note your distance |
+| Sprint Row · 6 rounds | 0:20 Row Sprint (hard, about 9 out of 10) · 1:40 Recovery Row (very easy) |
 | Conditioning | AMRAP 6:00: 8 Pull-Ups · 20 Mountain Climbers (10 per leg) · 8 Squats (count your rounds) |
 | Strength | Alt. KB Goblet Forward Lunge · KB High Pull · KB Goblet Squat · Russian KB Swing · KB High Plank Drag (1:00 each) |
 | Cool-down | Child’s Pose · Tabletop Thread the Needle · Lizard · Half Split (0:45 per side) |
 
 If you already had the app, Conditioning is added once to the end of your routines; delete it and it stays deleted. Set kettlebell weights with ⋯ on each move.
 
-**Mobility Flow** is the first block of every routine (yours too): 10 moves × 0:30, one round, no rest (about 5 minutes). Body Waves · Zen Swings · Arm Swings · Lymphatic Steps · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Everything in a routine always runs: there's no on/off. A workout goes warm-up stretches → Mobility Flow → the routine's blocks (Conditioning's Warm-up block and Mobility's Movement Prep included) → cool-down. Routines run about 34–38 minutes.
+**Mobility Flow** is the first block of every routine (yours too): 10 moves × 0:30, one round, no rest (about 5 minutes). Body Waves · Zen Swings · Arm Swings · Lymphatic Steps · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Everything in a routine always runs: there's no on/off. A workout goes warm-up stretches → Mobility Flow → the routine's blocks (Conditioning's Warm-up block and Mobility's Movement Prep included) → cool-down. Routines run about 35–56 minutes (strength days are the longest).
 
 **Upper Body Day B** and **Lower Body Day B**: same shape as the A days, different moves, for variety. Alternate them with the A days.
 
-| Day | Warm-up | Timed intervals · 3 rounds | Cool-down |
+| Day | Warm-up | Blocks · 3 rounds (the first is Heavy Lifts) | Cool-down |
 |---|---|---|---|
-| Upper B (≈33 min) | Forward Arm Circle · Thread the Needle · Inchworm | TRX Row · Incline Dumbbell Press 15 lb · Bent-Over Dumbbell Row 15 lb · Arnold Press 10 lb / Hammer Curl 15 lb · Overhead Triceps Extension 12.5 lb / Renegade Row 10 lb · Dead Bug | Doorway Chest · Cross-Body Shoulder · Overhead Triceps · Standing Side Bend |
-| Lower B (≈31 min) | Leg Swing · World’s Greatest Stretch | Goblet Squat 15 lb · Dumbbell Romanian Deadlift 15 lb · Dumbbell Step Up 5 lb · Dumbbell Hip Thrust 20 lb / TRX Hamstring Curl · TRX Crossing Balance Lunge · Side Plank | Pigeon Pose · Seated Hamstring · Lizard Hold · Cobra |
+| Upper B | Forward Arm Circle · Thread the Needle · Inchworm | TRX Row · Incline Dumbbell Press 15 lb · Bent-Over Dumbbell Row 15 lb · Arnold Press 10 lb / Hammer Curl 15 lb · Overhead Triceps Extension 12.5 lb / Renegade Row 10 lb · Dead Bug | Doorway Chest · Cross-Body Shoulder · Overhead Triceps · Standing Side Bend |
+| Lower B | Leg Swing · World’s Greatest Stretch | Jumps: Squat Jump · Pogo Hops / Goblet Squat 15 lb · Dumbbell Romanian Deadlift 15 lb · Dumbbell Step Up 5 lb · Dumbbell Hip Thrust 20 lb / TRX Hamstring Curl · TRX Crossing Balance Lunge · Side Plank | Pigeon Pose · Seated Hamstring · Lizard Hold · Cobra |
 
-**No running.** Cardio is on the rowing machine: Conditioning’s warm-up jog is an Easy Row and its run is a 7:00 Row. Saved routines from earlier versions were switched over too (any interval named Run or Jog), keeping your times.
+**No running.** Cardio is on the rowing machine: Conditioning’s warm-up jog is an Easy Row and its run became a Row (now sprints, see below). Saved routines from earlier versions were switched over too (any interval named Run or Jog), keeping your times.
 
 **Zone 2 Row**: about 45 minutes of steady cardio. Mobility Flow → 5:00 easy row → **30:00 Zone 2 row** (easy to moderate: you can still talk in short sentences, about 20–22 strokes a minute) → cool-down for legs, hips and back.
 
+**Row Intervals**: about 43 minutes. Mobility Flow → 5:00 easy row → **4 rounds of 4:00 Hard Row** (about 8 out of 10, only a few words at a time, 26–30 strokes a minute) **and 3:00 Recovery Row** → cool-down. Hard minutes count toward Cardio this week like any other rowing.
+
+**Lift heavy, jump, sprint** (1.27, following Stacy Sims' training approach for women): keep easy work easy, make hard work short and truly hard, and lift heavy.
+
+| What | How |
+|---|---|
+| Heavy Lifts | The first block of each strength day. Pick a weight where the last 2 reps of each interval are hard; 1:30 between rounds to recover. The ↑ / ↓ arrows and the 4-week suggestion still apply. |
+| Jumps | Lower days start with 3 short rounds of Squat Jumps and Pogo Hops (about 8 jumps each), before lifting. Land soft; swap for fast step-ups if your knees complain. |
+| Sprints | Conditioning's steady 7:00 row is now 6 × 0:20 hard with 1:40 very easy. |
+| Intervals | One of the two Zone 2 days in the rotation is now Row Intervals. |
+| Easy | Zone 2 Row and the 15:00 finishers stay easy, at a pace you can talk at. |
+
+If you already had the app, these changes apply once, only where a routine still has the original (a block rest, move or row you changed yourself stays as you set it), and Row Intervals takes the second Zone 2 slot in the default rotation, keeping your place.
+
 **Cardio finisher**: every strength day (Upper, Lower, Upper B, Lower B) ends with a 15:00 Zone 2 row before the cool-down. Change its length with ⋯ on the row.
 
-**Cardio this week** (Log): minutes toward 150 a week, the usual goal for regular aerobic exercise. Rowing in workouts counts automatically; **+ Add cardio** logs walks, rides, swims and other cardio done outside the app (tap one in History to delete it). One full rotation holds about 150 minutes of rowing, so how much of the weekly goal the app covers depends on how many days a week you train.
+**Cardio this week** (Log): minutes toward 150 a week, the usual goal for regular aerobic exercise. Rowing in workouts counts automatically; **+ Add cardio** logs walks, rides, swims and other cardio done outside the app (tap one in History to delete it). One full rotation holds about 155 minutes of rowing, so how much of the weekly goal the app covers depends on how many days a week you train.
 
 **Mobility**: about 30 minutes on a mat, no equipment. Reps and breaths are timed at roughly 8 seconds each, with 5 s to change position.
 
@@ -82,7 +97,7 @@ Upper and Lower are just the two routines you start with. Tap **Switch** (it rea
 - **Tap a routine** to do it now.
 - **New routine**: name it ("Full Body", "Arms & Abs", "Hotel TRX") and start blank (one empty block, fill it from the library) or as a copy of any routine you have.
 - **⋯ on a routine**: rename, move it earlier or later in the rotation, duplicate, reset (Upper and Lower only) or delete. You always keep at least one.
-- **Rotation**: the cycle the app follows, separate from the routine list, so a routine can come up more than once. The default is Upper → Lower → Zone 2 → Conditioning → Mobility → Upper B → Lower B → Zone 2 → Conditioning → Mobility, then repeat (A and B days alternate). Finishing a workout moves to the next slot; ending early doesn't. Routines → **Edit rotation** reorders, adds or removes slots, or makes any slot up next. If you do a routine out of turn, the rotation carries on from that routine's next slot. New routines aren't added to the rotation until you add them.
+- **Rotation**: the cycle the app follows, separate from the routine list, so a routine can come up more than once. The default is Upper → Lower → Zone 2 → Conditioning → Mobility → Upper B → Lower B → Row Intervals → Conditioning → Mobility, then repeat (A and B days alternate). Finishing a workout moves to the next slot; ending early doesn't. Routines → **Edit rotation** reorders, adds or removes slots, or makes any slot up next. If you do a routine out of turn, the rotation carries on from that routine's next slot. New routines aren't added to the rotation until you add them.
 
 Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log and streak count every routine. Deleting a routine keeps its past workouts in the log.
 
