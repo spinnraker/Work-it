@@ -995,14 +995,19 @@ test('1.28 upgrade: Zone 2 out of the rotation, heavy rest 1:00, 5-minute finish
   assert.deepEqual(E.normalize(clone(n)).state.rotation, n.rotation);
 });
 
-test('Express: a ~15-minute version of every routine, from its own exercises', () => {
+test('Express: a ~20-minute version of every routine, warm-up and cool-down whole', () => {
   for (const [id, d] of Object.entries(E.SEED_DAYS)) {
     const x = E.expressDay(d);
     const min = E.estimateSeconds(E.buildPlan(x)) / 60;
-    assert.ok(min >= 12 && min <= 15.5, `${id}: ${min}`);
+    assert.ok(min >= 19 && min <= 24, `${id}: ${min}`);
     assert.equal(x.id, d.id, 'same id: the rotation and ↑ / ↓ work as usual');
     assert.equal(x.name, `${d.name} · Express`);
-    assert.equal(x.warmup.length, 0);
+    // Nothing is cut from the warm-up or the cool-down.
+    assert.deepEqual(x.warmup, d.warmup);
+    assert.deepEqual(x.cooldown, d.cooldown);
+    assert.deepEqual(x.blocks.find((b) => /^flow-/.test(b.id)), d.blocks.find((b) => /^flow-/.test(b.id)));
+    const warmBlock = d.blocks.find((b) => /^(c-warm|i-warm|m-prep)$/.test(b.id));
+    if (warmBlock) assert.deepEqual(x.blocks.find((b) => b.id === warmBlock.id).items, warmBlock.items, `${id}: warm-up block`);
     // Every exercise is one of the routine's own, with its weight.
     const own = new Map(E.flatten(d, { all: true }).map((f) => [f.item.id, f.item]));
     for (const f of E.flatten(x, { all: true })) {
@@ -1013,19 +1018,19 @@ test('Express: a ~15-minute version of every routine, from its own exercises', (
   }
   // Strength days keep the heavy lifts (2 rounds) and lower days the jumps.
   const lx = E.expressDay(E.SEED_DAYS.lower);
-  assert.deepEqual(lx.blocks.map((b) => [b.name, b.rounds]), [['Quick Warm-up', 1], ['Jumps', 1], ['Heavy Lifts', 2]]);
-  assert.deepEqual(E.expressDay(E.SEED_DAYS.conditioning).blocks.map((b) => [b.name, b.rounds]), [['Warm-up', 1], ['Sprint Row', 3], ['Conditioning', 1]]);
-  assert.deepEqual(E.expressDay(E.SEED_DAYS.intervals).blocks[1].items.map((x) => x.seconds), [120, 90]);
+  assert.deepEqual(lx.blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Jumps', 1], ['Heavy Lifts', 2]]);
+  assert.deepEqual(E.expressDay(E.SEED_DAYS.conditioning).blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Warm-up', 1], ['Sprint Row', 3]]);
+  assert.deepEqual(E.expressDay(E.SEED_DAYS.intervals).blocks[2].items.map((x) => x.seconds), [120, 90]);
   // Your edits carry over: a new weight, a swapped move.
   const u = clone(E.SEED_DAYS.upper);
   u.blocks.find((b) => b.id === 'u-b1').items[2].weight = 25;
-  assert.equal(E.expressDay(u).blocks[1].items[2].weight, 25);
+  assert.equal(E.expressDay(u).blocks.find((b) => b.id === 'u-b1').items[2].weight, 25);
   // A routine of your own, or a built-in whose blocks you removed: blocks in order, trimmed to fit.
   const mine = { id: 'r-x', name: 'Mine', warmup: [], cooldown: [], blocks: [1, 2, 3, 4].map((k) => ({ id: `b${k}`, name: '', rounds: 3, rest: 10, roundRest: 30, items: [0, 1, 2, 3].map((j) => ({ id: `x${k}${j}`, name: `M${k}${j}`, kind: 'interval', seconds: 45, sets: 2, reps: 8, weight: null, sides: 'none', muscles: ['abs'] })) })) };
   const mx = E.expressDay(mine);
   assert.ok(mx.blocks.length >= 1 && mx.blocks.length < 4);
   assert.ok(mx.blocks.every((b) => b.rounds <= 2));
-  assert.ok(E.estimateSeconds(E.buildPlan(mx)) <= 15.5 * 60);
+  assert.ok(E.estimateSeconds(E.buildPlan(mx)) <= 23 * 60);
   const gone = clone(E.SEED_DAYS.upper);
   gone.blocks = gone.blocks.filter((b) => !/^u-b/.test(b.id));
   gone.blocks.push({ id: 'b-new', name: '', rounds: 3, rest: 10, roundRest: 30, items: [clone(E.SEED_DAYS.upper.blocks[1].items[0])] });

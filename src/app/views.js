@@ -88,7 +88,8 @@ export function stretchSection(sec) {
 function modeSeg() {
   const ex = S.state.settings.express;
   const b = (v, label, on) => `<button data-action="mode" data-value="${v}" aria-pressed="${on}">${label}</button>`;
-  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${b('full', 'Full', !ex)}${b('express', `Express · ${E.EXPRESS_MINUTES} min`, ex)}</div>`;
+  const mins = (d) => Math.round(E.estimateSeconds(E.buildPlan(d, { repSeconds: S.state.settings.repSeconds })) / 60);
+  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${b('full', `Full · ${mins(day())} min`, !ex)}${b('express', `Express · ${mins(E.expressDay(day()))} min`, ex)}</div>`;
 }
 
 /** The Express version, read-only: it follows the routine, so edits happen in Full. */
@@ -99,9 +100,9 @@ function expressList(d) {
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3></div>
       <div class="circuit">${b.items.map((it) => ro(it, b.rounds)).join('')}</div>
     </div>`).join('');
-  const cool = x.cooldown.length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME.cooldown}</h2></div>${x.cooldown.map((it) => ro(it, it.sets)).join('')}</section>` : '';
-  return `<p class="hint express-note">A ${E.EXPRESS_MINUTES}-minute version with this routine’s own exercises and weights: the main lifts or intervals, fewer rounds, a short warm-up and cool-down. Switch to Full to edit.</p>
-    <section class="sec">${blocks}</section>${cool}`;
+  const sec = (k) => (x[k].length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME[k]}</h2></div>${x[k].map((it) => ro(it, it.sets)).join('')}</section>` : '');
+  return `<p class="hint express-note">The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds. Same exercises and weights as the routine. Switch to Full to edit.</p>
+    ${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;
 }
 
 export function workoutView(t) {

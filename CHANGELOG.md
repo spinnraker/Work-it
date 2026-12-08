@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.30.0** | Dec 8, 2026 | 0:45 between Heavy Lifts rounds instead of 1:00 (a rest you set yourself stays). |
+| **1.31.0** | Dec 8, 2026 | Express keeps the whole warm-up and cool-down and trims only the main part: about 20–23 minutes. The Full and Express buttons show each one's minutes. |
+| 1.30.0 | Dec 8, 2026 | 0:45 between Heavy Lifts rounds instead of 1:00 (a rest you set yourself stays). |
 | 1.29.0 | Dec 8, 2026 | Full or Express: a toggle on the Workout tab. Express runs a 13–15 minute version of every routine with its own exercises and weights (heavy lifts, jumps, sprints or intervals, fewer rounds, short warm-up and cool-down). Works for your own routines too. |
 | 1.28.0 | Dec 8, 2026 | Zone 2 Row is out of the rotation (still in your routines), 1:00 between Heavy Lifts rounds instead of 1:30, and a 5-minute finisher row instead of 15. Your place in the rotation is kept; times you set yourself stay. |
 | 1.27.0 | Dec 8, 2026 | Lift heavy, jump, sprint (Stacy Sims' approach): strength days open with Heavy Lifts (1:30 between rounds), Lower Body Day swaps Single Leg Kickback and Reverse Lunge for Dumbbell Glute Bridge and Sumo Squat, lower days start with short Jumps, Conditioning's steady row is now 6 rowing sprints, and a new Row Intervals day (4 × 4 min hard) takes the second Zone 2 slot. Easy rowing stays easy. |
