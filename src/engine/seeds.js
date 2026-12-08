@@ -40,7 +40,7 @@ export const ROW_ZONE2 = {
 // and make hard intervals truly hard and short, keeping easy work easy.
 
 /** Rest between rounds of a heavy block, in seconds: time to lift heavy again. */
-export const HEAVY_REST = 90;
+export const HEAVY_REST = 60;
 export const HEAVY_NAME = 'Heavy Lifts';
 
 /** Short, low-volume jump training before lifting, for bone and power. */
@@ -71,9 +71,9 @@ export function sprintBlock() {
 export const INTERVAL_CUE = 'Hard but steady: about 8 out of 10, only a few words at a time. About 26–30 strokes a minute. Hold the same pace all 4 minutes.';
 
 /** Minutes of the cardio finisher on strength days. */
-export const FINISHER_SECONDS = 900;
+export const FINISHER_SECONDS = 300;
 
-/** A 15-minute Zone 2 row that ends a strength day, before the cool-down. */
+/** A 5-minute easy row that ends a strength day, before the cool-down. */
 export function cardioBlock(dayId, seconds = FINISHER_SECONDS) {
   return {
     id: `cardio-${dayId}`, name: 'Cardio Finisher', rounds: 1, rest: 0, roundRest: 0,
@@ -311,5 +311,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 10;
+export const SEED_VERSION = 11;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

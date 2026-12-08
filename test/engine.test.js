@@ -501,18 +501,18 @@ test('no running: saved routines switch Run and Jog to the rower, keeping their 
 
 test('rotation: its own cycle where routines repeat, alternating A and B days', () => {
   const st = E.freshState();
-  assert.deepEqual(st.rotation, ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'intervals', 'conditioning', 'mobility']);
+  assert.deepEqual(st.rotation, ['upper', 'lower', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'intervals', 'conditioning', 'mobility']);
   // Walk two full cycles by finishing whatever is up next.
   let at = 0;
   const seq = [];
-  for (let k = 0; k < 20; k++) { const id = st.rotation[at]; seq.push(id); at = E.advanceRotation(st.rotation, at, id); }
-  assert.deepEqual(seq.slice(0, 10), st.rotation);
-  assert.deepEqual(seq.slice(10), st.rotation);
+  for (let k = 0; k < 18; k++) { const id = st.rotation[at]; seq.push(id); at = E.advanceRotation(st.rotation, at, id); }
+  assert.deepEqual(seq.slice(0, 9), st.rotation);
+  assert.deepEqual(seq.slice(9), st.rotation);
   // After the first Mobility comes Upper B, after the second comes Upper A again.
-  assert.equal(st.rotation[E.advanceRotation(st.rotation, 4, 'mobility')], 'upper-b');
-  assert.equal(st.rotation[E.advanceRotation(st.rotation, 9, 'mobility')], 'upper');
+  assert.equal(st.rotation[E.advanceRotation(st.rotation, 3, 'mobility')], 'upper-b');
+  assert.equal(st.rotation[E.advanceRotation(st.rotation, 8, 'mobility')], 'upper');
   // Doing something else: jump past that routine's next slot.
-  assert.equal(E.advanceRotation(st.rotation, 0, 'conditioning'), 4);
+  assert.equal(E.advanceRotation(st.rotation, 0, 'conditioning'), 3);
   assert.equal(E.advanceRotation(st.rotation, 4, 'lower'), 2, 'wraps around to the next Lower');
   // A routine that isn't in the rotation doesn't move it.
   assert.equal(E.advanceRotation(st.rotation, 5, 'r-hotel'), 5);
@@ -524,14 +524,14 @@ test('rotation from saved data: default cycle for older data, cleaned up otherwi
   delete s.rotationAt;
   s.current = 'mobility';
   const n = E.normalize(s).state;
-  assert.equal(n.rotation.length, 10);
+  assert.equal(n.rotation.length, 9);
   assert.equal(n.rotation[n.rotationAt], 'mobility', 'picks up where you were');
   assert.equal(n.current, 'mobility');
   // Deleted routines drop out of the default; unknown ids are removed.
   const t = clone(E.freshState());
   delete t.days['upper-b'];
   delete t.rotation;
-  assert.deepEqual(E.normalize(t).state.rotation, ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'lower-b', 'intervals', 'conditioning', 'mobility']);
+  assert.deepEqual(E.normalize(t).state.rotation, ['upper', 'lower', 'conditioning', 'mobility', 'lower-b', 'intervals', 'conditioning', 'mobility']);
   const u = clone(E.freshState());
   u.rotation = ['upper', 'gone', 'lower'];
   u.rotationAt = 9;
@@ -809,13 +809,13 @@ test('Conditioning AMRAP: mountain climbers instead of burpees, saved routines t
 });
 
 test('more aerobic exercise: Zone 2 day, cardio finishers, rotation, weekly cardio minutes', () => {
-  // Strength days end with a 15-minute Zone 2 row, before the cool-down.
+  // Strength days end with a 5-minute easy row (15 in 1.26–1.27), before the cool-down.
   for (const id of ['upper', 'lower', 'upper-b', 'lower-b']) {
     const d = E.SEED_DAYS[id];
     const last = d.blocks.at(-1);
     assert.equal(last.name, 'Cardio Finisher', d.name);
     assert.equal(last.items[0].name, 'Zone 2 Row');
-    assert.equal(last.items[0].seconds, 900);
+    assert.equal(last.items[0].seconds, 300);
     const steps = E.buildPlan(d);
     const flat = E.flatten(d);
     const works = steps.filter((x) => x.kind === 'work');
@@ -829,12 +829,13 @@ test('more aerobic exercise: Zone 2 day, cardio finishers, rotation, weekly card
   assert.match(z.blocks[1].items[1].cue, /talk in short sentences/);
   const zmin = E.estimateSeconds(E.buildPlan(z)) / 60;
   assert.ok(zmin > 40 && zmin < 48, String(zmin));
-  // Zone 2 twice in the cycle; per full cycle the routines hold about 150 minutes of rowing.
+  // Zone 2 is out of the rotation (1.28) but stays a routine; per full cycle the routines hold about 80 minutes of rowing.
   const rot = E.freshState().rotation;
-  assert.equal(rot.filter((x) => x === 'zone2').length, 1);
+  assert.equal(rot.filter((x) => x === 'zone2').length, 0);
+  assert.ok(E.freshState().order.includes('zone2'));
   assert.equal(rot.filter((x) => x === 'intervals').length, 1);
   const rowMin = rot.reduce((n, id) => n + E.flatten(E.SEED_DAYS[id]).filter((f) => f.item.cardio).reduce((m, f) => m + f.item.seconds * f.rounds, 0), 0) / 60;
-  assert.ok(rowMin >= 140 && rowMin <= 170, String(rowMin));
+  assert.ok(rowMin >= 75 && rowMin <= 85, String(rowMin));
   // A finished workout records its cardio.
   const steps = E.buildPlan(z);
   const all = steps.map((x, k) => (x.kind === 'work' ? k : -1)).filter((k) => k >= 0);
@@ -867,9 +868,9 @@ test('1.26 upgrade: finishers added once, rows count as cardio, default rotation
   assert.ok(n.days.zone2, 'Zone 2 day added');
   const rows = n.days.conditioning.blocks.flatMap((b) => b.items).filter((it) => /Row/.test(it.name));
   assert.ok(rows.length >= 2 && rows.every((it) => it.cardio), 'rows count as cardio');
-  assert.equal(n.rotation.length, 10);
+  assert.equal(n.rotation.length, 9); // through 1.26 and 1.27 to 1.28's cycle
   assert.equal(n.rotation[n.rotationAt], 'conditioning');
-  assert.equal(n.rotationAt, 8, 'still the second Conditioning');
+  assert.equal(n.rotationAt, 7, 'still the second Conditioning');
   assert.equal(n.days.lower.blocks[1].items[0].seconds, 50);
   // Loading again changes nothing more.
   const again = E.normalize(clone(n)).state;
@@ -892,7 +893,7 @@ test('lift heavy, jump, sprint: heavy blocks rest longer, lower days jump, Condi
     assert.equal(b.name, 'Heavy Lifts', id);
     assert.equal(b.roundRest, E.HEAVY_REST);
   }
-  assert.equal(E.HEAVY_REST, 90);
+  assert.equal(E.HEAVY_REST, 60);
   // Lower Body Day lifts heavier: glute bridge and sumo squat in place of two bodyweight moves.
   const l = E.SEED_DAYS.lower.blocks.find((x) => x.id === 'l-b1').items.map((x) => x.name);
   assert.deepEqual(l, ['Dumbbell Lunge', 'Dumbbell Glute Bridge', 'Dumbbell Sumo Squat', 'Standing Hip Abduction']);
@@ -916,7 +917,7 @@ test('lift heavy, jump, sprint: heavy blocks rest longer, lower days jump, Condi
   const imin = E.estimateSeconds(E.buildPlan(iv)) / 60;
   assert.ok(imin > 40 && imin < 48, String(imin));
   const rot = E.freshState().rotation;
-  assert.deepEqual(rot.slice(5, 8), ['upper-b', 'lower-b', 'intervals']);
+  assert.deepEqual(rot.slice(4, 7), ['upper-b', 'lower-b', 'intervals']);
 });
 
 test('1.27 upgrade: heavy rest, lower swaps, jumps and sprints added once; your own changes kept; your place kept', () => {
@@ -940,7 +941,7 @@ test('1.27 upgrade: heavy rest, lower swaps, jumps and sprints added once; your 
   const c = s.days.conditioning;
   c.blocks[c.blocks.findIndex((b) => b.id === 'c-sprint')] = { id: 'c-run', name: 'Row', rounds: 1, rest: 0, roundRest: 0, items: [{ id: 'row', name: 'Row', kind: 'interval', seconds: 420, muscles: ['quads'], equipment: 'rower', cardio: true }] };
   const n = E.normalize(s).state;
-  assert.equal(n.days.upper.blocks.find((x) => x.id === 'u-b1').roundRest, 90);
+  assert.equal(n.days.upper.blocks.find((x) => x.id === 'u-b1').roundRest, 60);
   assert.equal(n.days.upper.blocks.find((x) => x.id === 'u-b1').name, 'Heavy Lifts');
   assert.equal(n.days['lower-b'].blocks.find((x) => x.id === 'lb-b1').roundRest, 45);
   assert.deepEqual(n.days.lower.blocks.find((x) => x.id === 'l-b1').items.map((x) => x.name), ['Dumbbell Lunge', 'Dumbbell Glute Bridge', 'My Own Move', 'Standing Hip Abduction']);
@@ -948,10 +949,10 @@ test('1.27 upgrade: heavy rest, lower swaps, jumps and sprints added once; your 
   assert.equal(n.days.conditioning.blocks.find((b) => b.id === 'c-sprint').rounds, 6);
   assert.ok(!n.days.conditioning.blocks.some((b) => b.id === 'c-run'));
   assert.ok(n.days.intervals, 'Row Intervals added');
-  assert.equal(n.rotation[7], 'intervals');
-  assert.equal(n.rotationAt, 7, 'your place is kept');
+  assert.equal(n.rotation[6], 'intervals');
+  assert.equal(n.rotationAt, 6, 'your place is kept');
   assert.equal(E.normalize({ ...clone(s), current: 'zone2' }).state.current, 'intervals', 'shows what is up next');
-  assert.equal(E.normalize({ ...clone(s), rotationAt: 2, current: 'zone2' }).state.current, 'zone2', 'the first Zone 2 stays');
+  assert.equal(E.normalize({ ...clone(s), rotationAt: 2, current: 'zone2' }).state.current, 'conditioning', 'Zone 2 left the rotation: what comes after it is up next');
   // Loading again changes nothing more.
   const again = E.normalize(clone(n)).state;
   const shape = (st) => Object.fromEntries(Object.entries(st.days).map(([k, d]) => [k, d.blocks.map((b) => [b.id, b.roundRest, b.items.map((x) => x.name)])]));
@@ -960,4 +961,36 @@ test('1.27 upgrade: heavy rest, lower swaps, jumps and sprints added once; your 
   const t = clone(s);
   t.days.conditioning.blocks.find((b) => b.id === 'c-run').items[0].name = 'Long Row';
   assert.ok(E.normalize(t).state.days.conditioning.blocks.some((b) => b.id === 'c-run'));
+});
+
+test('1.28 upgrade: Zone 2 out of the rotation, heavy rest 1:00, 5-minute finisher; your own times kept', () => {
+  // Data as saved by 1.27.
+  const s = clone(E.freshState());
+  s.seedVersion = 10;
+  s.rotation = ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'intervals', 'conditioning', 'mobility'];
+  for (const d of Object.values(s.days)) for (const b of d.blocks) {
+    if (/^(u|l|ub|lb)-b1$/.test(b.id)) b.roundRest = 90;
+    if (/^cardio-/.test(b.id)) b.items[0].seconds = 900;
+  }
+  s.days['upper-b'].blocks.find((b) => b.id === 'ub-b1').roundRest = 120; // yours, kept
+  s.days['lower-b'].blocks.find((b) => /^cardio-/.test(b.id)).items[0].seconds = 600; // yours, kept
+  const at = (k, current) => E.normalize({ ...clone(s), rotationAt: k, current }).state;
+  const n = at(7, 'intervals');
+  assert.deepEqual(n.rotation, E.DEFAULT_ROTATION);
+  assert.ok(!n.rotation.includes('zone2'));
+  assert.ok(n.days.zone2, 'the Zone 2 routine is still there');
+  assert.equal(n.rotation[n.rotationAt], 'intervals', 'your place is kept');
+  assert.equal(n.current, 'intervals');
+  const z = at(2, 'zone2');
+  assert.equal(z.rotation[z.rotationAt], 'conditioning', 'Zone 2 was up next: Conditioning is now');
+  assert.equal(z.current, 'conditioning');
+  assert.equal(at(8, 'conditioning').rotationAt, 7);
+  assert.equal(at(2, 'upper').current, 'upper', 'a routine you picked yourself stays picked');
+  assert.equal(n.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest, 60);
+  assert.equal(n.days['upper-b'].blocks.find((b) => b.id === 'ub-b1').roundRest, 120);
+  assert.equal(n.days.upper.blocks.find((b) => /^cardio-/.test(b.id)).items[0].seconds, 300);
+  assert.equal(n.days['lower-b'].blocks.find((b) => /^cardio-/.test(b.id)).items[0].seconds, 600);
+  // A rotation you changed is left alone, and loading again changes nothing.
+  assert.deepEqual(E.normalize({ ...clone(s), rotation: ['upper', 'zone2'], rotationAt: 1 }).state.rotation, ['upper', 'zone2']);
+  assert.deepEqual(E.normalize(clone(n)).state.rotation, n.rotation);
 });

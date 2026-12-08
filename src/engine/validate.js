@@ -4,9 +4,9 @@
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
 import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
-import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_8, OLD_TO_NEW_SLOT, cleanRotation } from './rotation.js';
+import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
+import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -85,15 +85,18 @@ export function cleanCardio(c) {
  * changed is left alone.
  */
 function upgradeRotation(r, seedVersion, days) {
+  if (seedVersion >= 11 || !DEFAULT_ROTATION.every((id) => days[id])) return r;
   const is = (old) => r.rotation.length === old.length && r.rotation.every((id, k) => id === old[k]);
-  if (seedVersion >= 10 || !DEFAULT_ROTATION.every((id) => days[id])) return r;
-  if (seedVersion < 9 && is(OLD_ROTATION_8)) return { ...r, rotation: DEFAULT_ROTATION.slice(), rotationAt: OLD_TO_NEW_SLOT[r.rotationAt] || 0 };
-  // 1.27: the second Zone 2 day becomes Row Intervals, in the same slot, so your place is kept.
-  if (is(OLD_ROTATION_10)) {
-    // If that Zone 2 slot was up next and showing, show Row Intervals instead.
-    const current = r.rotationAt === 7 && r.current === 'zone2' ? 'intervals' : r.current;
-    return { ...r, rotation: DEFAULT_ROTATION.slice(), current };
-  }
+  // Move to a new cycle at slot `at`; if what was up next was showing, show the new up next.
+  const move = (rotation, at) => {
+    const showing = r.current === r.rotation[r.rotationAt];
+    r = { ...r, rotation: rotation.slice(), rotationAt: at, current: showing ? rotation[at] : r.current };
+  };
+  if (seedVersion < 9 && is(OLD_ROTATION_8)) move(OLD_ROTATION_127, OLD_TO_NEW_SLOT[r.rotationAt] || 0);
+  // 1.27: the second Zone 2 day became Row Intervals, in the same slot.
+  else if (is(OLD_ROTATION_10)) move(OLD_ROTATION_127, r.rotationAt);
+  // 1.28: Zone 2 left the rotation; its slot's turn goes to the routine after it.
+  if (is(OLD_ROTATION_127)) move(DEFAULT_ROTATION, SLOT_127_TO_128[r.rotationAt] || 0);
   return r;
 }
 
@@ -179,6 +182,15 @@ export function normalize(raw) {
     }
   }
   if (seedVersion < 10) simsUpgrade(days);
+  // 1.28: heavy rest 1:00 instead of 1:30, and a 5-minute finisher instead of 15. Only where still at the old default.
+  if (seedVersion < 11) {
+    for (const d of Object.values(days)) {
+      for (const b of d.blocks) {
+        if (/^(u|l|ub|lb)-b1$/.test(b.id) && b.roundRest === 90) b.roundRest = HEAVY_REST;
+        if (/^cardio-/.test(b.id)) for (const it of b.items) if (it.seconds === 900) it.seconds = FINISHER_SECONDS;
+      }
+    }
+  }
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);

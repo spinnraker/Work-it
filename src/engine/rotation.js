@@ -6,12 +6,16 @@
 // list, so a routine can come up more than once per cycle. `rotationAt` is
 // the slot that's up next.
 
-export const DEFAULT_ROTATION = ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'intervals', 'conditioning', 'mobility'];
+export const DEFAULT_ROTATION = ['upper', 'lower', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'intervals', 'conditioning', 'mobility'];
+
+/** The 1.27 default, with one Zone 2 day. 1.28 took Zone 2 out; each old slot maps to the new one (Zone 2's to the slot after it). */
+export const OLD_ROTATION_127 = ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'intervals', 'conditioning', 'mobility'];
+export const SLOT_127_TO_128 = [0, 1, 2, 2, 3, 4, 5, 6, 7, 8];
 
 /** The 1.26 default, with Zone 2 twice. 1.27 made the second one Row Intervals (same slot). */
 export const OLD_ROTATION_10 = ['upper', 'lower', 'zone2', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'zone2', 'conditioning', 'mobility'];
 
-/** The default before Zone 2 days (1.14–1.25), and where each of its slots sits in the new one. */
+/** The default before Zone 2 days (1.14–1.25), and where each of its slots sits in the 1.26/1.27 one. */
 export const OLD_ROTATION_8 = ['upper', 'lower', 'conditioning', 'mobility', 'upper-b', 'lower-b', 'conditioning', 'mobility'];
 export const OLD_TO_NEW_SLOT = [0, 1, 3, 4, 5, 6, 8, 9];
 
