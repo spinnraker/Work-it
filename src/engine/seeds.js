@@ -311,5 +311,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 12;
+export const SEED_VERSION = 13;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

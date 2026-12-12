@@ -5,14 +5,13 @@ import './b-days.js'; // the B days must exist before the flow is added to every
 
 // ---------- Mobility Flow: the warm-up for every routine ----------
 //
-// 10 moves × 30 s, one round, no rest. It's the first block of every
+// 9 moves × 30 s, one round, no rest (Lymphatic Steps left in 1.33). It's the first block of every
 // routine. Everything in a routine always runs: there's no on/off.
 
 export const FLOW = [
   ['body-waves', 'Body Waves', ['abs', 'lower-back'], 'Roll a wave down the body: chest forward, then belly, then hips. Smooth and loose.'],
   ['zen-swings', 'Zen Swings', ['abs', 'lower-back'], 'Feet planted, knees soft. Let the arms swing loosely around you as the torso turns side to side. Relaxed rhythm.'],
   ['arm-swings', 'Arm Swings', ['shoulders', 'chest'], 'Swing the arms open wide, then cross them in front. Finish with big circles.'],
-  ['lymphatic-steps', 'Lymphatic Steps', ['calves', 'quads'], 'Light steps in place, rolling up onto the toes, arms loose. Easy bounce, rhythm over effort.'],
   ['full-twists', 'Full Twists', ['abs', 'lower-back', 'shoulders'], 'Rotate all the way round, pivot the back foot, arms reaching. Alternate sides.'],
   ['march-claps', 'March Claps', ['abs', 'quads'], 'March in place with high knees, clapping under each knee.'],
   ['squat-reaches', 'Squat Reaches', ['quads', 'glutes', 'shoulders'], 'Sit in a deep squat, reach one arm to the ceiling and rotate. Alternate.'],

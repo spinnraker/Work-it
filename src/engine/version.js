@@ -5,5 +5,5 @@
 // Bump on every release, together with package.json, the CACHE name in sw.js
 // and a line in CHANGELOG.md (a test checks they agree). A new cache name is
 // what makes phones download the new files.
-export const VERSION = '1.32.0';
+export const VERSION = '1.33.0';
 export const RELEASED = '2026-12-12';

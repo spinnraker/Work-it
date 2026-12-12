@@ -45,7 +45,7 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 
 If you already had the app, Conditioning is added once to the end of your routines; delete it and it stays deleted. Set kettlebell weights with ⋯ on each move.
 
-**Mobility Flow** is the first block of every routine (yours too): 10 moves × 0:30, one round, no rest (about 5 minutes). Body Waves · Zen Swings · Arm Swings · Lymphatic Steps · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Everything in a routine always runs: there's no on/off. A workout goes warm-up stretches → Mobility Flow → the routine's blocks (Conditioning's Warm-up block and Mobility's Movement Prep included) → cool-down. Routines run about 35–45 minutes.
+**Mobility Flow** is the first block of every routine (yours too): 9 moves × 0:30, one round, no rest (about 4½ minutes). Body Waves · Zen Swings · Arm Swings · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Everything in a routine always runs: there's no on/off. A workout goes warm-up stretches → Mobility Flow → the routine's blocks (Conditioning's Warm-up block and Mobility's Movement Prep included) → cool-down. Routines run about 35–45 minutes.
 
 **Upper Body Day B** and **Lower Body Day B**: same shape as the A days, different moves, for variety. Alternate them with the A days.
 

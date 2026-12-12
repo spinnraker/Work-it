@@ -193,6 +193,15 @@ export function normalize(raw) {
   }
   // 1.30: 0:45 between Heavy Lifts rounds. Only blocks still at 1.28's 1:00.
   if (seedVersion < 12) for (const d of Object.values(days)) for (const b of d.blocks) if (/^(u|l|ub|lb)-b1$/.test(b.id) && b.roundRest === 60) b.roundRest = HEAVY_REST;
+  // 1.33: Lymphatic Steps is out of every routine (a block it would leave empty keeps it).
+  if (seedVersion < 13) {
+    for (const d of Object.values(days)) {
+      for (const b of d.blocks) {
+        const kept = b.items.filter((it) => it.name !== 'Lymphatic Steps');
+        if (kept.length) b.items = kept;
+      }
+    }
+  }
   // Rotation order: the saved order first, then any routine it's missing.
   const order = (Array.isArray(raw.order) ? raw.order : []).filter((id, k, a) => days[id] && a.indexOf(id) === k);
   for (const id of Object.keys(days)) if (!order.includes(id)) order.push(id);

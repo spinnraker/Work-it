@@ -561,14 +561,14 @@ test('removing a routine from the rotation keeps up-next on the same slot', () =
 });
 
 test('Mobility Flow: first block of every routine, replacing the old warm-ups', () => {
-  assert.equal(E.FLOW.length, 10);
+  assert.equal(E.FLOW.length, 9);
   for (const d of Object.values(E.SEED_DAYS)) {
     const f = d.blocks[0];
     assert.equal(f.name, 'Mobility Flow', d.name);
     assert.equal(f.rounds, 1);
     assert.equal(f.rest, 0);
-    assert.deepEqual(f.items.map((x) => x.seconds), new Array(10).fill(30));
-    assert.deepEqual(f.items.map((x) => x.name), ['Body Waves', 'Zen Swings', 'Arm Swings', 'Lymphatic Steps', 'Full Twists', 'March Claps', 'Squat Reaches', 'Down Up Dogs', 'Cossack Side Lunge', '90/90']);
+    assert.deepEqual(f.items.map((x) => x.seconds), new Array(9).fill(30));
+    assert.deepEqual(f.items.map((x) => x.name), ['Body Waves', 'Zen Swings', 'Arm Swings', 'Full Twists', 'March Claps', 'Squat Reaches', 'Down Up Dogs', 'Cossack Side Lunge', '90/90']);
     assert.ok(!('warmupOn' in d) && !('cooldownOn' in d), `${d.name}: no on/off for stretches`);
     const plan = E.buildPlan(d);
     const flat = E.flatten(d);
@@ -633,7 +633,7 @@ test('1.16: saved flows get the new 10 moves, keeping their place and on/off', (
   for (const d of Object.values(n.days)) {
     const f = d.blocks.find((b) => /^flow-/.test(b.id));
     assert.deepEqual(f.items.map((x) => x.name).slice(0, 2), ['Body Waves', 'Zen Swings'], d.name);
-    assert.equal(f.items.length, 10);
+    assert.equal(f.items.length, 9);
     assert.equal(d.blocks.filter((b) => /^flow-/.test(b.id)).length, 1);
     const ids = E.flatten(d, { all: true }).map((x) => x.item.id);
     assert.equal(new Set(ids).size, ids.length, `${d.name}: unique ids`);
@@ -1053,4 +1053,24 @@ test('1.30 upgrade: 0:45 between Heavy Lifts rounds; a rest you set yourself sta
   // Only once: a 1:00 you choose later stays.
   n.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest = 60;
   assert.equal(E.normalize(clone(n)).state.days.upper.blocks.find((b) => b.id === 'u-b1').roundRest, 60);
+});
+
+test('1.33 upgrade: Lymphatic Steps leaves every routine, custom ones included', () => {
+  assert.ok(!E.FLOW.some((x) => x[1] === 'Lymphatic Steps'));
+  assert.ok(!E.library().some((x) => x.name === 'Lymphatic Steps'));
+  const s = clone(E.freshState());
+  s.seedVersion = 12;
+  const step = (id) => ({ id, name: 'Lymphatic Steps', kind: 'interval', seconds: 30, muscles: ['calves'] });
+  for (const d of Object.values(s.days)) d.blocks[0].items.splice(3, 0, step(`flow-${d.id}-lymphatic-steps`));
+  s.days['r-mine'] = { id: 'r-mine', name: 'Mine', warmup: [], cooldown: [], blocks: [
+    { id: 'a', rounds: 2, items: [step('m1'), { id: 'm2', name: 'TRX Row', kind: 'interval', seconds: 45, muscles: ['lats'] }] },
+    { id: 'b', rounds: 1, items: [step('m3')] }] };
+  s.order.push('r-mine');
+  const n = E.normalize(s).state;
+  for (const d of Object.values(n.days)) {
+    if (d.id === 'r-mine') continue;
+    assert.ok(!E.flatten(d, { all: true }).some((f) => f.item.name === 'Lymphatic Steps'), d.name);
+    assert.equal(d.blocks[0].items.length, 9, d.name);
+  }
+  assert.deepEqual(n.days['r-mine'].blocks.map((b) => b.items.map((x) => x.name)), [['TRX Row'], ['Lymphatic Steps']], 'a block it would empty keeps it');
 });
