@@ -27,6 +27,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .go:active{transform:translateY(3px);box-shadow:0 3px 0 #a3201c}
 .zone{position:absolute;bottom:18px;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffffff40;border:2px solid #ffffff99;color:#fff;font-size:28px;pointer-events:none;transition:background .1s,transform .1s}
 .zone.l{left:18px}.zone.r{right:18px}
+.zone{display:none}.ride .zone{display:grid}
 .zone.hit{background:#ffffffaa;transform:scale(1.12)}
 .over{position:absolute;inset:0;z-index:4;display:flex;overflow:auto;padding:16px;background:#1b2a1e44}
 .over[hidden]{display:none}
@@ -47,17 +48,17 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style></head><body>
 <main>
 <section class="stage" id="stage" aria-label="Snake 3D game">
-  <canvas id="cv" aria-label="3D snake arena. Tap the left or right half to turn."></canvas>
+  <canvas id="cv" aria-label="3D snake arena. Swipe to steer."></canvas>
   <div class="hud">
     <div class="score"><span id="sc">0</span><small>Best <span id="best">0</span></small></div>
-    <div class="right"><button id="cam" aria-pressed="false">View</button><button id="mute" aria-pressed="false">Sound</button></div>
+    <div class="right"><button id="cam" aria-pressed="false">Ride view</button><button id="mute" aria-pressed="false">Sound</button></div>
   </div>
   <div class="zone l" id="zl" aria-hidden="true">↶</div><div class="zone r" id="zr" aria-hidden="true">↷</div>
   <div class="toast" id="toast"></div>
   <div class="over" id="start"><div class="card">
     <h1>SNAKE 3D</h1>
     <p>Eat apples, grow long, don't bite yourself.</p>
-    <div class="how"><b>Tap left</b><span>turn left (or ← / A)</span><b>Tap right</b><span>turn right (or → / D)</span><b>🍎</b><span>+1 and you grow</span><b>Gold</b><span>+3, but it vanishes fast</span><b>Rocks</b><span>pop up as you get longer</span></div>
+    <div class="how"><b>Swipe</b><span>up, down, left or right to steer (or arrow keys)</span><b>🍎</b><span>+1 and you grow</span><b>Gold</b><span>+3, but it vanishes fast</span><b>Rocks</b><span>pop up as you get longer</span></div>
     <button class="go" id="play">PLAY</button>
   </div></div>
   <div class="over" id="end" hidden><div class="card">
@@ -132,7 +133,7 @@ function tone(f,d=.12,type='square',v=.06,when=0,slide=0){if(!ac||muted)return;c
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 
 // ---------- game state ----------
-let snake=[],prev=[],dir=0,queue=[],grow=0,food={x:0,z:0},goldC=null,goldT=0,rocks=[],score=0,eaten=0,tick=.17,acc=0,state='menu',pulses=[],combo=0,lastEat=0,clock=0,shake=0,dead=null,overview=false;
+let snake=[],prev=[],dir=0,queue=[],grow=0,food={x:0,z:0},goldC=null,goldT=0,rocks=[],score=0,eaten=0,tick=.17,acc=0,state='menu',pulses=[],combo=0,lastEat=0,clock=0,shake=0,dead=null,ride=false,swipe=null;
 const occupied=(x,z)=>snake.some(s=>s.x===x&&s.z===z)||rocks.some(r=>r.x===x&&r.z===z)||(food.x===x&&food.z===z)||(goldC&&goldC.x===x&&goldC.z===z);
 function freeCell(avoidAhead){for(let n=0;n<500;n++){const x=Math.random()*G|0,z=Math.random()*G|0;if(occupied(x,z))continue;
   if(avoidAhead){const h=snake[0],[dx,dz]=DIRS[dir];let near=false;for(let k=1;k<=4;k++)if(h.x+dx*k===x&&h.z+dz*k===z)near=true;if(near||Math.abs(x-h.x)+Math.abs(z-h.z)<3)continue}return{x,z}}return null}
@@ -142,10 +143,12 @@ function reset(){
   food={x:-9,z:-9};const f=freeCell(true);food=f;$('sc').textContent=0;camYaw=0;segs.visible=head.visible=true;
 }
 function turn(s){if(state!=='play')return;if(queue.length<3)queue.push(s);flash(s);tone(s<0?520:600,.04,'square',.025)}
+function steer(d){if(state!=='play')return;const last=queue.length&&typeof queue[queue.length-1]==='object'?queue[queue.length-1].d:dir;
+  if(d===last||(d+2)%4===last||queue.length>=3)return;queue.push({d});tone(560,.04,'square',.025)}
 function flash(s){const z=$(s<0?'zl':'zr');z.classList.add('hit');setTimeout(()=>z.classList.remove('hit'),110)}
 function toast(t,col){const e=$('toast');e.textContent=t;e.style.color=col||'#fff';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 function step(){
-  if(queue.length)dir=(dir+(queue.shift()<0?3:1))%4;
+  if(queue.length){const t=queue.shift();if(typeof t==='object'){if((t.d+2)%4!==dir)dir=t.d}else dir=(dir+(t<0?3:1))%4}
   const h=snake[0],[dx,dz]=DIRS[dir],n={x:h.x+dx,z:h.z+dz};
   const willGrow=grow>0,body=willGrow?snake:snake.slice(0,-1);
   if(n.x<0||n.z<0||n.x>=G||n.z>=G)return die('BONK!');
@@ -177,17 +180,24 @@ function die(msg){
   setTimeout(()=>{if(state==='dead'){$('end').hidden=false;$('again').focus()}},1100);
 }
 function start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  $('start').hidden=true;$('end').hidden=true;reset();state='play';acc=-.6;toast('GO!');tone(523,.1,'square',.05);tone(784,.15,'square',.05,.1)}
+  $('start').hidden=true;$('end').hidden=true;reset();state='play';acc=-.6;toast(ride?'GO!':'SWIPE TO STEER');tone(523,.1,'square',.05);tone(784,.15,'square',.05,.1)}
 
 // ---------- input ----------
 addEventListener('keydown',e=>{
-  const k=e.code;if(['ArrowLeft','KeyA'].includes(k)){e.preventDefault();turn(-1)}else if(['ArrowRight','KeyD'].includes(k)){e.preventDefault();turn(1)}
+  const k=e.code,abs={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3}[k];
+  if(abs!==undefined){e.preventDefault();if(!ride)steer(abs);else if(abs===3)turn(-1);else if(abs===1)turn(1)}
   else if((k==='Space'||k==='Enter')&&state!=='play'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();start()}
 });
-cv.addEventListener('pointerdown',e=>{e.preventDefault();const r=cv.getBoundingClientRect();turn(e.clientX-r.left<r.width/2?-1:1)});
+// fixed view: swipe in the direction you want to go; ride view: tap left/right half
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(ride){const r=cv.getBoundingClientRect();turn(e.clientX-r.left<r.width/2?-1:1);return}
+  swipe={x:e.clientX,y:e.clientY,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  if(Math.hypot(dx,dy)<22)return;steer(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));swipe.x=e.clientX;swipe.y=e.clientY});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>swipe=null));
 $('play').addEventListener('click',start);$('again').addEventListener('click',start);
 $('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent=muted?'Muted':'Sound';$('mute').setAttribute('aria-pressed',muted)});
-$('cam').addEventListener('click',()=>{overview=!overview;$('cam').setAttribute('aria-pressed',overview);$('cam').textContent=overview?'Top':'View'});
+$('cam').addEventListener('click',()=>{ride=!ride;queue=[];document.documentElement.classList.toggle('ride',ride);$('cam').setAttribute('aria-pressed',ride);
+  $('cam').textContent=ride?'Fixed view':'Ride view';toast(ride?'TAP LEFT / RIGHT':'SWIPE TO STEER')});
 
 // ---------- render ----------
 function fit(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?Math.min(88,2*Math.atan(Math.tan(THREE.MathUtils.degToRad(34))/(w/h))*180/Math.PI):60;cam.updateProjectionMatrix()}
@@ -234,10 +244,10 @@ function loop(now){
   // camera
   const hp=head.position;
   if(state==='menu'){const t=clock*.15;camPos.set(Math.cos(t)*20,13,Math.sin(t)*20);look.set(0,0,0)}
-  else if(overview){camPos.lerp(new THREE.Vector3(hp.x*.3,23,hp.z*.3+11),1-Math.exp(-dt*3));look.lerp(new THREE.Vector3(hp.x*.3,0,hp.z*.3),1-Math.exp(-dt*3))}
+  else if(!ride){const far=cam.aspect<1?Math.min(1.6,Math.max(1,1/(cam.aspect*2))):1;camPos.lerp(new THREE.Vector3(0,17*far,11*far),1-Math.exp(-dt*4));look.lerp(new THREE.Vector3(0,0,cam.aspect<1?-2.6:1),1-Math.exp(-dt*4))}
   else{camYaw=angLerp(camYaw,yawOf(dir),1-Math.exp(-dt*5));const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
     camPos.lerp(new THREE.Vector3(hp.x-fx*5,12,hp.z-fz*5),1-Math.exp(-dt*7));look.lerp(new THREE.Vector3(hp.x+fx*6.5,0,hp.z+fz*6.5),1-Math.exp(-dt*7))}
-  cam.position.copy(camPos);if(shake>0){shake-=dt;cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake}cam.lookAt(look);
+  cam.position.copy(camPos);if(shake>0){shake-=dt;const k=ride?1:.35;cam.position.x+=(Math.random()-.5)*shake*k;cam.position.y+=(Math.random()-.5)*shake*k}cam.lookAt(look);
   renderer.render(scene,cam);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
