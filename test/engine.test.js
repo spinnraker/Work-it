@@ -999,7 +999,7 @@ test('Express: a ~20-minute version of every routine, warm-up and cool-down whol
   for (const [id, d] of Object.entries(E.SEED_DAYS)) {
     const x = E.expressDay(d);
     const min = E.estimateSeconds(E.buildPlan(x)) / 60;
-    assert.ok(min >= 19 && min <= 24, `${id}: ${min}`);
+    assert.ok(min >= 19 && min <= 28, `${id}: ${min}`);
     assert.equal(x.id, d.id, 'same id: the rotation and ↑ / ↓ work as usual');
     assert.equal(x.name, `${d.name} · Express`);
     // Nothing is cut from the warm-up or the cool-down.
@@ -1016,9 +1016,10 @@ test('Express: a ~20-minute version of every routine, warm-up and cool-down whol
     }
     assert.ok(!x.blocks.some((b) => /^cardio-/.test(b.id)), `${id}: no finisher`);
   }
-  // Strength days keep the heavy lifts (2 rounds) and lower days the jumps.
+  // Strength days keep all 3 rounds of the heavy lifts, and lower days the jumps.
+  for (const id of ['upper', 'upper-b', 'lower', 'lower-b']) assert.equal(E.expressDay(E.SEED_DAYS[id]).blocks.find((b) => b.name === 'Heavy Lifts').rounds, 3, id);
   const lx = E.expressDay(E.SEED_DAYS.lower);
-  assert.deepEqual(lx.blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Jumps', 1], ['Heavy Lifts', 2]]);
+  assert.deepEqual(lx.blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Jumps', 1], ['Heavy Lifts', 3]]);
   assert.deepEqual(E.expressDay(E.SEED_DAYS.conditioning).blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Warm-up', 1], ['Sprint Row', 3]]);
   assert.deepEqual(E.expressDay(E.SEED_DAYS.intervals).blocks[2].items.map((x) => x.seconds), [120, 90]);
   // Your edits carry over: a new weight, a swapped move.

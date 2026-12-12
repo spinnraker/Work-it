@@ -103,12 +103,12 @@ Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows.
 
 ## Full or Express
 
-Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part, so it runs about 20–23 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
+Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–27 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
 
 | Routine | Main part in Express |
 |---|---|
-| Upper / Upper B | Heavy Lifts × 2 rounds |
-| Lower / Lower B | Jumps × 1 round · Heavy Lifts × 2 rounds |
+| Upper / Upper B | Heavy Lifts × 3 rounds |
+| Lower / Lower B | Jumps × 1 round · Heavy Lifts × 3 rounds |
 | Conditioning | Sprint Row × 3 rounds (after its Warm-up block) |
 | Row Intervals | 2 × (2:00 hard, 1:30 easy) (after the 5:00 easy row) |
 | Zone 2 Row | 5:00 easy · 6:00 Zone 2 |

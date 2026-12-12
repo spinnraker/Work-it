@@ -18,10 +18,10 @@ export const EXPRESS_MINUTES = 20;
  * listed too, unchanged, so they keep their place.
  */
 export const EXPRESS = {
-  upper: [{ id: 'u-b1', rounds: 2 }],
-  'upper-b': [{ id: 'ub-b1', rounds: 2 }],
-  lower: [{ id: 'jumps-lower', rounds: 1 }, { id: 'l-b1', rounds: 2 }],
-  'lower-b': [{ id: 'jumps-lower-b', rounds: 1 }, { id: 'lb-b1', rounds: 2 }],
+  upper: [{ id: 'u-b1', rounds: 3 }],
+  'upper-b': [{ id: 'ub-b1', rounds: 3 }],
+  lower: [{ id: 'jumps-lower', rounds: 1 }, { id: 'l-b1', rounds: 3 }],
+  'lower-b': [{ id: 'jumps-lower-b', rounds: 1 }, { id: 'lb-b1', rounds: 3 }],
   conditioning: [{ id: 'c-warm' }, { id: 'c-sprint', rounds: 3 }],
   intervals: [{ id: 'i-warm' }, { id: 'i-row', rounds: 2, seconds: [120, 90] }],
   zone2: [{ id: 'z-row', seconds: [300, 360] }],
