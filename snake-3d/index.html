@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
   <div class="over" id="start"><div class="card">
     <h1>SNAKE 3D</h1>
     <p>Eat apples, grow long, don't bite yourself.</p>
-    <div class="how"><b>Swipe</b><span>up, down, left or right to steer (or arrow keys)</span><b>🍎</b><span>+1 and you grow</span><b>Gold</b><span>+3, but it vanishes fast</span><b>Rocks</b><span>pop up as you get longer</span></div>
+    <div class="how"><b>Swipe</b><span>up, down, left or right to steer (or arrow keys)</span><b>🍎</b><span>+1 and you grow</span><b>Gold</b><span>+3, but it vanishes fast</span></div>
     <button class="go" id="play">PLAY</button>
   </div></div>
   <div class="over" id="end" hidden><div class="card">
@@ -168,7 +168,6 @@ function eat(isGold){
   else{food=freeCell(false)||food;if(combo>=2)toast(`COMBO x${combo+1}`)}
   tick=Math.max(.085,.17-eaten*.0028);
   if(!isGold&&eaten%5===0&&!goldC){goldC=freeCell(true);if(goldC){goldT=6;gold.visible=true}}
-  if(eaten%8===0){const r=freeCell(true);if(r){rocks.push(r);const m=new THREE.Mesh(rockGeo,rockM);m.position.copy(at(r.x,r.z)).setY(.35);m.rotation.set(Math.random()*3,Math.random()*3,0);m.castShadow=true;m.scale.setScalar(.01);scene.add(m);rockMeshes.push(m);tone(160,.25,'sawtooth',.04,0,80)}}
 }
 function die(msg){
   state='dead';shake=.6;
