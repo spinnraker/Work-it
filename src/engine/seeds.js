@@ -10,6 +10,10 @@ export const AMRAP_124_NAME = 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Sq
 export const AMRAP_124_CUE = 'As many rounds as you can. Mountain climbers: 20 in all, 10 per leg. Count your rounds.';
 export const OLD_AMRAP_NAME = 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats';
 
+/** Conditioning's warm-up: a TRX T Fly in place of the Scapular Pull-Up (1.36). */
+export const SCAP_SWAP = { id: 'c-trx-t-fly', name: 'TRX T Fly', muscles: ['shoulders', 'lats'], kind: 'interval', sets: 2, seconds: 40, reps: 8, weight: null, sides: 'none', trend: null,
+  cue: 'Face the anchor, arms straight, open wide into a T. Squeeze the shoulder blades. Easy, it’s a warm-up.', equipment: 'trx' };
+
 /** Rest between back-to-back exercises in a block, in seconds. Was 15 before 1.23. */
 export const BLOCK_REST = 10;
 
@@ -181,7 +185,7 @@ export const SEED_DAYS = {
           I('push-up-down-dog', 'Push-Up to Downward Dog', ['chest', 'shoulders'], null, 'One push-up, then push hips up and back into downward dog.', { seconds: 40, equipment: 'bodyweight' }),
           I('tabletop-cat-cow', 'Tabletop Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop.', { seconds: 40, equipment: 'bodyweight' }),
           I('alt-worlds-greatest', 'Alt. World’s Greatest Stretch', ['quads', 'hamstrings'], null, 'Lunge, elbow to the instep, rotate the arm to the ceiling. Alternate sides.', { seconds: 40, equipment: 'bodyweight' }),
-          I('scapular-pull-up', 'Scapular Pull-Up', ['lats'], null, 'Hang with straight arms. Pull the shoulder blades down and together, then release.', { seconds: 40, equipment: 'bodyweight' }),
+          SCAP_SWAP,
           ROW_EASY,
         ],
       },
@@ -318,5 +322,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 15;
+export const SEED_VERSION = 16;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

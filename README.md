@@ -37,7 +37,7 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 
 | Block | What |
 |---|---|
-| Warm-up | Inchworm · Push-Up to Downward Dog · Tabletop Cat Cow · Alt. World’s Greatest Stretch · Scapular Pull-Up (0:40 each) · Easy Row (1:30) |
+| Warm-up | Inchworm · Push-Up to Downward Dog · Tabletop Cat Cow · Alt. World’s Greatest Stretch · TRX T Fly (0:40 each) · Easy Row (1:30) |
 | Sprint Row · 6 rounds | 0:30 Row Sprint (hard, about 9 out of 10) · 0:30 Recovery Row (very easy) |
 | Conditioning | AMRAP 6:00: 8 TRX Rows · 20 Mountain Climbers (10 per leg) · 8 Squats (count your rounds) |
 | Strength | Alt. KB Goblet Forward Lunge · KB High Pull · KB Goblet Squat · Russian KB Swing · KB High Plank Drag (1:00 each) |

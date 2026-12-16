@@ -1112,3 +1112,22 @@ test('1.35 upgrade: TRX rows instead of pull-ups in the AMRAP; your time and you
   old.name = 'My AMRAP';
   assert.equal(amrap(E.normalize(clone(s)).state.days.conditioning).name, 'My AMRAP', 'renamed by you: left alone');
 });
+
+test('1.36 upgrade: no Scapular Pull-Ups; a TRX T Fly takes their place, keeping the time', () => {
+  assert.ok(!JSON.stringify(E.SEED_DAYS).includes('Scapular'));
+  assert.ok(!E.library().some((x) => x.name === 'Scapular Pull-Up'));
+  const warm = (d) => d.blocks.find((b) => b.id === 'c-warm').items;
+  assert.deepEqual(warm(E.SEED_DAYS.conditioning).map((x) => x.name), ['Inchworm', 'Push-Up to Downward Dog', 'Tabletop Cat Cow', 'Alt. World’s Greatest Stretch', 'TRX T Fly', 'Easy Row']);
+  const s = clone(E.freshState());
+  s.seedVersion = 15;
+  warm(s.days.conditioning)[4] = { id: 'scapular-pull-up', name: 'Scapular Pull-Up', kind: 'interval', seconds: 45, muscles: ['lats'] };
+  s.days['r-mine'] = { id: 'r-mine', name: 'Mine', warmup: [], cooldown: [], blocks: [{ id: 'a', rounds: 2, items: [{ id: 'sp', name: 'Scapular Pull-Up', kind: 'interval', seconds: 30, muscles: ['lats'] }] }] };
+  s.order.push('r-mine');
+  const n = E.normalize(s).state;
+  const t = warm(n.days.conditioning)[4];
+  assert.deepEqual([t.name, t.seconds], ['TRX T Fly', 45]);
+  assert.equal(n.days['r-mine'].blocks[0].items[0].name, 'TRX T Fly');
+  const ids = E.flatten(n.days.conditioning, { all: true }).map((f) => f.item.id);
+  assert.equal(new Set(ids).size, ids.length, 'unique ids');
+  assert.ok(!JSON.stringify(n.days).includes('Scapular'));
+});
