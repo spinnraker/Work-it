@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.33.0** | Dec 12, 2026 | Lymphatic Steps is out of the Mobility Flow, so out of every routine (9 flow moves now). |
+| **1.34.0** | Dec 16, 2026 | Conditioning's Sprint Row is 1:1: 6 × 30 s hard, 30 s easy (was 20 s on, 100 s off). Express Conditioning runs all 6. |
+| 1.33.0 | Dec 12, 2026 | Lymphatic Steps is out of the Mobility Flow, so out of every routine (9 flow moves now). |
 | 1.32.0 | Dec 12, 2026 | Express keeps all 3 rounds of Heavy Lifts. |
 | 1.31.0 | Dec 8, 2026 | Express keeps the whole warm-up and cool-down and trims only the main part: about 20–23 minutes. The Full and Express buttons show each one's minutes. |
 | 1.30.0 | Dec 8, 2026 | 0:45 between Heavy Lifts rounds instead of 1:00 (a rest you set yourself stays). |

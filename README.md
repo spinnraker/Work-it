@@ -33,12 +33,12 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 | Timed intervals · 3 rounds | TRX Squat · Plank · Cat Cow (0:45 each) |
 | Cool-down | Standing Quad Stretch · Figure-Four Stretch · Seated Hip Cross-Over · Knees to Chest |
 
-**Conditioning**: about 41 minutes, built as named blocks
+**Conditioning**: about 34 minutes, built as named blocks
 
 | Block | What |
 |---|---|
 | Warm-up | Inchworm · Push-Up to Downward Dog · Tabletop Cat Cow · Alt. World’s Greatest Stretch · Scapular Pull-Up (0:40 each) · Easy Row (1:30) |
-| Sprint Row · 6 rounds | 0:20 Row Sprint (hard, about 9 out of 10) · 1:40 Recovery Row (very easy) |
+| Sprint Row · 6 rounds | 0:30 Row Sprint (hard, about 9 out of 10) · 0:30 Recovery Row (very easy) |
 | Conditioning | AMRAP 6:00: 8 Pull-Ups · 20 Mountain Climbers (10 per leg) · 8 Squats (count your rounds) |
 | Strength | Alt. KB Goblet Forward Lunge · KB High Pull · KB Goblet Squat · Russian KB Swing · KB High Plank Drag (1:00 each) |
 | Cool-down | Child’s Pose · Tabletop Thread the Needle · Lizard · Half Split (0:45 per side) |
@@ -66,7 +66,7 @@ If you already had the app, Conditioning is added once to the end of your routin
 |---|---|
 | Heavy Lifts | The first block of each strength day. Pick a weight where the last 2 reps of each interval are hard; 0:45 between rounds. The ↑ / ↓ arrows and the 4-week suggestion still apply. |
 | Jumps | Lower days start with 3 short rounds of Squat Jumps and Pogo Hops (about 8 jumps each), before lifting. Land soft; swap for fast step-ups if your knees complain. |
-| Sprints | Conditioning's steady 7:00 row is now 6 × 0:20 hard with 1:40 very easy. |
+| Sprints | Conditioning's steady 7:00 row is now 6 × 0:30 hard with 0:30 very easy (1:1). |
 | Intervals | Row Intervals is in the rotation; Zone 2 Row isn't (since 1.28), but it's still in your routines to pick any time. |
 | Easy | Zone 2 Row and the 5:00 finishers stay easy, at a pace you can talk at. |
 
@@ -74,7 +74,7 @@ If you already had the app, these changes apply once, only where a routine still
 
 **Cardio finisher**: every strength day (Upper, Lower, Upper B, Lower B) ends with a 5:00 easy row before the cool-down (15:00 in 1.26–1.27). Change its length with ⋯ on the row.
 
-**Cardio this week** (Log): minutes toward 150 a week, the usual goal for regular aerobic exercise. Rowing in workouts counts automatically; **+ Add cardio** logs walks, rides, swims and other cardio done outside the app (tap one in History to delete it). One full rotation holds about 80 minutes of rowing, so how much of the weekly goal the app covers depends on how many days a week you train.
+**Cardio this week** (Log): minutes toward 150 a week, the usual goal for regular aerobic exercise. Rowing in workouts counts automatically; **+ Add cardio** logs walks, rides, swims and other cardio done outside the app (tap one in History to delete it). One full rotation holds about 70 minutes of rowing, so how much of the weekly goal the app covers depends on how many days a week you train.
 
 **Mobility**: about 30 minutes on a mat, no equipment. Reps and breaths are timed at roughly 8 seconds each, with 5 s to change position.
 
@@ -109,7 +109,7 @@ Short on time? Tap **Express** under the routine's name (each button shows its m
 |---|---|
 | Upper / Upper B | Heavy Lifts × 3 rounds |
 | Lower / Lower B | Jumps × 1 round · Heavy Lifts × 3 rounds |
-| Conditioning | Sprint Row × 3 rounds (after its Warm-up block) |
+| Conditioning | Sprint Row, all 6 rounds (after its Warm-up block) |
 | Row Intervals | 2 × (2:00 hard, 1:30 easy) (after the 5:00 easy row) |
 | Zone 2 Row | 5:00 easy · 6:00 Zone 2 |
 | Mobility | Movement Prep and Mobility 1–4, one round each |

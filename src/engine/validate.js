@@ -6,7 +6,7 @@ import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
 import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, SEED_ADDED, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
+import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -199,6 +199,20 @@ export function normalize(raw) {
       for (const b of d.blocks) {
         const kept = b.items.filter((it) => it.name !== 'Lymphatic Steps');
         if (kept.length) b.items = kept;
+      }
+    }
+  }
+  // 1.34: Conditioning's sprints go 1:1, 30 s on and 30 s off. Only times still at 1.27's 20 s / 100 s.
+  if (seedVersion < 14) {
+    for (const d of Object.values(days)) {
+      const b = d.blocks.find((x) => x.id === 'c-sprint');
+      if (!b) continue;
+      for (const it of b.items) {
+        if (it.name === 'Row Sprint' && it.seconds === 20) it.seconds = SPRINT_ON;
+        if (it.name === 'Recovery Row' && it.seconds === 100) {
+          it.seconds = SPRINT_OFF;
+          if (it.cue === OLD_RECOVER_CUE) it.cue = RECOVER_CUE;
+        }
       }
     }
   }

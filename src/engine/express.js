@@ -22,7 +22,7 @@ export const EXPRESS = {
   'upper-b': [{ id: 'ub-b1', rounds: 3 }],
   lower: [{ id: 'jumps-lower', rounds: 1 }, { id: 'l-b1', rounds: 3 }],
   'lower-b': [{ id: 'jumps-lower-b', rounds: 1 }, { id: 'lb-b1', rounds: 3 }],
-  conditioning: [{ id: 'c-warm' }, { id: 'c-sprint', rounds: 3 }],
+  conditioning: [{ id: 'c-warm' }, { id: 'c-sprint' }],
   intervals: [{ id: 'i-warm' }, { id: 'i-row', rounds: 2, seconds: [120, 90] }],
   zone2: [{ id: 'z-row', seconds: [300, 360] }],
   mobility: [{ id: 'm-prep', rounds: 1 }, { id: 'm-1', rounds: 1 }, { id: 'm-2', rounds: 1 }, { id: 'm-3', rounds: 1 }, { id: 'm-4', rounds: 1 }],

@@ -55,15 +55,19 @@ export function jumpBlock(dayId) {
   };
 }
 
-/** Sprint intervals on the rower: short and hard, with full easy recovery. */
+/** Sprint intervals on the rower: 30 s hard, 30 s easy (1:1, since 1.34; was 20 s on, 100 s off). */
 export const SPRINT_ROUNDS = 6;
 export const SPRINT_CUE = 'Hard: about 9 out of 10. Strong legs, fast strokes. Stop if you feel chest pain or dizziness.';
+export const SPRINT_ON = 30;
+export const SPRINT_OFF = 30;
+export const RECOVER_CUE = 'Very easy, keep the handle moving. Catch your breath for the next one.';
+export const OLD_RECOVER_CUE = 'Very easy. Breathe all the way down before the next sprint.';
 export function sprintBlock() {
   return {
     id: 'c-sprint', name: 'Sprint Row', rounds: SPRINT_ROUNDS, rest: 0, roundRest: 0,
     items: [
-      { ...ROW_STEADY, id: 'row-sprint', name: 'Row Sprint', seconds: 20, cue: SPRINT_CUE },
-      { ...ROW_EASY, id: 'row-recover', name: 'Recovery Row', seconds: 100, cue: 'Very easy. Breathe all the way down before the next sprint.' },
+      { ...ROW_STEADY, id: 'row-sprint', name: 'Row Sprint', seconds: SPRINT_ON, cue: SPRINT_CUE },
+      { ...ROW_EASY, id: 'row-recover', name: 'Recovery Row', seconds: SPRINT_OFF, cue: RECOVER_CUE },
     ],
   };
 }
@@ -311,5 +315,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 13;
+export const SEED_VERSION = 14;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };
