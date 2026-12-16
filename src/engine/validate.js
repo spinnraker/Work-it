@@ -6,7 +6,7 @@ import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
 import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
+import { AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -212,6 +212,18 @@ export function normalize(raw) {
         if (it.name === 'Recovery Row' && it.seconds === 100) {
           it.seconds = SPRINT_OFF;
           if (it.cue === OLD_RECOVER_CUE) it.cue = RECOVER_CUE;
+        }
+      }
+    }
+  }
+  // 1.35: TRX rows instead of pull-ups in the AMRAP. Only if it still has its 1.24 name; its time is kept, and a cue you wrote stays.
+  if (seedVersion < 15) {
+    for (const d of Object.values(days)) {
+      for (const b of d.blocks) {
+        for (const it of b.items) {
+          if (it.name !== AMRAP_124_NAME) continue;
+          it.name = AMRAP_NAME;
+          if (it.cue === AMRAP_124_CUE) it.cue = AMRAP_CUE;
         }
       }
     }

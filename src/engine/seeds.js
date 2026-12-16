@@ -2,9 +2,12 @@
 
 // ---------- seed data ----------
 
-/** Conditioning's AMRAP. Mountain climbers replaced burpees in 1.24 (20 ≈ the time of 8 burpees). */
-export const AMRAP_NAME = 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats';
-export const AMRAP_CUE = 'As many rounds as you can. Mountain climbers: 20 in all, 10 per leg. Count your rounds.';
+/** Conditioning's AMRAP. Mountain climbers replaced burpees in 1.24 (20 ≈ the time of 8 burpees); TRX rows replaced pull-ups in 1.35. */
+export const AMRAP_NAME = 'AMRAP: 8 TRX Rows · 20 Mountain Climbers · 8 Squats';
+export const AMRAP_CUE = 'As many rounds as you can. TRX rows: lean back, body straight, chest to the handles. Mountain climbers: 20 in all, 10 per leg. Count your rounds.';
+/** The 1.24–1.34 AMRAP, with pull-ups. 1.35 swapped them for TRX rows. */
+export const AMRAP_124_NAME = 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats';
+export const AMRAP_124_CUE = 'As many rounds as you can. Mountain climbers: 20 in all, 10 per leg. Count your rounds.';
 export const OLD_AMRAP_NAME = 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats';
 
 /** Rest between back-to-back exercises in a block, in seconds. Was 15 before 1.23. */
@@ -315,5 +318,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 14;
+export const SEED_VERSION = 15;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

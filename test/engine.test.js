@@ -786,9 +786,9 @@ test('rest between back-to-back exercises is 10 s; your own rest times are kept'
 
 test('Conditioning AMRAP: mountain climbers instead of burpees, saved routines too', () => {
   const amrap = (d) => d.blocks.flatMap((b) => b.items).find((it) => it.id === 'amrap-pbs');
-  assert.equal(amrap(E.SEED_DAYS.conditioning).name, 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats');
+  assert.equal(amrap(E.SEED_DAYS.conditioning).name, 'AMRAP: 8 TRX Rows · 20 Mountain Climbers · 8 Squats');
   assert.ok(!JSON.stringify(E.SEED_DAYS).includes('Burpee'), 'no burpees in any built-in routine');
-  assert.equal(E.spokenName(amrap(E.SEED_DAYS.conditioning).name), 'As many rounds as possible: 8 Pull-Ups, 20 Mountain Climbers, 8 Squats');
+  assert.equal(E.spokenName(amrap(E.SEED_DAYS.conditioning).name), 'As many rounds as possible: 8 T R X Rows, 20 Mountain Climbers, 8 Squats'); // the voice spells TRX
   // Saved by 1.23 with the old AMRAP, set to 7 minutes.
   const s = clone(E.freshState());
   s.seedVersion = 7;
@@ -797,7 +797,7 @@ test('Conditioning AMRAP: mountain climbers instead of burpees, saved routines t
   old.cue = 'As many rounds as you can. Count your rounds.';
   old.seconds = 420;
   const n = amrap(E.normalize(s).state.days.conditioning);
-  assert.equal(n.name, 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats');
+  assert.equal(n.name, 'AMRAP: 8 TRX Rows · 20 Mountain Climbers · 8 Squats', 'through 1.24 and 1.35');
   assert.match(n.cue, /10 per leg/);
   assert.equal(n.seconds, 420, 'your time is kept');
   assert.ok(n.muscles.includes('abs'));
@@ -866,7 +866,7 @@ test('1.26 upgrade: finishers added once, rows count as cardio, default rotation
   for (const id of ['upper', 'lower', 'upper-b', 'lower-b']) assert.equal(n.days[id].blocks.filter((b) => /^cardio-/.test(b.id)).length, 1, id);
   assert.ok(!n.days.conditioning.blocks.some((b) => /^cardio-/.test(b.id)), 'Conditioning gets no finisher');
   assert.ok(n.days.zone2, 'Zone 2 day added');
-  const rows = n.days.conditioning.blocks.flatMap((b) => b.items).filter((it) => /Row/.test(it.name));
+  const rows = n.days.conditioning.blocks.flatMap((b) => b.items).filter((it) => /Row$/.test(it.name));
   assert.ok(rows.length >= 2 && rows.every((it) => it.cardio), 'rows count as cardio');
   assert.equal(n.rotation.length, 9); // through 1.26 and 1.27 to 1.28's cycle
   assert.equal(n.rotation[n.rotationAt], 'conditioning');
@@ -1091,4 +1091,24 @@ test('1.34 upgrade: Conditioning sprints go 1:1, 30 s on and 30 s off; your own 
   // A sprint time you set yourself stays.
   on.seconds = 25;
   assert.equal(old(E.normalize(clone(s)).state.days.conditioning)[0].seconds, 25);
+});
+
+test('1.35 upgrade: TRX rows instead of pull-ups in the AMRAP; your time and your own cue stay', () => {
+  const amrap = (d) => d.blocks.flatMap((b) => b.items).find((it) => it.id === 'amrap-pbs');
+  assert.ok(!amrap(E.SEED_DAYS.conditioning).name.includes('Pull-Up'));
+  assert.match(amrap(E.SEED_DAYS.conditioning).cue, /TRX rows/);
+  const s = clone(E.freshState());
+  s.seedVersion = 14;
+  const old = amrap(s.days.conditioning);
+  old.name = 'AMRAP: 8 Pull-Ups · 20 Mountain Climbers · 8 Squats';
+  old.cue = 'As many rounds as you can. Mountain climbers: 20 in all, 10 per leg. Count your rounds.';
+  old.seconds = 300;
+  const n = amrap(E.normalize(clone(s)).state.days.conditioning);
+  assert.equal(n.name, 'AMRAP: 8 TRX Rows · 20 Mountain Climbers · 8 Squats');
+  assert.match(n.cue, /TRX rows/);
+  assert.equal(n.seconds, 300);
+  old.cue = 'My cue';
+  assert.equal(amrap(E.normalize(clone(s)).state.days.conditioning).cue, 'My cue');
+  old.name = 'My AMRAP';
+  assert.equal(amrap(E.normalize(clone(s)).state.days.conditioning).name, 'My AMRAP', 'renamed by you: left alone');
 });
