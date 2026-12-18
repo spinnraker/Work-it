@@ -6,7 +6,7 @@ import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
 import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { SCAP_SWAP, AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
+import { JUMP_ROPE, SCAP_SWAP, AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -234,6 +234,15 @@ export function normalize(raw) {
       for (const b of d.blocks) {
         b.items = b.items.map((it) => (it.name === 'Scapular Pull-Up' && !b.items.some((x) => x.name === SCAP_SWAP.name)
           ? { ...JSON.parse(JSON.stringify(SCAP_SWAP)), id: `${it.id}-t-fly`, seconds: it.seconds } : it));
+      }
+    }
+  }
+  // 1.39: Jump Rope instead of Pogo Hops, keeping the time.
+  if (seedVersion < 17) {
+    for (const d of Object.values(days)) {
+      for (const b of d.blocks) {
+        b.items = b.items.map((it) => (it.name === 'Pogo Hops' && !b.items.some((x) => x.name === JUMP_ROPE.name)
+          ? { ...it, id: `${it.id}-rope`, name: JUMP_ROPE.name, muscles: JUMP_ROPE.muscles.slice(), cue: JUMP_ROPE.cue, trend: null } : it));
       }
     }
   }

@@ -50,6 +50,9 @@ export const ROW_ZONE2 = {
 export const HEAVY_REST = 45;
 export const HEAVY_NAME = 'Heavy Lifts';
 
+/** Jump Rope took Pogo Hops' place in 1.39 (Squat Jumps stay, for the big landings). */
+export const JUMP_ROPE = { name: 'Jump Rope', muscles: ['calves'], cue: 'Light, quick hops on the balls of your feet, knees soft. Turn the rope with your wrists, elbows in. No rope? Hop in place.' };
+
 /** Short, low-volume jump training before lifting, for bone and power. */
 export function jumpBlock(dayId) {
   const J = (id, name, muscles, cue) => I(`jump-${dayId}-${id}`, name, muscles, null, cue, { seconds: 20, equipment: 'bodyweight' });
@@ -57,7 +60,7 @@ export function jumpBlock(dayId) {
     id: `jumps-${dayId}`, name: 'Jumps', rounds: 3, rest: BLOCK_REST, roundRest: 45,
     items: [
       J('squat-jump', 'Squat Jump', ['quads', 'glutes'], 'About 8 jumps. Jump tall, land soft and quiet, reset between each. Swap for fast step-ups if knees complain.'),
-      J('pogo-hops', 'Pogo Hops', ['calves'], 'Small, quick bounces on the balls of your feet, knees soft. Stay light.'),
+      J('jump-rope', JUMP_ROPE.name, JUMP_ROPE.muscles, JUMP_ROPE.cue),
     ],
   };
 }
@@ -322,5 +325,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 16;
+export const SEED_VERSION = 17;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

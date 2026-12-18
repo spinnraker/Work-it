@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.38.0** | Dec 18, 2026 | Tablet landscape: the workout screen always fits the visible screen (browser toolbars no longer push the controls off), shorter tablets get compact controls and a bigger timer, and the Express · Standard · Full toggle sits under Routines, full width. |
+| **1.39.0** | Dec 18, 2026 | Jumps: Jump Rope instead of Pogo Hops (Squat Jumps stay). |
+| 1.38.0 | Dec 18, 2026 | Tablet landscape: the workout screen always fits the visible screen (browser toolbars no longer push the controls off), shorter tablets get compact controls and a bigger timer, and the Express · Standard · Full toggle sits under Routines, full width. |
 | 1.37.0 | Dec 18, 2026 | Express · Standard · Full. Standard (~30–36 min, the new everyday setting) keeps every exercise, the whole warm-up and cool-down, and Heavy Lifts and Jumps at full rounds; other circuits run 2 rounds and the finisher row is left out. |
 | 1.36.0 | Dec 16, 2026 | No Scapular Pull-Ups: Conditioning's warm-up has a TRX T Fly instead (saved routines too, keeping the time). |
 | 1.35.0 | Dec 16, 2026 | Conditioning's AMRAP: 8 TRX Rows instead of 8 Pull-Ups. |

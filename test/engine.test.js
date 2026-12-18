@@ -1167,3 +1167,26 @@ test('Standard: every exercise, warm-up and cool-down whole, Heavy Lifts and Jum
   assert.ok(E.dayForMode(E.SEED_DAYS.upper, 'express').express);
   assert.ok(E.dayForMode(E.SEED_DAYS.upper, 'standard').standard);
 });
+
+test('1.39 upgrade: Jump Rope instead of Pogo Hops in the Jumps; Squat Jumps stay; the time is kept', () => {
+  for (const id of ['lower', 'lower-b']) {
+    const j = E.SEED_DAYS[id].blocks.find((b) => /^jumps-/.test(b.id));
+    assert.deepEqual(j.items.map((x) => x.name), ['Squat Jump', 'Jump Rope'], id);
+  }
+  assert.ok(!JSON.stringify(E.SEED_DAYS).includes('Pogo'));
+  const s = clone(E.freshState());
+  s.seedVersion = 16;
+  for (const id of ['lower', 'lower-b']) {
+    const it = s.days[id].blocks.find((b) => /^jumps-/.test(b.id)).items[1];
+    Object.assign(it, { id: `jump-${id}-pogo-hops`, name: 'Pogo Hops', cue: 'Small, quick bounces.', seconds: 25 });
+  }
+  const n = E.normalize(s).state;
+  for (const id of ['lower', 'lower-b']) {
+    const it = n.days[id].blocks.find((b) => /^jumps-/.test(b.id)).items[1];
+    assert.deepEqual([it.name, it.seconds], ['Jump Rope', 25], id);
+    assert.match(it.cue, /rope/);
+  }
+  assert.ok(!JSON.stringify(n.days).includes('Pogo'));
+  const ids = E.flatten(n.days.lower, { all: true }).map((f) => f.item.id);
+  assert.equal(new Set(ids).size, ids.length);
+});

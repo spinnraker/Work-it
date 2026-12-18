@@ -28,7 +28,7 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 | Section | Exercises |
 |---|---|
 | Warm-up | Lunge with Ankle Grab (static, 2 × 0:15 per side) · Bird Dog (dynamic, 2 × 8 reps) |
-| Jumps · 3 rounds | Squat Jump · Pogo Hops (0:20 each) |
+| Jumps · 3 rounds | Squat Jump · Jump Rope (0:20 each) |
 | Heavy Lifts · 3 rounds, 0:45 between rounds | Dumbbell Lunge 5 lb · Dumbbell Glute Bridge 20 lb · Dumbbell Sumo Squat 20 lb · Standing Hip Abduction (0:45 each) |
 | Timed intervals · 3 rounds | TRX Squat · Plank · Cat Cow (0:45 each) |
 | Cool-down | Standing Quad Stretch · Figure-Four Stretch · Seated Hip Cross-Over · Knees to Chest |
@@ -52,7 +52,7 @@ If you already had the app, Conditioning is added once to the end of your routin
 | Day | Warm-up | Blocks · 3 rounds (the first is Heavy Lifts) | Cool-down |
 |---|---|---|---|
 | Upper B | Forward Arm Circle · Thread the Needle · Inchworm | TRX Row · Incline Dumbbell Press 15 lb · Bent-Over Dumbbell Row 15 lb · Arnold Press 10 lb / Hammer Curl 15 lb · Overhead Triceps Extension 12.5 lb / Renegade Row 10 lb · Dead Bug | Doorway Chest · Cross-Body Shoulder · Overhead Triceps · Standing Side Bend |
-| Lower B | Leg Swing · World’s Greatest Stretch | Jumps: Squat Jump · Pogo Hops / Goblet Squat 15 lb · Dumbbell Romanian Deadlift 15 lb · Dumbbell Step Up 5 lb · Dumbbell Hip Thrust 20 lb / TRX Hamstring Curl · TRX Crossing Balance Lunge · Side Plank | Pigeon Pose · Seated Hamstring · Lizard Hold · Cobra |
+| Lower B | Leg Swing · World’s Greatest Stretch | Jumps: Squat Jump · Jump Rope / Goblet Squat 15 lb · Dumbbell Romanian Deadlift 15 lb · Dumbbell Step Up 5 lb · Dumbbell Hip Thrust 20 lb / TRX Hamstring Curl · TRX Crossing Balance Lunge · Side Plank | Pigeon Pose · Seated Hamstring · Lizard Hold · Cobra |
 
 **No running.** Cardio is on the rowing machine: Conditioning’s warm-up jog is an Easy Row and its run became a Row (now sprints, see below). Saved routines from earlier versions were switched over too (any interval named Run or Jog), keeping your times.
 
@@ -65,7 +65,7 @@ If you already had the app, Conditioning is added once to the end of your routin
 | What | How |
 |---|---|
 | Heavy Lifts | The first block of each strength day. Pick a weight where the last 2 reps of each interval are hard; 0:45 between rounds. The ↑ / ↓ arrows and the 4-week suggestion still apply. |
-| Jumps | Lower days start with 3 short rounds of Squat Jumps and Pogo Hops (about 8 jumps each), before lifting. Land soft; swap for fast step-ups if your knees complain. |
+| Jumps | Lower days start with 3 short rounds of Squat Jumps (about 8, for the big landings that build bone) and Jump Rope, before lifting. Land soft; swap for fast step-ups if your knees complain. |
 | Sprints | Conditioning's steady 7:00 row is now 6 × 0:30 hard with 0:30 very easy (1:1). |
 | Intervals | Row Intervals is in the rotation; Zone 2 Row isn't (since 1.28), but it's still in your routines to pick any time. |
 | Easy | Zone 2 Row and the 5:00 finishers stay easy, at a pace you can talk at. |
