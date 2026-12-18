@@ -262,7 +262,9 @@ textarea:focus { border-color: var(--fg); }
 
 /* The workout screen is exactly one screen tall and never scrolls: the timer
    ring shrinks to whatever room the exercise info and controls leave. */
-.session { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; z-index: 9; --ring-max: 280px; --ring-gap: 28px; }
+.session { display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; z-index: 9; --ring-max: 280px; --ring-gap: 28px; }
+/* Its size comes from position: fixed + inset: 0 (from .sheet), which is the visible screen in every
+   browser; a vh height isn't (it can include a hidden toolbar, pushing the controls off screen). */
 .session .sheet-inner { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; padding-bottom: calc(env(safe-area-inset-bottom) + 20px); }
 .s-info { flex: none; }
 .s-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
@@ -489,8 +491,8 @@ textarea:focus { border-color: var(--fg); }
   .session .controls { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
 }
 
-/* Phones on their side: tighter type and controls. */
-@media (orientation: landscape) and (max-height: 520px) {
+/* Phones on their side, and short tablets in landscape (with browser bars): tighter type and controls. */
+@media (orientation: landscape) and (max-height: 620px) {
   .session { --ring-max: 260px; --ring-gap: 20px; }
   .session .sheet-inner { padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); column-gap: 28px; }
   .session .s-name { font-size: 26px; }
@@ -538,7 +540,8 @@ textarea:focus { border-color: var(--fg); }
   .day-top .day-sub { order: 2; }
   .day-top .rot-line { order: 3; }
   .day-top .pill { order: 4; margin-top: 20px; }
-  .day-top .nudge-note, .day-top .banner { order: 5; width: 100%; }
+  .day-top .mode-seg { order: 5; width: 100%; max-width: none; margin-top: 20px; }
+  .day-top .nudge-note, .day-top .banner { order: 6; width: 100%; }
   .day-list, .log-list { margin-top: 28px; }
   .day-list > .sec:first-child { margin-top: 0; }
   .log-list .section-label { margin-top: 0; }
