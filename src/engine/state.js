@@ -1,5 +1,6 @@
 // Default settings and a fresh app state.
 
+import { DEFAULT_DUMBBELLS, DEFAULT_KETTLEBELLS } from './progression.js';
 import { defaultRotation } from './rotation.js';
 import { SEED_DAYS, SEED_VERSION } from './seeds.js';
 import './flow.js'; // built-in routines include the Mobility Flow
@@ -15,6 +16,8 @@ export function defaultSettings() {
     voiceRate: 1,
     repSeconds: 3, // pace for dynamic stretches
     mode: 'standard', // workout length: 'express' (~22–27 min), 'standard' (~30–36) or 'full'
+    dumbbells: DEFAULT_DUMBBELLS.slice(), // the weights you own (lb); weights only move between these
+    kettlebells: DEFAULT_KETTLEBELLS.slice(),
   };
 }
 

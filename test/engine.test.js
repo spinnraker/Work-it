@@ -1232,3 +1232,49 @@ test('only strength work is rated and adjusted: not warm-ups, jumps, rowing, the
   assert.ok(!E.rateable(mine, 'nope'));
   assert.ok(!E.rateable(undefined, 'm1'));
 });
+
+test('1.41: weights only move between the dumbbells and kettlebells you own', () => {
+  const gear = { dumbbells: E.DEFAULT_DUMBBELLS.slice(), kettlebells: E.DEFAULT_KETTLEBELLS.slice() };
+  const db = (w) => ({ name: 'Bicep Curl', kind: 'interval', weight: w, seconds: 45 });
+  assert.equal(E.progress(db(5), 'up', gear).weight, 8);
+  assert.equal(E.progress(db(8), 'down', gear).weight, 5);
+  assert.equal(E.progress(db(15), 'up', gear).weight, 17.5);
+  assert.equal(E.progress(db(25), 'up', gear).weight, 30);
+  assert.equal(E.progress(db(3), 'down', gear).weight, null);
+  // At the heaviest: same weight, 5 seconds longer
+  assert.deepEqual(E.progress(db(35), 'up', gear), { weight: 35, seconds: 50 });
+  // Kettlebells use their own list, found by name too
+  const kb = { name: 'KB Goblet Squat', kind: 'interval', weight: 10, seconds: 60 };
+  assert.equal(E.progress(kb, 'up', gear).weight, 20);
+  assert.equal(E.progress({ ...kb, weight: 20 }, 'down', gear).weight, 10);
+  // No list: the old 2.5 / 5 lb steps
+  assert.equal(E.progress(db(5), 'up').weight, 7.5);
+  // Nudge: nothing to suggest at the heaviest
+  assert.equal(E.nextWeight(12, 'up', [10, 12]), 12);
+  assert.equal(E.snapWeight(12.5, gear.dumbbells), 12);
+  assert.equal(E.snapWeight(7.5, gear.dumbbells), 8);
+  // Fresh state: every seeded weight is one you own
+  const s = E.freshState();
+  for (const d of Object.values(s.days)) for (const b of d.blocks) for (const it of b.items) {
+    if (it.weight) assert.ok(E.weightsFor(it, s.settings).includes(it.weight), `${it.name} ${it.weight}`);
+  }
+});
+
+test('1.41 upgrade: weights snap to what you own; kettlebell moves get a starting bell; your list is kept', () => {
+  const s = E.freshState();
+  const items = Object.values(s.days).flatMap((d) => d.blocks.flatMap((b) => b.items));
+  const curl = items.find((it) => it.weight && !E.isKettlebell(it));
+  curl.weight = 12.5;
+  for (const it of items) if (E.isKettlebell(it)) it.weight = null;
+  const swing = items.find((it) => it.name === 'Russian KB Swing');
+  const raw = JSON.parse(JSON.stringify({ ...s, seedVersion: 17, settings: { ...s.settings, dumbbells: undefined, kettlebells: undefined } }));
+  const out = E.normalize(raw).state;
+  const all = Object.values(out.days).flatMap((d) => d.blocks.flatMap((b) => b.items));
+  assert.equal(all.find((it) => it.id === curl.id).weight, 12);
+  assert.equal(all.find((it) => it.id === swing.id).weight, 20);
+  assert.deepEqual(out.settings.dumbbells, E.DEFAULT_DUMBBELLS);
+  assert.deepEqual(out.settings.kettlebells, E.DEFAULT_KETTLEBELLS);
+  // A saved list is kept as is
+  const kept = E.normalize({ ...out, settings: { ...out.settings, dumbbells: [5, 10, 10, 'x', 20] } }).state;
+  assert.deepEqual(kept.settings.dumbbells, [5, 10, 20]);
+});

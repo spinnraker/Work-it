@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.40.0** | Dec 18, 2026 | Building muscle: rate strength exercises by reps left (3+ / 1–2 / too hard), and weights adjust on their own: up now at 3+ left, up after two workouts at 1–2 left, down after too hard twice. Warm-ups, jumps, rowing and Mobility aren't rated. |
+| **1.41.0** | Dec 18, 2026 | Your weights: weights only move between the dumbbells (3–35 lb) and kettlebells (10, 20, 30 lb) you own; set them in Settings. Weights you don't own moved to the closest one (12.5 → 12 lb). Kettlebell moves in Conditioning start at 10 or 20 lb. At your heaviest, intervals get 5 s longer instead. |
+| 1.40.0 | Dec 18, 2026 | Building muscle: rate strength exercises by reps left (3+ / 1–2 / too hard), and weights adjust on their own: up now at 3+ left, up after two workouts at 1–2 left, down after too hard twice. Warm-ups, jumps, rowing and Mobility aren't rated. |
 | 1.39.0 | Dec 18, 2026 | Jumps: Jump Rope instead of Pogo Hops (Squat Jumps stay). |
 | 1.38.0 | Dec 18, 2026 | Tablet landscape: the workout screen always fits the visible screen (browser toolbars no longer push the controls off), shorter tablets get compact controls and a bigger timer, and the Express · Standard · Full toggle sits under Routines, full width. |
 | 1.37.0 | Dec 18, 2026 | Express · Standard · Full. Standard (~30–36 min, the new everyday setting) keeps every exercise, the whole warm-up and cool-down, and Heavy Lifts and Jumps at full rounds; other circuits run 2 rounds and the finisher row is left out. |

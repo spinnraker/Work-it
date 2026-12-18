@@ -11,23 +11,74 @@ export function stepSeconds(v, dir, min = 15, max = 3600) {
   return Math.min(max, Math.max(min, next));
 }
 
-/** Smallest sensible dumbbell jump for this weight. */
+/** Smallest sensible dumbbell jump for this weight (used when no weights are listed in Settings). */
 export function weightStep(w) {
   return w < 25 ? 2.5 : 5;
 }
 
+// ---------- the weights you own ----------
+
+export const DEFAULT_DUMBBELLS = [3, 5, 8, 10, 12, 15, 17.5, 20, 25, 30, 35];
+export const DEFAULT_KETTLEBELLS = [10, 20, 30];
+/** Weights offered in Settings to tick on or off. */
+export const DUMBBELL_CHOICES = [2, 3, 5, 8, 10, 12, 15, 17.5, 20, 25, 30, 35, 40, 45, 50];
+export const KETTLEBELL_CHOICES = [8, 10, 12, 15, 16, 18, 20, 24, 25, 26, 30, 35, 40, 45, 50];
+
+/** A clean, sorted list of weights (lb). */
+export function cleanWeights(v, fallback) {
+  if (!Array.isArray(v)) return fallback.slice();
+  const out = [...new Set(v.map(Number).filter((n) => Number.isFinite(n) && n > 0 && n <= 1000).map((n) => Math.round(n * 2) / 2))];
+  return out.sort((a, b) => a - b);
+}
+
+/** Kettlebell moves: by equipment, or "KB" / "Kettlebell" in the name (saved items don't keep equipment). */
+export function isKettlebell(item) {
+  return !!item && (item.equipment === 'kettlebell' || /\bKB\b|kettlebell/i.test(item.name || ''));
+}
+
+/** The weights an exercise can use: kettlebells for kettlebell moves, else dumbbells. Empty = any weight. */
+export function weightsFor(item, gear) {
+  if (!gear) return [];
+  return (isKettlebell(item) ? gear.kettlebells : gear.dumbbells) || [];
+}
+
 /**
- * What tapping the ↑/↓ arrow does. Weighted: next dumbbell up or down.
- * Bodyweight: 5 seconds more or less per interval.
+ * The next weight up or down. With a list of weights you own: the next one
+ * you have (null going down past the lightest = no weight; going up past the
+ * heaviest stays put). Without a list: 2.5 lb steps under 25, then 5.
  */
-export function progress(item, dir) {
+export function nextWeight(w, dir, owned = []) {
   const up = dir === 'up';
-  if (item.weight) {
-    const step = up ? weightStep(item.weight) : weightStep(item.weight - 0.01);
-    const w = Math.max(0, item.weight + (up ? step : -step));
-    return { weight: w > 0 ? w : null, seconds: item.seconds };
+  w = w || 0;
+  if (owned.length) {
+    const n = up ? owned.find((x) => x > w) : owned.slice().reverse().find((x) => x < w);
+    return n != null ? n : up ? (w || null) : null;
   }
-  return { weight: null, seconds: Math.min(120, Math.max(15, item.seconds + (up ? 5 : -5))) };
+  const step = up ? weightStep(w) : weightStep(w - 0.01);
+  const n = Math.max(0, w + (up ? step : -step));
+  return n > 0 ? n : null;
+}
+
+/** The weight you own closest to w (ties go lighter). */
+export function snapWeight(w, owned = []) {
+  if (!w || !owned.length) return w;
+  return owned.reduce((a, x) => (Math.abs(x - w) < Math.abs(a - w) ? x : a), owned[0]);
+}
+
+/**
+ * What tapping the ↑/↓ arrow does. Weighted: the next weight you own up or
+ * down; already at your heaviest, 5 seconds more instead. Bodyweight: 5
+ * seconds more or less per interval. `gear`: { dumbbells, kettlebells }.
+ */
+export function progress(item, dir, gear) {
+  const up = dir === 'up';
+  const secs = () => Math.min(120, Math.max(15, item.seconds + (up ? 5 : -5)));
+  if (item.weight) {
+    const w = nextWeight(item.weight, dir, weightsFor(item, gear));
+    if (up && w === item.weight) return { weight: w, seconds: secs() };
+    return { weight: w, seconds: item.seconds };
+  }
+  return { weight: null, seconds: secs() };
 }
 
 export function trendFor(rating) {
@@ -52,7 +103,7 @@ export const PROGRESS_MIN_WORKOUTS = 3;
  * Going up (or any weight change) starts a new run, so it asks again 4
  * weeks after that. Returns null or { since, days, weeks, workouts, to }.
  */
-export function weightSuggestion(item, sessions, today) {
+export function weightSuggestion(item, sessions, today, gear) {
   if (!item || item.kind !== 'interval' || !item.weight) return null;
   if (item.trend === 'down') return null;
   if (item.holdUntil && today < item.holdUntil) return null;
@@ -69,7 +120,9 @@ export function weightSuggestion(item, sessions, today) {
   const since = runs[runs.length - 1].date;
   const days = diffDays(since, today);
   if (days < PROGRESS_DAYS) return null;
-  return { since, days, weeks: Math.floor(days / 7), workouts: runs.length, to: progress(item, 'up').weight };
+  const to = progress(item, 'up', gear).weight;
+  if (to === item.weight) return null; // already at your heaviest
+  return { since, days, weeks: Math.floor(days / 7), workouts: runs.length, to };
 }
 
 // ---------- building muscle: automatic load changes ----------
@@ -81,7 +134,8 @@ export function weightSuggestion(item, sessions, today) {
 //   right = 1–2 left  → the target zone: go up after 2 workouts in a row here
 //   hard  = 0 left, form broke or couldn't finish → repeat; go down if it
 //           happens twice in a row at this weight
-// Weighted: the next dumbbell; bodyweight: 5 seconds more or less.
+// Weighted: the next dumbbell or kettlebell you own (Settings); at your
+// heaviest, 5 seconds more. Bodyweight: 5 seconds more or less.
 
 export const GOAL = 'muscle';
 
@@ -101,7 +155,7 @@ function lastAtWeight(item, earlier) {
  * weight. `earlier`: sessions before this one. Returns null (keep it) or
  * { dir, why, weight, seconds }.
  */
-export function loadChange(item, rating, earlier) {
+export function loadChange(item, rating, earlier, gear) {
   if (!item || item.kind !== 'interval' || !rating) return null;
   const prev = lastAtWeight(item, earlier);
   let dir = null;
@@ -110,7 +164,7 @@ export function loadChange(item, rating, earlier) {
   else if (rating === 'right' && prev && (prev.rating === 'right' || prev.rating === 'easy')) { dir = 'up'; why = '2 workouts in a row at 1–2 left'; }
   else if (rating === 'hard' && prev && prev.rating === 'hard') { dir = 'down'; why = 'too hard twice in a row'; }
   if (!dir) return null;
-  const p = progress(item, dir);
+  const p = progress(item, dir, gear);
   if (p.weight === (item.weight || null) && p.seconds === item.seconds) return null;
   return { dir, why, weight: p.weight, seconds: p.seconds };
 }

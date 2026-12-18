@@ -11,6 +11,8 @@ export const AMRAP_124_CUE = 'As many rounds as you can. Mountain climbers: 20 i
 export const OLD_AMRAP_NAME = 'AMRAP: 8 Pull-Ups · 8 Burpees · 8 Squats';
 
 /** Conditioning's warm-up: a TRX T Fly in place of the Scapular Pull-Up (1.36). */
+// Kettlebell weights for a first workout; they adjust from your ratings.
+export const KB_START = { 'Alt. KB Goblet Forward Lunge': 20, 'KB High Pull': 10, 'KB Goblet Squat': 20, 'Russian KB Swing': 20, 'KB High Plank Drag': 10 };
 export const SCAP_SWAP = { id: 'c-trx-t-fly', name: 'TRX T Fly', muscles: ['shoulders', 'lats'], kind: 'interval', sets: 2, seconds: 40, reps: 8, weight: null, sides: 'none', trend: null,
   cue: 'Face the anchor, arms straight, open wide into a T. Squeeze the shoulder blades. Easy, it’s a warm-up.', equipment: 'trx' };
 
@@ -204,11 +206,11 @@ export const SEED_DAYS = {
       {
         id: 'c-strength', name: 'Strength', rounds: 1, rest: 0, roundRest: 0,
         items: [
-          I('kb-goblet-lunge', 'Alt. KB Goblet Forward Lunge', ['quads', 'glutes'], null, 'Bell at the chest, step forward, back knee down. Alternate legs.', { seconds: 60, equipment: 'kettlebell' }),
-          I('kb-high-pull', 'KB High Pull', ['shoulders', 'glutes'], null, 'Hinge, then drive the hips and pull the bell to chest height, elbow high.', { seconds: 60, equipment: 'kettlebell' }),
-          I('kb-goblet-squat', 'KB Goblet Squat', ['quads', 'glutes'], null, 'Bell at the chest, sit between your heels, chest up.', { seconds: 60, equipment: 'kettlebell' }),
-          I('kb-swing', 'Russian KB Swing', ['glutes', 'hamstrings'], null, 'Hinge and snap the hips. The bell floats to chest height; arms stay loose.', { seconds: 60, equipment: 'kettlebell' }),
-          I('kb-plank-drag', 'KB High Plank Drag', ['abs', 'shoulders'], null, 'High plank, reach under and drag the bell across. Hips stay square.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-goblet-lunge', 'Alt. KB Goblet Forward Lunge', ['quads', 'glutes'], 20, 'Bell at the chest, step forward, back knee down. Alternate legs.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-high-pull', 'KB High Pull', ['shoulders', 'glutes'], 10, 'Hinge, then drive the hips and pull the bell to chest height, elbow high.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-goblet-squat', 'KB Goblet Squat', ['quads', 'glutes'], 20, 'Bell at the chest, sit between your heels, chest up.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-swing', 'Russian KB Swing', ['glutes', 'hamstrings'], 20, 'Hinge and snap the hips. The bell floats to chest height; arms stay loose.', { seconds: 60, equipment: 'kettlebell' }),
+          I('kb-plank-drag', 'KB High Plank Drag', ['abs', 'shoulders'], 10, 'High plank, reach under and drag the bell across. Hips stay square.', { seconds: 60, equipment: 'kettlebell' }),
         ],
       },
     ],
@@ -325,5 +327,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 17;
+export const SEED_VERSION = 18;
 export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };

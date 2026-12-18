@@ -78,7 +78,7 @@ export function saveReview() {
     r.rating = rating;
     const it = all.find((y) => y.id === r.id);
     if (!it || !apply) continue;
-    const c = E.loadChange(it, rating, earlier);
+    const c = E.loadChange(it, rating, earlier, S.state.settings);
     if (!c) continue;
     it.weight = c.weight;
     it.seconds = c.seconds;

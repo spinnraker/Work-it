@@ -35,9 +35,8 @@ export function stepDraft(field, delta) {
   switch (field) {
     case 'seconds': x.seconds = x.kind === 'interval' ? E.stepSeconds(x.seconds, delta) : clamp(x.seconds + delta * 5, 5, 120); break;
     case 'weight': {
-      const w = x.weight || 0;
-      const step = delta > 0 ? E.weightStep(w) : E.weightStep(Math.max(0, w - 0.01));
-      x.weight = E.cleanWeight(clamp(w + delta * step, 0, 200));
+      const w = E.nextWeight(x.weight || 0, delta > 0 ? 'up' : 'down', E.weightsFor(x, S.state.settings));
+      x.weight = E.cleanWeight(clamp(w || 0, 0, 200));
       break;
     }
     case 'sets': x.sets = clamp(x.sets + delta, 1, 5); break;
@@ -106,7 +105,7 @@ export const exerciseActions = {
     const it = list(ds.sec, b)[i];
     const dir = it && arrowFor(it, ds.sec);
     if (!dir) return;
-    const p = E.progress(it, dir);
+    const p = E.progress(it, dir, S.state.settings);
     it.weight = p.weight;
     it.seconds = p.seconds;
     it.trend = null;

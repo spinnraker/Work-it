@@ -27,6 +27,14 @@ export const appActions = {
     save();
     render();
   },
+  gear({ ds }) {
+    const s = S.state.settings;
+    const kind = ds.kind === 'kettlebells' ? 'kettlebells' : 'dumbbells';
+    const w = Number(ds.value);
+    s[kind] = E.cleanWeights(s[kind].includes(w) ? s[kind].filter((x) => x !== w) : [...s[kind], w], []);
+    save();
+    renderSheet();
+  },
   settings() {
     openSheet({ type: 'settings' });
   },

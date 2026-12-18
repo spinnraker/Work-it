@@ -155,7 +155,15 @@ Muscle grows from sets taken close to failure with a load that keeps going up. S
 | **1–2 left** (the target) | Up a dumbbell after 2 workouts in a row at 1–2 left at this weight |
 | **Too hard** (form broke, or couldn't finish) | Same weight again; down a dumbbell if it's too hard twice in a row |
 
-- Dumbbell steps: 2.5 lb under 25 lb, 5 lb above. Bodyweight moves get 5 seconds more or less per interval (0:15–2:00).
+- Weights only move between the ones you own, set in ⋯ → Settings → **Your weights**:
+
+  | | Weights (lb) |
+  |---|---|
+  | Dumbbells | 3, 5, 8, 10, 12, 15, 17.5, 20, 25, 30, 35 |
+  | Kettlebells (moves with "KB" in the name) | 10, 20, 30 |
+
+  So "up" from 5 lb is 8 lb, and a kettlebell goes 10 → 20 → 30. At your heaviest, the interval gets 5 seconds longer instead. Tick more weights in Settings if you buy some.
+- Bodyweight moves get 5 seconds more or less per interval (0:15–2:00).
 - Changes apply when you save the review; the toast says how many went up or down, and the past workout in the Log shows each one ("↑ next time 17.5 lb"). Editing a rating later doesn't change weights again.
 - Only strength work is rated: not the warm-ups, Mobility Flow, Jumps, rowing, the AMRAP or the Mobility routine.
 - The ↑ / ↓ arrows still let you nudge any exercise yourself.

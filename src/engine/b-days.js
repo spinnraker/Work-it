@@ -35,7 +35,7 @@ SEED_DAYS['upper-b'] = {
     ]),
     block('ub-b2', [
       fromLib('ub', 'Hammer Curl', { weight: 15 }),
-      fromLib('ub', 'Overhead Triceps Extension', { weight: 12.5 }),
+      fromLib('ub', 'Overhead Triceps Extension', { weight: 12 }),
     ]),
     block('ub-b3', [
       fromLib('ub', 'Renegade Row', { weight: 10 }),

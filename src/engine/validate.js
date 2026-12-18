@@ -6,7 +6,8 @@ import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
 import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
-import { JUMP_ROPE, SCAP_SWAP, AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
+import { DEFAULT_DUMBBELLS, DEFAULT_KETTLEBELLS, cleanWeights, isKettlebell, snapWeight, weightsFor } from './progression.js';
+import { KB_START, JUMP_ROPE, SCAP_SWAP, AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
 
 export function cleanStretches(list, counter) {
@@ -87,6 +88,18 @@ export function cleanCardio(c) {
  * old default moves to the new one, keeping your place; a rotation you've
  * changed is left alone.
  */
+/** 1.41: every weight moves to the closest dumbbell or kettlebell you own; kettlebell moves with no weight get a starting bell. */
+function ownWeights(days, gear) {
+  for (const d of Object.values(days)) {
+    for (const b of d.blocks) {
+      for (const it of b.items) {
+        if (!it.weight && isKettlebell(it) && KB_START[it.name]) it.weight = KB_START[it.name];
+        if (it.weight) it.weight = snapWeight(it.weight, weightsFor(it, gear));
+      }
+    }
+  }
+}
+
 function upgradeRotation(r, seedVersion, days) {
   if (seedVersion >= 11 || !DEFAULT_ROTATION.every((id) => days[id])) return r;
   const is = (old) => r.rotation.length === old.length && r.rotation.every((id, k) => id === old[k]);
@@ -262,7 +275,11 @@ export function normalize(raw) {
     repSeconds: int(s.repSeconds, 2, 6, 3),
     // 1.37: Express on/off became a length; Full users move to the new everyday Standard.
     mode: ['express', 'standard', 'full'].includes(s.mode) ? s.mode : s.express === true ? 'express' : 'standard',
+    dumbbells: cleanWeights(s.dumbbells, DEFAULT_DUMBBELLS),
+    kettlebells: cleanWeights(s.kettlebells, DEFAULT_KETTLEBELLS),
   };
+  // 1.41: weights snap to the dumbbells and kettlebells you own; kettlebell moves get a bell.
+  if (seedVersion < 18) ownWeights(days, settings);
   const cardio = [];
   for (const c of Array.isArray(raw.cardio) ? raw.cardio : []) {
     const clean = cleanCardio(c);

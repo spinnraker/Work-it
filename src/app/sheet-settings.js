@@ -30,6 +30,12 @@ export function voiceFields(s) {
       <div class="form-actions" style="margin-top:14px"><button class="btn ghost block" data-action="test-voice">Test voice</button></div></div>`;
 }
 
+function gearField(kind, label, choices, owned) {
+  const all = [...new Set([...choices, ...owned])].sort((a, b) => a - b);
+  return `<div class="field"><span>${label} (lb)</span>
+    <div class="chips">${all.map((w) => `<button class="chip" data-action="gear" data-kind="${kind}" data-value="${w}" aria-pressed="${owned.includes(w)}">${esc(String(w))}</button>`).join('')}</div></div>`;
+}
+
 export function settingsSheet() {
   const s = S.state.settings;
   return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>
@@ -45,6 +51,10 @@ export function settingsSheet() {
     <div class="field"><span>Voice</span>${seg('voice', s.voice ? 'on' : 'off', [['on', 'On'], ['off', 'Off']])}
       <p class="hint">Announces the next exercise by name: during rests, 6 seconds before back-to-back moves switch, and at the start of each block.</p></div>
     ${s.voice ? voiceFields(s) : ''}
+    <div class="section-label">Your weights</div>
+    ${gearField('dumbbells', 'Dumbbells', E.DUMBBELL_CHOICES, s.dumbbells)}
+    ${gearField('kettlebells', 'Kettlebells', E.KETTLEBELL_CHOICES, s.kettlebells)}
+    <p class="hint">Weights only move between the ones you have: the arrows, the 4-week nudge and the after-workout ratings. At your heaviest, intervals get 5 seconds longer instead.</p>
     <div class="field"><span>Dynamic stretch pace</span>${stepper('repSeconds', s.repSeconds, 'pace', 2, 6, (v) => `${v} s per rep`)}</div>
     <div class="section-label">Data</div>
     <div class="rows">

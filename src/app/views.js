@@ -44,7 +44,7 @@ export function moreBtn(attrs, label) {
 
 /** The 4-week "go heavier" suggestion for an exercise in a block, if any. */
 export function suggestionFor(it, sec) {
-  return sec === 'block' ? E.weightSuggestion(it, S.state.sessions, today()) : null;
+  return sec === 'block' ? E.weightSuggestion(it, S.state.sessions, today(), S.state.settings) : null;
 }
 
 /** Which way the arrow points: a rating says so, or 4 weeks at one weight says up. */
@@ -69,7 +69,7 @@ export function row(it, sec, b, i, rounds, count) {
 }
 
 export function trendText(it, dir = it.trend) {
-  const p = E.progress(it, dir);
+  const p = E.progress(it, dir, S.state.settings);
   return it.weight ? (p.weight ? E.lb(p.weight) : 'bodyweight') : `${E.clock(p.seconds)} intervals`;
 }
 

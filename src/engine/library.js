@@ -58,9 +58,9 @@ export const EXTRA = [
   D('db-upright-row', 'Dumbbell Upright Row', ['shoulders'], 10, 'Pull the dumbbells up the front of your body, elbows lead, stop at chest height.'),
   D('db-bicep-curl', 'Dumbbell Bicep Curl', ['biceps'], 15, 'Elbows pinned to your sides. Lower slowly.'),
   D('hammer-curl', 'Hammer Curl', ['biceps'], 15, 'Palms facing in, elbows still.'),
-  D('db-concentration-curl', 'Concentration Curl', ['biceps'], 12.5, 'Seated, elbow on the inner thigh, curl up and squeeze. Switch halfway.'),
+  D('db-concentration-curl', 'Concentration Curl', ['biceps'], 12, 'Seated, elbow on the inner thigh, curl up and squeeze. Switch halfway.'),
   D('db-kickback', 'Dumbbell Kickbacks', ['triceps'], 10, 'Hinge forward, upper arm still. Straighten the elbow all the way back.'),
-  D('db-overhead-extension', 'Overhead Triceps Extension', ['triceps'], 12.5, 'One dumbbell in both hands overhead, lower behind your head, press up.'),
+  D('db-overhead-extension', 'Overhead Triceps Extension', ['triceps'], 12, 'One dumbbell in both hands overhead, lower behind your head, press up.'),
   D('db-skull-crusher', 'Dumbbell Skull Crusher', ['triceps'], 10, 'On your back, elbows point up, lower the weights beside your head.'),
   // Dumbbell: lower and core
   D('goblet-squat', 'Goblet Squat', ['quads', 'glutes'], 20, 'Dumbbell at the chest, sit between your heels, chest up.'),
