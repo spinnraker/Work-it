@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.36.0** | Dec 16, 2026 | No Scapular Pull-Ups: Conditioning's warm-up has a TRX T Fly instead (saved routines too, keeping the time). |
+| **1.37.0** | Dec 18, 2026 | Express · Standard · Full. Standard (~30–36 min, the new everyday setting) keeps every exercise, the whole warm-up and cool-down, and Heavy Lifts and Jumps at full rounds; other circuits run 2 rounds and the finisher row is left out. |
+| 1.36.0 | Dec 16, 2026 | No Scapular Pull-Ups: Conditioning's warm-up has a TRX T Fly instead (saved routines too, keeping the time). |
 | 1.35.0 | Dec 16, 2026 | Conditioning's AMRAP: 8 TRX Rows instead of 8 Pull-Ups. |
 | 1.34.0 | Dec 16, 2026 | Conditioning's Sprint Row is 1:1: 6 × 30 s hard, 30 s easy (was 20 s on, 100 s off). Express Conditioning runs all 6. |
 | 1.33.0 | Dec 12, 2026 | Lymphatic Steps is out of the Mobility Flow, so out of every routine (9 flow moves now). |

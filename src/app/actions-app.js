@@ -23,7 +23,7 @@ export const appActions = {
     beginSession();
   },
   mode({ ds }) {
-    S.state.settings.express = ds.value === 'express';
+    S.state.settings.mode = E.MODES.includes(ds.value) ? ds.value : 'standard';
     save();
     render();
   },

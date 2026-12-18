@@ -1037,9 +1037,14 @@ test('Express: a ~20-minute version of every routine, warm-up and cool-down whol
   gone.blocks.push({ id: 'b-new', name: '', rounds: 3, rest: 10, roundRest: 30, items: [clone(E.SEED_DAYS.upper.blocks[1].items[0])] });
   assert.ok(E.expressDay(gone).blocks.some((b) => b.id === 'b-new'));
   // The setting is saved and cleaned.
-  assert.equal(E.freshState().settings.express, false);
-  assert.equal(E.normalize({ ...clone(E.freshState()), settings: { express: true } }).state.settings.express, true);
-  assert.equal(E.normalize({ ...clone(E.freshState()), settings: { express: 'yes' } }).state.settings.express, false);
+  // The length setting: Standard by default; 1.29–1.36's Express on stays Express, off moves to Standard.
+  assert.equal(E.freshState().settings.mode, 'standard');
+  const mode = (settings) => E.normalize({ ...clone(E.freshState()), settings }).state.settings.mode;
+  assert.equal(mode({ express: true }), 'express');
+  assert.equal(mode({ express: false }), 'standard');
+  assert.equal(mode({ express: 'yes' }), 'standard');
+  assert.equal(mode({ mode: 'full' }), 'full');
+  assert.equal(mode({ mode: 'huge' }), 'standard');
 });
 
 test('1.30 upgrade: 0:45 between Heavy Lifts rounds; a rest you set yourself stays', () => {
@@ -1130,4 +1135,35 @@ test('1.36 upgrade: no Scapular Pull-Ups; a TRX T Fly takes their place, keeping
   const ids = E.flatten(n.days.conditioning, { all: true }).map((f) => f.item.id);
   assert.equal(new Set(ids).size, ids.length, 'unique ids');
   assert.ok(!JSON.stringify(n.days).includes('Scapular'));
+});
+
+test('Standard: every exercise, warm-up and cool-down whole, Heavy Lifts and Jumps full, other circuits 2 rounds, no finisher', () => {
+  const m = (d) => E.estimateSeconds(E.buildPlan(d)) / 60;
+  for (const [id, d] of Object.entries(E.SEED_DAYS)) {
+    const s = E.standardDay(d);
+    assert.equal(s.id, d.id);
+    assert.equal(s.name, `${d.name} · Standard`);
+    assert.deepEqual(s.warmup, d.warmup);
+    assert.deepEqual(s.cooldown, d.cooldown);
+    assert.ok(!s.blocks.some((b) => /^cardio-/.test(b.id)), `${id}: no finisher`);
+    // Every exercise is still there (only the finisher row goes).
+    const names = (x) => new Set(E.flatten(x, { all: true }).filter((f) => !/^cardio-/.test(x.blocks[f.block] ? x.blocks[f.block].id : '')).map((f) => f.item.name));
+    const kept = names(s);
+    for (const n of names(d)) if (n !== 'Zone 2 Row' || id === 'zone2') assert.ok(kept.has(n), `${id}: ${n}`);
+    const min = m(s);
+    assert.ok(min <= m(d) + 0.01, `${id}: not longer than Full`);
+    assert.ok(min >= m(E.expressDay(d)) - 0.01, `${id}: not shorter than Express`);
+    assert.ok(min >= 28 && min <= 46, `${id}: ${min}`);
+  }
+  const up = E.standardDay(E.SEED_DAYS.upper);
+  assert.deepEqual(up.blocks.map((b) => [b.id, b.rounds]), [['flow-upper', 1], ['u-b1', 3], ['u-b2', 2], ['u-b3', 2]]);
+  const lo = E.standardDay(E.SEED_DAYS.lower);
+  assert.deepEqual(lo.blocks.map((b) => b.rounds), [1, 3, 3, 2]);
+  assert.equal(E.standardDay(E.SEED_DAYS.conditioning).blocks.find((b) => b.id === 'c-sprint').rounds, 6, 'sprints untouched');
+  assert.equal(E.standardDay(E.SEED_DAYS.intervals).blocks.find((b) => b.id === 'i-row').rounds, 3);
+  assert.ok(m(E.standardDay(E.SEED_DAYS.upper)) < 33);
+  // dayForMode picks the version.
+  assert.equal(E.dayForMode(E.SEED_DAYS.upper, 'full'), E.SEED_DAYS.upper);
+  assert.ok(E.dayForMode(E.SEED_DAYS.upper, 'express').express);
+  assert.ok(E.dayForMode(E.SEED_DAYS.upper, 'standard').standard);
 });

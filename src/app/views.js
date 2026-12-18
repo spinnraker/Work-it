@@ -32,8 +32,9 @@ export function renderDock() {
   dock.hidden = false;
   const a = S.state.active && S.state.active.date === today() ? S.state.active : null;
   const label = a ? 'Resume workout' : 'Start workout';
-  const plan = S.state.settings.express ? E.expressDay(day()) : day();
-  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))}${S.state.settings.express ? ' · Express' : ''}`;
+  const mode = S.state.settings.mode;
+  const plan = E.dayForMode(day(), mode);
+  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))} · ${MODE_NAME[mode]}`;
   dock.innerHTML = `<button class="btn big block" data-action="start">${label}</button><div class="dock-sub">${sub}</div>`;
 }
 
@@ -84,30 +85,36 @@ export function stretchSection(sec) {
   </section>`;
 }
 
-/** Full or Express: which version of the routine Start runs. */
+const MODE_NAME = { express: 'Express', standard: 'Standard', full: 'Full' };
+const MODE_NOTE = {
+  express: 'The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds.',
+  standard: 'Every exercise, the whole warm-up and cool-down, and Heavy Lifts at full rounds. Other circuits run 2 rounds, and there’s no finisher row.',
+};
+
+/** Express, Standard or Full: which version of the routine Start runs. */
 function modeSeg() {
-  const ex = S.state.settings.express;
-  const b = (v, label, on) => `<button data-action="mode" data-value="${v}" aria-pressed="${on}">${label}</button>`;
-  const mins = (d) => Math.round(E.estimateSeconds(E.buildPlan(d, { repSeconds: S.state.settings.repSeconds })) / 60);
-  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${b('full', `Full · ${mins(day())} min`, !ex)}${b('express', `Express · ${mins(E.expressDay(day()))} min`, ex)}</div>`;
+  const mode = S.state.settings.mode;
+  const mins = (m) => Math.round(E.estimateSeconds(E.buildPlan(E.dayForMode(day(), m), { repSeconds: S.state.settings.repSeconds })) / 60);
+  const b = (m) => `<button data-action="mode" data-value="${m}" aria-pressed="${mode === m}">${MODE_NAME[m]}<small>${mins(m)} min</small></button>`;
+  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${E.MODES.map(b).join('')}</div>`;
 }
 
-/** The Express version, read-only: it follows the routine, so edits happen in Full. */
-function expressList(d) {
-  const x = E.expressDay(d);
+/** Express or Standard, read-only: it follows the routine, so edits happen in Full. */
+function modeList(d, mode) {
+  const x = E.dayForMode(d, mode);
   const ro = (it, rounds) => `<div class="ex"><div class="ex-body"><b>${esc(it.name)}</b><span>${esc(E.describe(it, rounds))}</span></div></div>`;
   const blocks = x.blocks.map((b) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3></div>
       <div class="circuit">${b.items.map((it) => ro(it, b.rounds)).join('')}</div>
     </div>`).join('');
   const sec = (k) => (x[k].length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME[k]}</h2></div>${x[k].map((it) => ro(it, it.sets)).join('')}</section>` : '');
-  return `<p class="hint express-note">The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds. Same exercises and weights as the routine. Switch to Full to edit.</p>
+  return `<p class="hint express-note">${MODE_NOTE[mode]} Same exercises and weights as the routine. Switch to Full to edit.</p>
     ${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;
 }
 
 export function workoutView(t) {
   const d = day();
-  const st = E.dayStats(S.state.settings.express ? E.expressDay(d) : d);
+  const st = E.dayStats(E.dayForMode(d, S.state.settings.mode));
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
   const blocks = d.blocks.map((b, bi) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>
@@ -133,7 +140,7 @@ export function workoutView(t) {
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
     </div>
     <div class="day-list">
-    ${S.state.settings.express ? expressList(d) : `${stretchSection('warmup')}
+    ${S.state.settings.mode !== 'full' ? modeList(d, S.state.settings.mode) : `${stretchSection('warmup')}
     <section class="sec">${blocks}</section>
     ${stretchSection('cooldown')}
     <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>`}

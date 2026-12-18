@@ -14,7 +14,7 @@ export function defaultSettings() {
     voiceName: '', // '' = the best voice installed
     voiceRate: 1,
     repSeconds: 3, // pace for dynamic stretches
-    express: false, // run the ~15-minute Express version of a routine
+    mode: 'standard', // workout length: 'express' (~22–27 min), 'standard' (~30–36) or 'full'
   };
 }
 

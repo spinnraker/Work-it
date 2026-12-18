@@ -64,3 +64,33 @@ export function expressDay(day, opts = {}) {
   if (!main.length) main = generic(day, (EXPRESS_MINUTES + 3) * 60, shell, opts);
   return { ...shell, blocks: [...shell.blocks, ...main] };
 }
+
+// ---------- standard ----------
+//
+// The everyday middle ground (~30–36 min): every exercise of the routine, the
+// whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds, every
+// other 3-round circuit at 2 rounds, and no finisher row. Rowing blocks
+// (sprints, intervals) keep their rounds, except Row Intervals at 3 of 4.
+
+const isHeavy = (b) => b.name === 'Heavy Lifts' || /^(u|l|ub|lb)-b1$/.test(b.id);
+const isRowing = (b) => b.items.length > 0 && b.items.every((it) => it.cardio);
+
+export function standardDay(day) {
+  const blocks = day.blocks.filter((b) => !/^cardio-/.test(b.id)).map((b) => {
+    const s = copy(b);
+    if (b.id === 'i-row') s.rounds = Math.min(b.rounds, 3);
+    else if (!isFlow(b) && !/^jumps-/.test(b.id) && !isHeavy(b) && !isRowing(b) && b.rounds >= 3) s.rounds = 2;
+    return s;
+  });
+  return { ...copy(day), name: `${day.name} · Standard`, standard: true, blocks };
+}
+
+/** Workout lengths: 'express', 'standard' or 'full'. */
+export const MODES = ['express', 'standard', 'full'];
+
+/** The version of a routine that Start runs for a length setting. */
+export function dayForMode(day, mode, opts = {}) {
+  if (mode === 'express') return expressDay(day, opts);
+  if (mode === 'standard') return standardDay(day);
+  return day;
+}

@@ -569,6 +569,8 @@ textarea:focus { border-color: var(--fg); }
 .cardio-card .hint { margin-top: 10px; }
 
 /* Full / Express */
-.mode-seg { margin-top: 14px; max-width: 360px; }
+.mode-seg { margin-top: 14px; max-width: 420px; }
+.mode-seg button { height: auto; padding: 7px 4px; line-height: 1.2; }
+.mode-seg button small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
 .express-note { margin: 4px 0 8px; }
 .day-list .ex > div.ex-body { cursor: default; }

@@ -101,7 +101,17 @@ Upper and Lower are just the two routines you start with. Tap **Switch** (it rea
 
 Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log and streak count every routine. Deleting a routine keeps its past workouts in the log.
 
-## Full or Express
+## Express, Standard or Full
+
+Under the routine's name, pick how long today's workout is (each button shows its minutes). The app remembers your choice. **Standard** is the everyday setting:
+
+| Length | What runs | Upper / Lower |
+|---|---|---|
+| **Express** | The whole warm-up and cool-down, the key lifts or intervals only (below) | about 24–27 min |
+| **Standard** | Every exercise, the whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds; other 3-round circuits at 2 rounds; no finisher row. Sprints keep all rounds; Row Intervals runs 3 of 4. | about 30–36 min |
+| **Full** | Everything, as the routine is written, and where you edit it | about 39–44 min |
+
+Express and Standard use the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. Their lists are read-only: switch to Full to edit. Any length moves the rotation on, and the Log shows "· Express" or "· Standard".
 
 Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–27 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
 

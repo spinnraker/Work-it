@@ -248,7 +248,8 @@ export function normalize(raw) {
     voiceName: str(s.voiceName).slice(0, 200),
     voiceRate: Number.isFinite(Number(s.voiceRate)) ? Math.min(1.2, Math.max(0.8, Number(s.voiceRate))) : 1,
     repSeconds: int(s.repSeconds, 2, 6, 3),
-    express: s.express === true,
+    // 1.37: Express on/off became a length; Full users move to the new everyday Standard.
+    mode: ['express', 'standard', 'full'].includes(s.mode) ? s.mode : s.express === true ? 'express' : 'standard',
   };
   const cardio = [];
   for (const c of Array.isArray(raw.cardio) ? raw.cardio : []) {
