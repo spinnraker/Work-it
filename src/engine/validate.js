@@ -63,6 +63,9 @@ export function cleanResult(r) {
     status: ['done', 'partial', 'skipped', 'not reached'].includes(r.status) ? r.status : 'partial',
     rating: ['easy', 'right', 'hard'].includes(r.rating) ? r.rating : null,
     cardioSec: int(r.cardioSec, 0, 86400, 0),
+    // What the review changed for next time (1.40): { dir, weight, seconds }.
+    change: r.change && (r.change.dir === 'up' || r.change.dir === 'down')
+      ? { dir: r.change.dir, weight: cleanWeight(r.change.weight), seconds: int(r.change.seconds, 5, 3600, 45) } : null,
   };
 }
 

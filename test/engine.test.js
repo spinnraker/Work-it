@@ -1190,3 +1190,45 @@ test('1.39 upgrade: Jump Rope instead of Pogo Hops in the Jumps; Squat Jumps sta
   const ids = E.flatten(n.days.lower, { all: true }).map((f) => f.item.id);
   assert.equal(new Set(ids).size, ids.length);
 });
+
+test('building muscle: loads change from reps in reserve, today and last time at this weight', () => {
+  const bench = { name: 'Dumbbell Bench Press', kind: 'interval', weight: 17.5, seconds: 45 };
+  const sess = (t, weight, rating) => ({ startedAt: t, date: '2026-12-01', results: [{ name: bench.name, section: 'block', done: 3, weight, rating }] });
+  // 3+ left: up a dumbbell now.
+  assert.deepEqual(E.loadChange(bench, 'easy', []), { dir: 'up', why: '3+ reps left', weight: 20, seconds: 45 });
+  // 1–2 left: the target. Up after two in a row at this weight.
+  assert.equal(E.loadChange(bench, 'right', []), null);
+  assert.equal(E.loadChange(bench, 'right', [sess(1, 17.5, 'hard')]), null);
+  assert.equal(E.loadChange(bench, 'right', [sess(1, 17.5, 'right')]).weight, 20);
+  assert.equal(E.loadChange(bench, 'right', [sess(1, 15, 'right')]), null, 'the last one was at another weight');
+  assert.equal(E.loadChange(bench, 'right', [sess(1, 17.5, 'right'), sess(2, 17.5, null)]).weight, 20, 'unrated workouts are skipped');
+  // Too hard: repeat once; down if twice in a row.
+  assert.equal(E.loadChange(bench, 'hard', []), null);
+  assert.equal(E.loadChange(bench, 'hard', [sess(1, 17.5, 'right')]), null);
+  assert.deepEqual(E.loadChange(bench, 'hard', [sess(1, 17.5, 'hard')]), { dir: 'down', why: 'too hard twice in a row', weight: 15, seconds: 45 });
+  // Bodyweight: 5 seconds more or less, within 0:15–2:00.
+  const plank = { name: 'Plank', kind: 'interval', weight: null, seconds: 45 };
+  assert.equal(E.loadChange(plank, 'easy', []).seconds, 50);
+  assert.equal(E.loadChange({ ...plank, seconds: 120 }, 'easy', []), null, 'already at the cap');
+  // Stretches and unrated: nothing.
+  assert.equal(E.loadChange({ ...bench, kind: 'static' }, 'easy', []), null);
+  assert.equal(E.loadChange(bench, null, []), null);
+  // The change is kept with the workout.
+  const s = clone(E.freshState());
+  s.sessions = [{ id: 'a', date: '2026-12-18', startedAt: 1, status: 'completed', completionPct: 100, results: [{ id: 'x', name: 'Dumbbell Bench Press', section: 'block', done: 3, target: 3, weight: 17.5, rating: 'easy', change: { dir: 'up', weight: 20, seconds: 45 } }] }];
+  assert.deepEqual(E.normalize(s).state.sessions[0].results[0].change, { dir: 'up', weight: 20, seconds: 45 });
+});
+
+test('only strength work is rated and adjusted: not warm-ups, jumps, rowing, the AMRAP or Mobility', () => {
+  const ids = (id) => E.SEED_DAYS[id].blocks.flatMap((b) => b.items).filter((it) => E.rateable(E.SEED_DAYS[id], it.id)).map((it) => it.name);
+  assert.deepEqual(ids('upper'), ['Pull Up', 'Dumbbell Bicep Curl', 'Dumbbell Bench Press', 'Side Laterals to Front Raise', 'Dumbbell Kickbacks', 'Plank', 'Cat Cow']);
+  assert.ok(!ids('lower').includes('Squat Jump') && !ids('lower').includes('90/90') && !ids('lower').includes('Zone 2 Row'));
+  assert.deepEqual(ids('conditioning'), ['Alt. KB Goblet Forward Lunge', 'KB High Pull', 'KB Goblet Squat', 'Russian KB Swing', 'KB High Plank Drag']);
+  assert.deepEqual(ids('mobility'), []);
+  assert.deepEqual(ids('intervals'), []);
+  // Your own routines' blocks are rated.
+  const mine = { blocks: [{ id: 'b-x', items: [{ id: 'm1', kind: 'interval', name: 'TRX Row' }] }] };
+  assert.ok(E.rateable(mine, 'm1'));
+  assert.ok(!E.rateable(mine, 'nope'));
+  assert.ok(!E.rateable(undefined, 'm1'));
+});

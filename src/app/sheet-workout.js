@@ -43,11 +43,12 @@ export function reviewSheet() {
   const s = S.state.sessions.find((x) => x.id === S.sheet.id);
   if (!s) return '';
   const x = S.sheet.draft;
-  const rated = s.results.filter((r) => r.section === 'block' && r.done > 0);
+  const d = S.state.days[s.dayId];
+  const rated = E.ratedResults(s, d);
   const intervals = s.results.filter((r) => r.section === 'block').reduce((a, r) => a + r.done, 0);
   const rows = rated.map((r, i) => `<div class="rate">
       <div class="rate-head"><div><b>${esc(r.name)}</b><span>${r.weight ? esc(E.lb(r.weight)) : 'Bodyweight'} · ${r.done} of ${r.target}</span></div></div>
-      ${seg(`rate-${i}`, x.ratings[r.id] || '', [['easy', 'Too easy'], ['right', 'Just right'], ['hard', 'Too hard']])}
+      ${seg(`rate-${i}`, x.ratings[r.id] || '', [['easy', '3+ left'], ['right', '1–2 left'], ['hard', 'Too hard']])}
     </div>`).join('');
   return `<div class="sheet-top"><button data-action="close">Skip</button><button class="done" data-action="save-review">Save</button></div>
     <div class="date" style="margin-top:20px">${esc(s.dayName)}</div>
@@ -57,8 +58,8 @@ export function reviewSheet() {
       <div class="stat"><b>${intervals}</b><small>Intervals</small></div>
       <div class="stat"><b>${s.completionPct}%</b><small>Done</small></div>
     </div>
-    ${rows ? `<div class="section-label">How did it feel?</div>
-    <p class="hint">Too easy shows ↑ next to it next time, too hard shows ↓. Tap the arrow to go up or down a dumbbell (or 5 seconds for bodyweight).</p>
+    ${rows ? `<div class="section-label">Reps left in the tank?</div>
+    <p class="hint">At the end of each interval, how many more could you have done with good form? For building muscle, aim for 1–2. The app adjusts for next time: 3+ left goes up a dumbbell now, 1–2 left twice in a row goes up, too hard twice in a row goes down. Bodyweight moves get 5 seconds more or less.</p>
     <div class="rows" style="border-top:0">${rows}</div>` : ''}
     <label class="field"><span>Note</span><textarea data-field="note" rows="3" placeholder="Anything to remember for next time">${esc(x.note)}</textarea></label>`;
 }
@@ -68,19 +69,30 @@ export function saveReview() {
   if (!s) { closeSheet(); return; }
   const d = S.state.days[s.dayId];
   const all = d ? d.blocks.flatMap((b) => b.items) : [];
+  const earlier = S.state.sessions.filter((x) => x.id !== s.id && x.startedAt < s.startedAt);
+  // Load changes apply once, when a workout is first rated (not when a rating is edited later).
+  const apply = !s.reviewed;
   for (const r of s.results) {
     const rating = S.sheet.draft.ratings[r.id];
-    if (!rating || r.section !== 'block') continue;
+    if (!rating || r.section !== 'block' || !E.rateable(d, r.id)) continue;
     r.rating = rating;
     const it = all.find((y) => y.id === r.id);
-    if (it) it.trend = E.trendFor(rating);
+    if (!it || !apply) continue;
+    const c = E.loadChange(it, rating, earlier);
+    if (!c) continue;
+    it.weight = c.weight;
+    it.seconds = c.seconds;
+    it.trend = null;
+    it.holdUntil = null;
+    r.change = { dir: c.dir, weight: c.weight, seconds: c.seconds };
   }
   s.note = S.sheet.draft.note.trim();
   s.reviewed = true;
   save();
   closeSheet();
-  const ups = s.results.filter((r) => r.rating === 'easy').length;
-  toast(ups ? `${plural(ups, 'exercise')} ready to go up` : 'Saved');
+  const ups = s.results.filter((r) => r.change && r.change.dir === 'up').length;
+  const downs = s.results.filter((r) => r.change && r.change.dir === 'down').length;
+  toast(ups || downs ? `Next time: ${[ups ? `${ups} up` : '', downs ? `${downs} down` : ''].filter(Boolean).join(', ')}` : 'Saved');
 }
 
 // ----- past workout -----
@@ -90,7 +102,8 @@ export function sessionSheet() {
   if (!s) return '';
   const t = new Date(s.startedAt);
   const time = s.startedAt ? t.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '';
-  const RATE = { easy: 'too easy', right: 'just right', hard: 'too hard' };
+  const RATE = { easy: '3+ left', right: '1–2 left', hard: 'too hard' };
+  const changed = (c) => (c ? `${c.dir === 'up' ? '↑' : '↓'} next time ${c.weight ? E.lb(c.weight) : E.clock(c.seconds)}` : '');
   const group = (sec, label) => {
     const rs = s.results.filter((r) => r.section === sec);
     if (!rs.length) return '';
@@ -99,6 +112,7 @@ export function sessionSheet() {
       `${r.done}/${r.target}`,
       r.status === 'done' ? '' : r.status,
       r.rating ? RATE[r.rating] : '',
+      changed(r.change),
     ].filter(Boolean).map(esc).join(' · ')}</span></p>`).join('')}</div>`;
   };
   return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>

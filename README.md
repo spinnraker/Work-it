@@ -145,12 +145,20 @@ Tap **Start workout** and put the phone where you can see it.
 - Controls: **Back** restarts the interval (or goes to the previous one), **Pause**, **Skip** (skips a rest, or moves on without counting the interval), **End**.
 - The screen stays awake. Switching away pauses. Closing or reloading keeps your place; tap **Resume workout**.
 
-## Getting stronger: the ↑ / ↓ arrows
+## Building muscle: weights adjust on their own
 
-After a workout, rate each interval exercise **Too easy**, **Just right** or **Too hard**. Next time, too easy shows ↑ next to it and too hard shows ↓. Tap the arrow to apply it:
+Muscle grows from sets taken close to failure with a load that keeps going up. So after a workout, rate each strength exercise by **reps left in the tank** at the end of the interval (how many more you could have done with good form). Aim for **1–2 left**.
 
-- With dumbbells: the next dumbbell up or down (2.5 lb steps under 25 lb, 5 lb above).
-- Bodyweight: 5 seconds more or less per interval.
+| Rating | Next time |
+|---|---|
+| **3+ left** | Up a dumbbell now |
+| **1–2 left** (the target) | Up a dumbbell after 2 workouts in a row at 1–2 left at this weight |
+| **Too hard** (form broke, or couldn't finish) | Same weight again; down a dumbbell if it's too hard twice in a row |
+
+- Dumbbell steps: 2.5 lb under 25 lb, 5 lb above. Bodyweight moves get 5 seconds more or less per interval (0:15–2:00).
+- Changes apply when you save the review; the toast says how many went up or down, and the past workout in the Log shows each one ("↑ next time 17.5 lb"). Editing a rating later doesn't change weights again.
+- Only strength work is rated: not the warm-ups, Mobility Flow, Jumps, rowing, the AMRAP or the Mobility routine.
+- The ↑ / ↓ arrows still let you nudge any exercise yourself.
 
 **Every 4 weeks** the app also suggests going heavier on its own. When you've done a weighted exercise at the same weight for 4 weeks (at least 3 workouts, and the last one wasn't rated too hard), it shows ↑ with "4 wks at 15 lb · ready for 17.5 lb", and the top of the routine says how many are ready. Tap ↑ to go up, or open the exercise (⋯) and tap **Not yet** to be asked again in 4 weeks. Any weight change restarts the 4-week count. It's worked out from your log, so nothing extra to track.
 

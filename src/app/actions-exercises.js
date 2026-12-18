@@ -80,7 +80,7 @@ export function setSeg(field, value) {
   }
   if (S.sheet.type === 'review') {
     const s = S.state.sessions.find((x) => x.id === S.sheet.id);
-    const rated = s.results.filter((r) => r.section === 'block' && r.done > 0);
+    const rated = E.ratedResults(s, S.state.days[s.dayId]);
     const r = rated[Number(field.slice(5))];
     if (r) S.sheet.draft.ratings[r.id] = S.sheet.draft.ratings[r.id] === value ? '' : value;
     const y = sheetEl.scrollTop;
