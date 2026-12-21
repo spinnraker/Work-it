@@ -1,5 +1,6 @@
 // Express: a ~15-minute version of any routine, built from the routine itself.
 
+import { bodyweightDay } from './bodyweight.js';
 import { buildPlan, estimateSeconds } from './plan.js';
 
 // ---------- express ----------
@@ -91,6 +92,11 @@ export const MODES = ['express', 'standard', 'full'];
 /** The version of a routine that Start runs for a length setting. */
 export function dayForMode(day, mode, opts = {}) {
   if (mode === 'express') return expressDay(day, opts);
-  if (mode === 'standard') return standardDay(day);
+  if (mode === 'standard') return opts.bodyweight ? bodyweightDay(standardDay(day)) : standardDay(day);
   return day;
+}
+
+/** The options for dayForMode from the settings (Bodyweight only goes with Standard). */
+export function modeOpts(settings) {
+  return { bodyweight: !!(settings && settings.bodyweight) };
 }

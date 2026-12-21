@@ -35,6 +35,11 @@ export const appActions = {
     save();
     renderSheet();
   },
+  bodyweight({ ds }) {
+    S.state.settings.bodyweight = ds.value === 'on';
+    save();
+    render();
+  },
   settings() {
     openSheet({ type: 'settings' });
   },

@@ -33,8 +33,8 @@ export function renderDock() {
   const a = S.state.active && S.state.active.date === today() ? S.state.active : null;
   const label = a ? 'Resume workout' : 'Start workout';
   const mode = S.state.settings.mode;
-  const plan = E.dayForMode(day(), mode);
-  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))} · ${MODE_NAME[mode]}`;
+  const plan = E.dayForMode(day(), mode, E.modeOpts(S.state.settings));
+  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))} · ${MODE_NAME[mode]}${bodyweightOn() ? ' · Bodyweight' : ''}`;
   dock.innerHTML = `<button class="btn big block" data-action="start">${label}</button><div class="dock-sub">${sub}</div>`;
 }
 
@@ -94,27 +94,40 @@ const MODE_NOTE = {
 /** Express, Standard or Full: which version of the routine Start runs. */
 function modeSeg() {
   const mode = S.state.settings.mode;
-  const mins = (m) => Math.round(E.estimateSeconds(E.buildPlan(E.dayForMode(day(), m), { repSeconds: S.state.settings.repSeconds })) / 60);
+  const mins = (m) => Math.round(E.estimateSeconds(E.buildPlan(E.dayForMode(day(), m, E.modeOpts(S.state.settings)), { repSeconds: S.state.settings.repSeconds })) / 60);
   const b = (m) => `<button data-action="mode" data-value="${m}" aria-pressed="${mode === m}">${MODE_NAME[m]}<small>${mins(m)} min</small></button>`;
-  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${E.MODES.map(b).join('')}</div>`;
+  const bw = mode === 'standard'
+    ? `<div class="seg bw-seg" role="group" aria-label="Equipment">
+        <button data-action="bodyweight" data-value="off" aria-pressed="${!S.state.settings.bodyweight}">With equipment</button>
+        <button data-action="bodyweight" data-value="on" aria-pressed="${!!S.state.settings.bodyweight}">Bodyweight only</button></div>`
+    : '';
+  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${E.MODES.map(b).join('')}</div>${bw}`;
+}
+
+/** Bodyweight only is on and applies (it goes with Standard). */
+export function bodyweightOn() {
+  return S.state.settings.mode === 'standard' && !!S.state.settings.bodyweight;
 }
 
 /** Express or Standard, read-only: it follows the routine, so edits happen in Full. */
 function modeList(d, mode) {
-  const x = E.dayForMode(d, mode);
+  const x = E.dayForMode(d, mode, E.modeOpts(S.state.settings));
   const ro = (it, rounds) => `<div class="ex"><div class="ex-body"><b>${esc(it.name)}</b><span>${esc(E.describe(it, rounds))}</span></div></div>`;
   const blocks = x.blocks.map((b) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3></div>
       <div class="circuit">${b.items.map((it) => ro(it, b.rounds)).join('')}</div>
     </div>`).join('');
   const sec = (k) => (x[k].length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME[k]}</h2></div>${x[k].map((it) => ro(it, it.sets)).join('')}</section>` : '');
-  return `<p class="hint express-note">${MODE_NOTE[mode]} Same exercises and weights as the routine. Switch to Full to edit.</p>
+  const note = mode === 'standard' && x.bodyweight
+    ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or doorframe at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated.`
+    : `${MODE_NOTE[mode]} Same exercises and weights as the routine.`;
+  return `<p class="hint express-note">${note} Switch to Full to edit.</p>
     ${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;
 }
 
 export function workoutView(t) {
   const d = day();
-  const st = E.dayStats(E.dayForMode(d, S.state.settings.mode));
+  const st = E.dayStats(E.dayForMode(d, S.state.settings.mode, E.modeOpts(S.state.settings)));
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
   const blocks = d.blocks.map((b, bi) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>

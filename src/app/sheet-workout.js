@@ -58,6 +58,7 @@ export function reviewSheet() {
       <div class="stat"><b>${intervals}</b><small>Intervals</small></div>
       <div class="stat"><b>${s.completionPct}%</b><small>Done</small></div>
     </div>
+    ${!rows && / · Bodyweight$/.test(s.dayName) ? '<p class="hint" style="margin-top:20px">Bodyweight-only workouts aren’t rated, so your weights stay as they are.</p>' : ''}
     ${rows ? `<div class="section-label">Reps left in the tank?</div>
     <p class="hint">At the end of each interval, how many more could you have done with good form? For building muscle, aim for 1–2. The app adjusts for next time: 3+ left goes up a dumbbell now, 1–2 left twice in a row goes up, too hard twice in a row goes down. Bodyweight moves get 5 seconds more or less.</p>
     <div class="rows" style="border-top:0">${rows}</div>` : ''}

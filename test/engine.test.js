@@ -1278,3 +1278,38 @@ test('1.41 upgrade: weights snap to what you own; kettlebell moves get a startin
   const kept = E.normalize({ ...out, settings: { ...out.settings, dumbbells: [5, 10, 10, 'x', 20] } }).state;
   assert.deepEqual(kept.settings.dumbbells, [5, 10, 20]);
 });
+
+test('1.42: Bodyweight only swaps every piece of equipment in Standard, keeping times and rounds', () => {
+  const s = E.freshState();
+  const gearRe = /\b(TRX|KB|Kettlebell|Dumbbell|Pull Up)\b|^(Easy|Hard|Recovery|Zone 2) Row$|^Row Sprint$/i;
+  for (const id of new Set(s.rotation)) {
+    const std = E.dayForMode(s.days[id], 'standard');
+    const bw = E.dayForMode(s.days[id], 'standard', { bodyweight: true });
+    assert.ok(bw.bodyweight && / · Bodyweight$/.test(bw.name), bw.name);
+    assert.equal(bw.blocks.length, std.blocks.length);
+    bw.blocks.forEach((b, i) => {
+      assert.equal(b.rounds, std.blocks[i].rounds);
+      assert.deepEqual(b.items.map((it) => it.seconds), std.blocks[i].items.map((it) => it.seconds));
+      for (const it of b.items) {
+        assert.equal(it.weight, null, `${bw.name}: ${it.name}`);
+        if (!/^AMRAP/.test(it.name)) assert.ok(!gearRe.test(it.name) && it.name !== 'Jump Rope', `${bw.name}: ${it.name}`);
+        for (const m of it.muscles) assert.ok(E.MUSCLES[m], m);
+      }
+      // Swapped moves are never rated, so the real routine's weights never change from them.
+      for (const it of b.items) if (it.id.endsWith('-bw')) assert.equal(E.rateable(s.days[id], it.id), false);
+    });
+  }
+  // Off, or with Express / Full: unchanged
+  assert.equal(E.dayForMode(s.days.upper, 'full', { bodyweight: true }), s.days.upper);
+  assert.ok(!E.dayForMode(s.days.upper, 'express', { bodyweight: true }).bodyweight);
+  assert.ok(!E.dayForMode(s.days.upper, 'standard').bodyweight);
+  // The routine itself keeps its weights
+  assert.equal(s.days.upper.blocks.find((b) => b.id === 'u-b1').items[1].weight, 15);
+  // Your own exercises: rowing → marching, weights dropped, equipment word dropped
+  assert.equal(E.bodyweightItem({ id: 'x', name: 'Dumbbell Skull Crusher', weight: 10, muscles: [], cardio: false }).name, 'Skull Crusher');
+  assert.equal(E.bodyweightItem({ id: 'y', name: 'Long Row', weight: null, muscles: [], cardio: true }).name, 'March in Place');
+  // The setting: off by default, kept when on
+  assert.equal(s.settings.bodyweight, false);
+  assert.equal(E.normalize({ ...s, settings: { ...s.settings, bodyweight: true } }).state.settings.bodyweight, true);
+  assert.deepEqual(E.modeOpts({ bodyweight: true }), { bodyweight: true });
+});

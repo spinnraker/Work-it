@@ -113,6 +113,33 @@ Under the routine's name, pick how long today's workout is (each button shows it
 
 Express and Standard use the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. Their lists are read-only: switch to Full to edit. Any length moves the rotation on, and the Log shows "· Express" or "· Standard".
 
+### Bodyweight only (Standard)
+
+No equipment today? With **Standard** picked, tap **Bodyweight only** under the lengths. Every dumbbell, kettlebell, TRX, pull-up bar and rower move is swapped for one that needs only your body (a chair, stair or doorframe at most), with the same times and rounds. The app remembers it until you tap **With equipment**. Your routine and weights don't change, the swapped moves aren't rated, and the Log shows "· Bodyweight".
+
+| Instead of | You do |
+|---|---|
+| Pull Up, Bent-Over Row, KB High Pull | Superman Pull |
+| TRX Row | Doorframe Row |
+| Bicep / Hammer Curl | Doorframe Curl |
+| Bench Press / Incline Press | Push-Up / Wide Push-Up |
+| Laterals, Arnold Press | Pike Push-Up |
+| Kickbacks, Overhead Triceps Extension | Diamond Push-Up |
+| Renegade Row, KB Plank Drag | Plank Shoulder Taps |
+| TRX T Fly | Prone T Raise |
+| Dumbbell / KB Lunge | Reverse Lunge |
+| Glute Bridge, Hip Thrust | Single-Leg Glute Bridge |
+| Sumo Squat, Goblet Squat, TRX Squat | Tempo Sumo Squat / Tempo Squat |
+| Romanian Deadlift | Single-Leg Romanian Deadlift |
+| Dumbbell Step Up | Step Up |
+| TRX Hamstring Curl | Glute Bridge Walkout |
+| TRX Crossing Balance Lunge | Curtsy Lunge |
+| KB Swing | Squat to Overhead Reach |
+| Jump Rope | Air Jump Rope |
+| Row Sprint / Hard Row | High Knees / Bodyweight Cardio (high knees, jacks, skaters) |
+| Easy and Recovery Row | March in Place |
+| AMRAP TRX Rows | AMRAP Push-Ups |
+
 Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–27 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
 
 | Routine | Main part in Express |
