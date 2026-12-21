@@ -11,7 +11,6 @@ const M = (name, muscles, cue) => ({ name, muscles, cue });
 export const BW_MOVES = {
   superman: M('Superman Pull', ['lats', 'shoulders'], 'Face down, arms overhead. Lift chest and arms, then pull the elbows down to your ribs like a pull-up. Squeeze, reach back out.'),
   snowAngel: M('Reverse Snow Angel', ['lats', 'shoulders'], 'Face down, forehead on the floor, arms by your sides. Lift the arms and sweep them overhead and back, squeezing the shoulder blades.'),
-  selfCurl: M('Self-Resisted Curl', ['biceps'], 'Curl one arm while the other hand presses down on the wrist, hard enough that it’s a slow fight all the way up and down. Switch halfway.'),
   pushUp: M('Push-Up', ['chest', 'triceps', 'shoulders'], 'Hands under shoulders, body in one line. Lower slowly, press up. Knees down is fine.'),
   widePushUp: M('Wide Push-Up', ['chest', 'shoulders'], 'Hands wider than shoulders. Lower for 3 counts, press up. Knees down is fine.'),
   pike: M('Pike Push-Up', ['shoulders', 'triceps'], 'Hips high in an upside-down V. Bend the elbows to bring your head toward the floor, press back up.'),
@@ -36,8 +35,6 @@ export const BW_MOVES = {
 /** Exercise name → the bodyweight move for it. */
 const SWAP = {
   'Pull Up': 'superman',
-  'Dumbbell Bicep Curl': 'selfCurl',
-  'Hammer Curl': 'selfCurl',
   'Dumbbell Bench Press': 'pushUp',
   'Incline Dumbbell Press': 'widePushUp',
   'Side Laterals to Front Raise': 'pike',
@@ -93,16 +90,21 @@ export function bodyweightItem(it) {
 
 const BLOCK_NAME = { 'Sprint Row': 'Sprints', 'Steady Row': 'Steady Cardio' };
 
+/** Weighted curls have no good no-equipment version, so they're left out. */
+export function droppedInBodyweight(it) {
+  return /\bcurl\b/i.test(it.name) && !/hamstring|leg curl/i.test(it.name) && (!!it.weight || /dumbbell|hammer|bicep|KB|kettlebell/i.test(it.name));
+}
+
 /** A routine (any length) with every exercise swapped for its bodyweight version. */
 export function bodyweightDay(day) {
   const d = copy(day);
-  const swapAll = (items) => items.map(bodyweightItem);
+  const swapAll = (items) => items.filter((it) => !droppedInBodyweight(it)).map(bodyweightItem);
   return {
     ...d,
     name: `${d.name.replace(/^Row (?=Intervals)/, '')} · Bodyweight`,
     bodyweight: true,
     warmup: swapAll(d.warmup),
     cooldown: swapAll(d.cooldown),
-    blocks: d.blocks.map((b) => ({ ...b, name: BLOCK_NAME[b.name] || b.name, items: swapAll(b.items) })),
+    blocks: d.blocks.map((b) => ({ ...b, name: BLOCK_NAME[b.name] || b.name, items: swapAll(b.items) })).filter((b) => b.items.length),
   };
 }

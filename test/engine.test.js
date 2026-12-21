@@ -1289,7 +1289,8 @@ test('1.42: Bodyweight only swaps every piece of equipment in Standard, keeping 
     assert.equal(bw.blocks.length, std.blocks.length);
     bw.blocks.forEach((b, i) => {
       assert.equal(b.rounds, std.blocks[i].rounds);
-      assert.deepEqual(b.items.map((it) => it.seconds), std.blocks[i].items.map((it) => it.seconds));
+      assert.deepEqual(b.items.map((it) => it.seconds), std.blocks[i].items.filter((it) => !E.droppedInBodyweight(it)).map((it) => it.seconds));
+      assert.ok(!b.items.some((it) => /curl/i.test(it.name) && !/hamstring/i.test(it.name)), b.items.map((it) => it.name).join());
       for (const it of b.items) {
         assert.equal(it.weight, null, `${bw.name}: ${it.name}`);
         if (!/^AMRAP/.test(it.name)) assert.ok(!gearRe.test(it.name) && it.name !== 'Jump Rope', `${bw.name}: ${it.name}`);

@@ -121,7 +121,7 @@ No equipment today? With **Standard** picked, tap **Bodyweight only** under the 
 |---|---|
 | Pull Up, Bent-Over Row, KB High Pull | Superman Pull |
 | TRX Row | Reverse Snow Angel |
-| Bicep / Hammer Curl | Self-Resisted Curl (the other hand pushes against it) |
+| Bicep / Hammer Curl | Left out (no good version without weights) |
 | Bench Press / Incline Press | Push-Up / Wide Push-Up |
 | Laterals, Arnold Press | Pike Push-Up |
 | Kickbacks, Overhead Triceps Extension | Diamond Push-Up |
