@@ -119,7 +119,7 @@ function modeList(d, mode) {
     </div>`).join('');
   const sec = (k) => (x[k].length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME[k]}</h2></div>${x[k].map((it) => ro(it, it.sets)).join('')}</section>` : '');
   const note = mode === 'standard' && x.bodyweight
-    ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or doorframe at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated.`
+    ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or stair at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated.`
     : `${MODE_NOTE[mode]} Same exercises and weights as the routine.`;
   return `<p class="hint express-note">${note} Switch to Full to edit.</p>
     ${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;

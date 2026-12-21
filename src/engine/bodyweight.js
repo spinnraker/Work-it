@@ -1,6 +1,6 @@
 // Bodyweight only: the routine with no equipment. Dumbbells, kettlebells,
 // TRX, the pull-up bar and the rower are swapped for moves that need only
-// your body (a chair, a stair or a doorframe at most). Same slots, same
+// your body (a chair or a stair at most). Same slots, same
 // interval lengths and rounds. The swaps run on a copy; the routine itself,
 // its weights and its ratings are untouched.
 
@@ -10,8 +10,8 @@ const M = (name, muscles, cue) => ({ name, muscles, cue });
 
 export const BW_MOVES = {
   superman: M('Superman Pull', ['lats', 'shoulders'], 'Face down, arms overhead. Lift chest and arms, then pull the elbows down to your ribs like a pull-up. Squeeze, reach back out.'),
-  doorRow: M('Doorframe Row', ['lats', 'biceps'], 'Hold both sides of a doorframe, feet close, lean back with straight arms. Pull your chest to the frame.'),
-  doorCurl: M('Doorframe Curl', ['biceps'], 'Grip a doorframe palm up, elbow bent at your side, lean back. Curl yourself in with the biceps.'),
+  snowAngel: M('Reverse Snow Angel', ['lats', 'shoulders'], 'Face down, forehead on the floor, arms by your sides. Lift the arms and sweep them overhead and back, squeezing the shoulder blades.'),
+  selfCurl: M('Self-Resisted Curl', ['biceps'], 'Curl one arm while the other hand presses down on the wrist, hard enough that it’s a slow fight all the way up and down. Switch halfway.'),
   pushUp: M('Push-Up', ['chest', 'triceps', 'shoulders'], 'Hands under shoulders, body in one line. Lower slowly, press up. Knees down is fine.'),
   widePushUp: M('Wide Push-Up', ['chest', 'shoulders'], 'Hands wider than shoulders. Lower for 3 counts, press up. Knees down is fine.'),
   pike: M('Pike Push-Up', ['shoulders', 'triceps'], 'Hips high in an upside-down V. Bend the elbows to bring your head toward the floor, press back up.'),
@@ -36,15 +36,15 @@ export const BW_MOVES = {
 /** Exercise name → the bodyweight move for it. */
 const SWAP = {
   'Pull Up': 'superman',
-  'Dumbbell Bicep Curl': 'doorCurl',
-  'Hammer Curl': 'doorCurl',
+  'Dumbbell Bicep Curl': 'selfCurl',
+  'Hammer Curl': 'selfCurl',
   'Dumbbell Bench Press': 'pushUp',
   'Incline Dumbbell Press': 'widePushUp',
   'Side Laterals to Front Raise': 'pike',
   'Arnold Press': 'pike',
   'Dumbbell Kickbacks': 'diamond',
   'Overhead Triceps Extension': 'diamond',
-  'TRX Row': 'doorRow',
+  'TRX Row': 'snowAngel',
   'Bent-Over Dumbbell Row': 'superman',
   'Renegade Row': 'taps',
   'TRX T Fly': 'tRaise',

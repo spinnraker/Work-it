@@ -115,13 +115,13 @@ Express and Standard use the routine's own exercises, weights and times, so your
 
 ### Bodyweight only (Standard)
 
-No equipment today? With **Standard** picked, tap **Bodyweight only** under the lengths. Every dumbbell, kettlebell, TRX, pull-up bar and rower move is swapped for one that needs only your body (a chair, stair or doorframe at most), with the same times and rounds. The app remembers it until you tap **With equipment**. Your routine and weights don't change, the swapped moves aren't rated, and the Log shows "· Bodyweight".
+No equipment today? With **Standard** picked, tap **Bodyweight only** under the lengths. Every dumbbell, kettlebell, TRX, pull-up bar and rower move is swapped for one that needs only your body (a chair or stair at most), with the same times and rounds. The app remembers it until you tap **With equipment**. Your routine and weights don't change, the swapped moves aren't rated, and the Log shows "· Bodyweight".
 
 | Instead of | You do |
 |---|---|
 | Pull Up, Bent-Over Row, KB High Pull | Superman Pull |
-| TRX Row | Doorframe Row |
-| Bicep / Hammer Curl | Doorframe Curl |
+| TRX Row | Reverse Snow Angel |
+| Bicep / Hammer Curl | Self-Resisted Curl (the other hand pushes against it) |
 | Bench Press / Incline Press | Push-Up / Wide Push-Up |
 | Laterals, Arnold Press | Pike Push-Up |
 | Kickbacks, Overhead Triceps Extension | Diamond Push-Up |
