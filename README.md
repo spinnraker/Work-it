@@ -130,7 +130,7 @@ No equipment today? With **Standard** picked, tap **Bodyweight only** under the 
 | Dumbbell / KB Lunge | Reverse Lunge |
 | Glute Bridge, Hip Thrust | Single-Leg Glute Bridge |
 | Sumo Squat, Goblet Squat, TRX Squat | Tempo Sumo Squat / Tempo Squat |
-| Romanian Deadlift | Single-Leg Romanian Deadlift |
+| Romanian Deadlift | Single-Leg Hip Hinge |
 | Dumbbell Step Up | Step Up |
 | TRX Hamstring Curl | Glute Bridge Walkout |
 | TRX Crossing Balance Lunge | Curtsy Lunge |
@@ -139,6 +139,8 @@ No equipment today? With **Standard** picked, tap **Bodyweight only** under the 
 | Row Sprint / Hard Row | High Knees / Bodyweight Cardio (high knees, jacks, skaters) |
 | Easy and Recovery Row | March in Place |
 | AMRAP TRX Rows | AMRAP Push-Ups |
+
+Exercises you add from the library, or make yourself, are swapped too: rows and pulls become Superman Pull, presses Push-Up or Pike Push-Up, raises and flys Prone T or Y Raise, deadlifts Single-Leg Hip Hinge, squats and lunges their bodyweight versions, and so on. Curls are left out.
 
 Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–27 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
 

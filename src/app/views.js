@@ -136,14 +136,14 @@ export function workoutView(t) {
     </div>`).join('');
   return `<div class="day-top">
     <div class="date">${esc(longDate(t))}</div>
-    <div class="day-head"><h1>${esc(d.name)}</h1>
+    <div class="day-head"><h1>${esc(bodyweightOn() ? E.bodyweightTitle(d.name) : d.name)}</h1>
       <button class="pill" data-action="switch">${ICON.swap}${S.state.order.length > 2 ? 'Routines' : 'Switch'}</button></div>
     <p class="day-sub">${st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')}` : 'Empty. Tap Add exercise to fill it from the library.'}</p>
     ${(() => {
       const r = S.state.rotation;
       if (r[S.state.rotationAt] !== d.id || r.length < 2) return '';
       const then = S.state.days[r[(S.state.rotationAt + 1) % r.length]];
-      return `<p class="rot-line">Rotation ${S.state.rotationAt + 1} of ${r.length}${then ? ` · then ${esc(then.name)}` : ''}</p>`;
+      return `<p class="rot-line">Rotation ${S.state.rotationAt + 1} of ${r.length}${then ? ` · then ${esc(bodyweightOn() ? E.bodyweightTitle(then.name) : then.name)}` : ''}</p>`;
     })()}
     ${(() => {
       const n = d.blocks.flatMap((b) => b.items).filter((it) => suggestionFor(it, 'block')).length;

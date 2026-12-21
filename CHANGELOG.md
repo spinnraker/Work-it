@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.42.2** | Dec 21, 2026 | Bodyweight only: curls are left out instead of swapped. |
+| **1.42.3** | Dec 21, 2026 | Bodyweight only: exercises added from the library (and ones you make) are swapped too. Before, they only lost the word "Dumbbell" or "TRX", leaving Row, Deadlift, Press. Single-Leg Romanian Deadlift is now Single-Leg Hip Hinge. |
+| 1.42.2 | Dec 21, 2026 | Bodyweight only: curls are left out instead of swapped. |
 | 1.42.1 | Dec 21, 2026 | Bodyweight only: no doorframe moves. Reverse Snow Angel instead of Doorframe Row, Self-Resisted Curl instead of Doorframe Curl. |
 | 1.42.0 | Dec 21, 2026 | Bodyweight only: a switch under Standard that swaps dumbbells, kettlebells, TRX, the pull-up bar and the rower for no-equipment moves, same times and rounds. Your weights stay put; the swapped moves aren't rated. |
 | 1.41.0 | Dec 18, 2026 | Your weights: weights only move between the dumbbells (3–35 lb) and kettlebells (10, 20, 30 lb) you own; set them in Settings. Weights you don't own moved to the closest one (12.5 → 12 lb). Kettlebell moves in Conditioning start at 10 or 20 lb. At your heaviest, intervals get 5 s longer instead. |

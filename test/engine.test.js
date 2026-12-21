@@ -1306,8 +1306,24 @@ test('1.42: Bodyweight only swaps every piece of equipment in Standard, keeping 
   assert.ok(!E.dayForMode(s.days.upper, 'standard').bodyweight);
   // The routine itself keeps its weights
   assert.equal(s.days.upper.blocks.find((b) => b.id === 'u-b1').items[1].weight, 15);
-  // Your own exercises: rowing → marching, weights dropped, equipment word dropped
-  assert.equal(E.bodyweightItem({ id: 'x', name: 'Dumbbell Skull Crusher', weight: 10, muscles: [], cardio: false }).name, 'Skull Crusher');
+  // Every library exercise that needs equipment gets a real swap (or is a curl, left out)
+  const BAD = /\b(row|deadlift|rdl|dumbbell|kb|kettlebell|trx|pull.?up|chin.?up|curl|press|bench|swing|fly|band|cable|barbell)\b/i;
+  for (const it of E.library()) {
+    if (it.equipment === 'stretch' || it.equipment === 'bodyweight') continue;
+    const x = { ...it, cardio: it.cardio || it.equipment === 'rower' };
+    if (E.droppedInBodyweight(x)) { assert.match(it.name, /curl/i); continue; }
+    const o = E.bodyweightItem(x);
+    assert.ok(!BAD.test(o.name), `${it.name} → ${o.name}`);
+    assert.equal(o.weight, null, it.name);
+  }
+  // Exercises you made yourself go by pattern
+  const mine = (name, extra = {}) => E.bodyweightItem({ id: 'x', name, weight: 10, muscles: [], cardio: false, ...extra }).name;
+  assert.equal(mine('Single-Arm Dumbbell Row'), 'Superman Pull');
+  assert.equal(mine('Barbell Deadlift'), 'Single-Leg Hip Hinge');
+  assert.equal(mine('Dumbbell Skull Crusher'), 'Diamond Push-Up');
+  assert.equal(mine('Chin Up', { weight: null }), 'Superman Pull');
+  assert.equal(mine('Dumbbell Thruster'), 'Squat to Overhead Reach');
+  assert.equal(mine('Side Lunge', { weight: null }), 'Side Lunge'); // already bodyweight: unchanged
   assert.equal(E.bodyweightItem({ id: 'y', name: 'Long Row', weight: null, muscles: [], cardio: true }).name, 'March in Place');
   // The setting: off by default, kept when on
   assert.equal(s.settings.bodyweight, false);
