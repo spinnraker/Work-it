@@ -103,6 +103,10 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1
 .ex-body { flex: 1; min-width: 0; padding: 6px 0; }
 .ex-body b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .ex-body span { display: block; font-size: 14px; color: var(--muted); margin-top: 2px; }
+.wstep { flex: none; display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 22px; }
+.wstep button { width: 40px; height: 40px; font-size: 20px; font-weight: 600; display: grid; place-items: center; }
+.wstep button:disabled { opacity: .3; }
+.wstep b { min-width: 52px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .trend { flex: none; width: 36px; height: 44px; display: grid; place-items: center; }
 .trend svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 

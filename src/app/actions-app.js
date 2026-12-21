@@ -3,7 +3,7 @@
 import * as E from '../engine/index.js';
 import { Cues } from './audio.js';
 import { importData, shareFile } from './files.js';
-import { cardioLabel, shortDate, today, uid } from './helpers.js';
+import { cardioLabel, day, shortDate, today, uid } from './helpers.js';
 import { beginSession } from './runner.js';
 import { saveReview } from './sheet-workout.js';
 import { closeSheet, openSheet, renderSheet } from './sheets.js';
@@ -34,6 +34,17 @@ export const appActions = {
     s[kind] = E.cleanWeights(s[kind].includes(w) ? s[kind].filter((x) => x !== w) : [...s[kind], w], []);
     save();
     renderSheet();
+  },
+  wstep({ ds }) {
+    const it = day().blocks.flatMap((b) => b.items).find((x) => x.id === ds.id);
+    if (!it || !it.weight) return;
+    const w = E.nextWeight(it.weight, ds.dir === 'up' ? 'up' : 'down', E.weightsFor(it, S.state.settings));
+    if (!w || w === it.weight) return;
+    it.weight = w;
+    it.trend = null;
+    it.holdUntil = null;
+    save();
+    render();
   },
   bodyweight({ ds }) {
     S.state.settings.bodyweight = ds.value === 'on';

@@ -111,7 +111,7 @@ Under the routine's name, pick how long today's workout is (each button shows it
 | **Standard** | Every exercise, the whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds; other 3-round circuits at 2 rounds; no finisher row. Sprints keep all rounds; Row Intervals runs 3 of 4. | about 30–36 min |
 | **Full** | Everything, as the routine is written, and where you edit it | about 39–44 min |
 
-Express and Standard use the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. Their lists are read-only: switch to Full to edit. Any length moves the rotation on, and the Log shows "· Express" or "· Standard".
+Express and Standard use the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. To change a weight before you start, tap **−** / **+** next to it in the list. It steps through the weights you own (Settings → Your weights) and sticks for next time. For anything else, switch to Full to edit. Any length moves the rotation on, and the Log shows "· Express" or "· Standard".
 
 ### Bodyweight only (Standard)
 

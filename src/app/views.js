@@ -110,9 +110,19 @@ export function bodyweightOn() {
 }
 
 /** Express or Standard, read-only: it follows the routine, so edits happen in Full. */
+/** − 15 lb + : change a weight right from the Express / Standard list. Steps through the weights you own. */
+function weightStepper(it) {
+  const owned = E.weightsFor(it, S.state.settings);
+  const down = E.nextWeight(it.weight, 'down', owned);
+  const up = E.nextWeight(it.weight, 'up', owned);
+  const btn = (dir, label, ok) => `<button data-action="wstep" data-id="${esc(it.id)}" data-dir="${dir}" aria-label="${label} ${esc(it.name)}"${ok ? '' : ' disabled'}>${dir === 'up' ? '+' : '−'}</button>`;
+  return `<div class="wstep">${btn('down', 'Lighter', !!down)}<b>${esc(E.lb(it.weight))}</b>${btn('up', 'Heavier', up && up !== it.weight)}</div>`;
+}
+
 function modeList(d, mode) {
   const x = E.dayForMode(d, mode, E.modeOpts(S.state.settings));
-  const ro = (it, rounds) => `<div class="ex"><div class="ex-body"><b>${esc(it.name)}</b><span>${esc(E.describe(it, rounds))}</span></div></div>`;
+  const busy = !!(S.state.active && S.state.active.date === today());
+  const ro = (it, rounds) => `<div class="ex"><div class="ex-body"><b>${esc(it.name)}</b><span>${esc(E.describe(it.weight && !busy ? { ...it, weight: null } : it, rounds))}</span></div>${it.weight && !busy ? weightStepper(it) : ''}</div>`;
   const blocks = x.blocks.map((b) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3></div>
       <div class="circuit">${b.items.map((it) => ro(it, b.rounds)).join('')}</div>
@@ -120,8 +130,8 @@ function modeList(d, mode) {
   const sec = (k) => (x[k].length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME[k]}</h2></div>${x[k].map((it) => ro(it, it.sets)).join('')}</section>` : '');
   const note = mode === 'standard' && x.bodyweight
     ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or stair at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated.`
-    : `${MODE_NOTE[mode]} Same exercises and weights as the routine.`;
-  return `<p class="hint express-note">${note} Switch to Full to edit.</p>
+    : `${MODE_NOTE[mode]} Same exercises and weights as the routine. Tap − / + to change a weight; it sticks for next time too.`;
+  return `<p class="hint express-note">${note} Switch to Full to edit anything else.</p>
     ${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;
 }
 
