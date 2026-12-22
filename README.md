@@ -201,6 +201,13 @@ Muscle grows from sets taken close to failure with a load that keeps going up. S
 
 Editing an exercise shows the weight you used last time.
 
+## During a workout
+
+- **Change a weight**: tap **−** / **+** under the exercise's name. It steps through the weights you own and sticks in the routine, like changing it before you start. The Log records the weight you ended on.
+- **Swap**: tap **Swap** to pause and pick another exercise from the library. It takes that spot, with the same interval length, for the rest of this workout only; your routine stays as it is. If you'd already done some rounds, the Log shows both exercises. The interval you were on starts over. The one you swap in isn't rated.
+- **AMRAP**: tap **+** each time you finish a round. You see last time's count and your best at the same length. Fix the number after the workout if you missed one. Any interval whose name starts with "AMRAP" gets the counter.
+- Swap covers everything in the blocks except the AMRAP; warm-up and cool-down stretches are changed in the routine.
+
 ## Editing
 
 - **⋯ on an exercise**: name, muscles, interval length, weight (or sets, hold, reps and sides for stretches), a one-line form cue, move up/down, remove, or **Swap for another exercise** (opens the library on the same muscle; the new one keeps the spot and interval length).
@@ -226,6 +233,12 @@ Filter by equipment and muscle, or search by name. Exercises for the muscles you
 
 - **Log**: workouts this week, a week streak (weeks with 2+ workouts), a month calendar (filled = finished, ring = ended early), and every workout with what you did, the weights, your ratings and your note.
 
+- **Progress**: how each exercise has moved ("15 → 20 lb"), the latest five first. Tap one for a chart and every time you've done it; drag along the chart to read each workout. You can also tap an exercise in the Express or Standard list, or open it in Full. Weighted moves show weight, AMRAPs show rounds, and rated bodyweight moves show interval length (saved since 1.44).
+
+## Keeping your data safe
+
+Everything is on this device only, so the app reminds you to back up: 2 weeks after your first workouts, then 4 weeks after each backup, once there are 3 workouts not backed up. **Later** asks again in a week. Settings shows when the last backup was. A warning appears if the device can't save changes, and after a workout the app asks the browser not to clear its storage (the browser decides).
+
 ## How it works
 
 No build step: the browser loads `src/app/main.js` as an ES module and follows its imports. `npm test` runs the engine tests in Node from the same files.
@@ -240,6 +253,7 @@ src/
     validate.js    loading saved data, upgrades clean.js     validating one exercise
     rotation.js    the cycle of routines        progression.js  ↑ / ↓ and the 4-week suggestion
     history.js     log stats                    state.js     defaults, fresh state
+    exercise-log.js  progress, AMRAP scores     backup.js    when to remind you
     express.js     the Express version
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
@@ -249,6 +263,7 @@ src/
     actions.js     button → handler lookup      actions-*.js the handlers: routines, exercises, the rest
     events.js      page-wide listeners
     sheets.js      sheets and form controls     sheet-*.js   one file per kind of sheet
+    backup.js      reminder, save warning
     drag.js, files.js, toast.js, updates.js, helpers.js, base.js
 ```
 

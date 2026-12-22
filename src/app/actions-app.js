@@ -2,7 +2,8 @@
 
 import * as E from '../engine/index.js';
 import { Cues } from './audio.js';
-import { importData, shareFile } from './files.js';
+import { backupLater, exportBackup } from './backup.js';
+import { importData } from './files.js';
 import { cardioLabel, day, shortDate, today, uid } from './helpers.js';
 import { beginSession } from './runner.js';
 import { saveReview } from './sheet-workout.js';
@@ -55,7 +56,8 @@ export const appActions = {
     openSheet({ type: 'settings' });
   },
   close() {
-    if (S.sheet && S.sheet.type === 'review' && !S.sheet.fresh) openSheet({ type: 'session', id: S.sheet.id });
+    if (S.sheet && S.sheet.back) openSheet(S.sheet.back);
+    else if (S.sheet && S.sheet.type === 'review' && !S.sheet.fresh) openSheet({ type: 'session', id: S.sheet.id });
     else if (S.sheet && (S.sheet.type === 'routine' || S.sheet.type === 'new-routine' || S.sheet.type === 'rotation')) openSheet({ type: 'routines' });
     else closeSheet();
   },
@@ -65,8 +67,9 @@ export const appActions = {
   review() {
     const s = S.state.sessions.find((x) => x.id === S.sheet.id);
     const ratings = {};
-    s.results.forEach((r) => { if (r.rating) ratings[r.id] = r.rating; });
-    openSheet({ type: 'review', id: s.id, draft: { ratings, note: s.note }, fresh: false });
+    const rounds = {};
+    s.results.forEach((r) => { if (r.rating) ratings[r.id] = r.rating; if (r.rounds != null) rounds[r.id] = r.rounds; });
+    openSheet({ type: 'review', id: s.id, draft: { ratings, rounds, note: s.note }, fresh: false });
   },
   'add-cardio'() {
     openSheet({ type: 'cardio', draft: { kind: 'walk', minutes: 30, when: 'today' } });
@@ -124,7 +127,20 @@ export const appActions = {
     setTimeout(() => { if (!S.R) Cues.release(); }, 3000);
   },
   export() {
-    shareFile(JSON.stringify(S.state, null, 1), `work-it-${today()}.json`, 'application/json', 'Work it backup');
+    exportBackup();
+  },
+  'backup-later'() {
+    backupLater();
+  },
+  info() {
+    S.info = !S.info;
+    render();
+  },
+  progress({ ds }) {
+    openSheet({ type: 'progress', name: ds.name, back: S.sheet });
+  },
+  'progress-list'() {
+    openSheet({ type: 'progress-list' });
   },
   'check-update'() {
     checkForUpdate();

@@ -133,23 +133,46 @@ export function sectionSeconds(day, section, repSeconds = 3) {
   return estimateSeconds(buildPlan(d, { repSeconds }));
 }
 
-/** Per-exercise results and completion % for a finished (or ended) session. */
-export function summarize(day, steps, done, status, index) {
+/**
+ * Per-exercise results and completion % for a finished (or ended) session.
+ * opts.swaps: exercises swapped out mid-workout, in order, as { ex, item, at }:
+ * `item` had that spot until step `at`. What was done before counts for it,
+ * the rest for the exercise that took over.
+ * opts.amrap: AMRAP rounds counted, by step index.
+ */
+export function summarize(day, steps, done, status, index, { swaps = [], amrap = {} } = {}) {
   const flat = flatten(day);
-  const targets = workTargets(steps, flat.length);
-  const got = workDone(steps, done, flat.length);
+  const isDone = new Set(done);
   const reachedStep = status === 'completed' ? steps.length : index;
-  const results = flat.map((f, i) => {
-    const reached = steps.some((s, si) => s.ex === i && si < reachedStep);
-    const status2 = got[i] >= targets[i] ? 'done' : got[i] > 0 ? 'partial' : reached ? 'skipped' : 'not reached';
-    return {
-      id: f.item.id, name: f.item.name, section: f.section, muscles: f.item.muscles.slice(),
-      weight: f.item.weight, done: got[i], target: targets[i], status: status2, rating: null,
-      // Seconds of cardio actually done (each completed interval counts in full).
-      cardioSec: f.item.cardio ? got[i] * f.item.seconds : 0,
+  const results = flat.flatMap((f, i) => {
+    const out = [];
+    const part = (item, from, to, swappedOut) => {
+      const work = steps.map((s, si) => si).filter((si) => steps[si].ex === i && steps[si].kind === 'work' && si >= from && si < to);
+      const got = work.filter((si) => isDone.has(si)).length;
+      if (swappedOut ? !got : !work.length) return;
+      const reached = steps.some((s, si) => s.ex === i && si >= from && si < Math.min(to, reachedStep));
+      const counted = work.filter((si) => amrap[si] != null);
+      out.push({
+        id: item.id, name: item.name, section: f.section, muscles: item.muscles.slice(),
+        weight: item.weight, seconds: item.kind === 'dynamic' ? null : item.seconds,
+        done: got, target: work.length,
+        status: got >= work.length ? 'done' : got > 0 ? 'partial' : reached ? 'skipped' : 'not reached', rating: null,
+        // AMRAP rounds; null if they weren't counted.
+        rounds: counted.length ? counted.reduce((n, si) => n + amrap[si], 0) : null,
+        // Seconds of cardio actually done (each completed interval counts in full).
+        cardioSec: item.cardio ? got * item.seconds : 0,
+      });
     };
+    let from = 0;
+    for (const w of swaps) {
+      if (w.ex !== i) continue;
+      part(w.item, from, w.at, true);
+      from = Math.max(from, w.at);
+    }
+    part(f.item, from, steps.length, false);
+    return out;
   });
-  const total = targets.reduce((a, b) => a + b, 0);
-  const sum = got.reduce((a, b) => a + b, 0);
+  const total = workTargets(steps, flat.length).reduce((a, b) => a + b, 0);
+  const sum = workDone(steps, done, flat.length).reduce((a, b) => a + b, 0);
   return { results, completionPct: total ? Math.round((sum / total) * 100) : 0 };
 }

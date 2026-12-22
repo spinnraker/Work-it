@@ -2,6 +2,7 @@
 
 import * as E from '../engine/index.js';
 import { day, esc, list, shortDate } from './helpers.js';
+import { progressText } from './sheet-progress.js';
 import { seg, stepper } from './sheets.js';
 import { S } from './store.js';
 import { suggestionFor } from './views.js';
@@ -33,6 +34,7 @@ export function itemSheet() {
       <div class="nudge-actions"><button class="btn small" data-action="sugg-up">Go up to ${esc(E.lb(sg.to))}</button>
         <button class="btn small ghost" data-action="sugg-hold">Not yet</button></div>
     </div>` : '';
+  const prog = live && S.sheet.sec === 'block' ? E.exerciseProgress(S.state.sessions, live.name) : null;
   const weightFmt = (w) => (w ? E.lb(w) : 'Bodyweight');
   const fields = interval
     ? `<div class="field"><span>Interval</span>${stepper('seconds', x.seconds, 'time', 15, 3600, (v) => (S.sheet.sec === 'block' && (day().blocks[S.sheet.b] || {}).rounds === 1 ? E.clock(v) : `${E.clock(v)} each`))}</div>
@@ -54,6 +56,7 @@ export function itemSheet() {
   return `<div class="sheet-top"><button data-action="close">Cancel</button>
       <button class="done" data-action="save-item" ${x.name.trim() ? '' : 'disabled'}>${isAdd ? 'Add' : 'Save'}</button></div>
     <h1 id="sheet-title" class="detail-name" tabindex="-1">${isAdd ? 'Your own exercise' : esc(x.name || 'Exercise')}</h1>
+    ${prog ? `<button class="link" data-action="progress" data-name="${esc(live.name)}">Progress · ${esc(progressText(prog))} ›</button>` : ''}
     ${nudge}
     ${picker}
     <label class="field"><span>Name</span><input type="text" data-field="name" value="${esc(x.name)}" placeholder="e.g. Push Up" maxlength="80" autocomplete="off"></label>

@@ -33,6 +33,7 @@ export function freshState() {
     settings: defaultSettings(),
     sessions: [],
     cardio: [], // cardio done outside the app: { id, date, minutes, kind }
+    backup: { at: null, snoozeUntil: null }, // last export (ms), and when to ask again after Later
     active: null,
   };
 }

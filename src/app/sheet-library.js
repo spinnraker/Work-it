@@ -3,6 +3,7 @@
 import * as E from '../engine/index.js';
 import { SEC_NAME, sheetEl } from './base.js';
 import { day, esc, list, plural, uid } from './helpers.js';
+import { swapInRun } from './runner.js';
 import { destKind, destinations } from './sheet-exercise.js';
 import { closeSheet, openSheet, renderSheet } from './sheets.js';
 import { S, save } from './store.js';
@@ -12,10 +13,16 @@ import { toast } from './toast.js';
 
 export const LIB = E.library();
 
+/** The exercise being swapped: in the routine, or (run) in the workout that's running. */
+function swapTarget(s) {
+  return s.run ? S.R.flat[s.ex].item : list(s.sec, s.b)[s.i];
+}
+
 export function openLibrary(mode, opts) {
   const s = { type: 'library', mode, eq: '', muscle: '', q: '', ...opts };
   if (mode === 'swap') {
-    const it = list(s.sec, s.b)[s.i];
+    const it = swapTarget(s);
+    if (s.run && / · Bodyweight$/.test(S.state.active.snapshot.name)) s.eq = 'bodyweight';
     s.muscle = it.muscles[0] || '';
     s.kind = it.kind === 'interval' ? 'interval' : 'stretch';
   } else {
@@ -27,7 +34,7 @@ export function openLibrary(mode, opts) {
 }
 
 export function libMatches() {
-  const target = S.sheet.mode === 'swap' ? list(S.sheet.sec, S.sheet.b)[S.sheet.i] : null;
+  const target = S.sheet.mode === 'swap' ? swapTarget(S.sheet) : null;
   const prefer = target ? target.muscles : E.dayStats(day()).muscleIds;
   return E.filterLibrary(LIB, { kind: S.sheet.kind, equipment: S.sheet.eq, muscle: S.sheet.muscle, q: S.sheet.q, prefer });
 }
@@ -35,7 +42,7 @@ export function libMatches() {
 export function libRows() {
   const found = libMatches();
   const here = S.sheet.mode === 'add' ? new Set(list(S.sheet.sec, S.sheet.b).map((x) => x.name)) : new Set();
-  const target = S.sheet.mode === 'swap' ? list(S.sheet.sec, S.sheet.b)[S.sheet.i] : null;
+  const target = S.sheet.mode === 'swap' ? swapTarget(S.sheet) : null;
   const rows = found.map((x) => {
     const added = here.has(x.name) || (target && target.name === x.name);
     const sub = [E.EQUIPMENT[x.equipment], x.muscles.map((m) => E.MUSCLES[m].name).join(', '),
@@ -51,13 +58,13 @@ export function libRows() {
 
 export function librarySheet() {
   const swap = S.sheet.mode === 'swap';
-  const target = swap ? list(S.sheet.sec, S.sheet.b)[S.sheet.i] : null;
+  const target = swap ? swapTarget(S.sheet) : null;
   const chip = (action, value, label, on) => `<button class="chip" data-action="${action}" data-value="${esc(value)}" aria-pressed="${on}">${esc(label)}</button>`;
   const eqs = S.sheet.kind === 'interval' ? [['', 'All'], ['trx', 'TRX'], ['dumbbell', 'Dumbbell'], ['kettlebell', 'Kettlebell'], ['rower', 'Rower'], ['bodyweight', 'Bodyweight']] : [];
   const muscles = E.MUSCLE_IDS.filter((m) => LIB.some((x) => x.muscles.includes(m) && (S.sheet.kind === 'stretch') === (x.equipment === 'stretch')));
   return `<div class="sheet-top">${swap ? '<button data-action="close">Cancel</button><span></span>' : '<span></span><button class="done" data-action="close">Done</button>'}</div>
     <h1 id="sheet-title" class="detail-name" tabindex="-1">${swap ? `Swap ${esc(target.name)}` : 'Exercise library'}</h1>
-    <p class="lead">${swap ? 'Pick one to take its place. It keeps the same spot and interval length.' : 'Tap to add. Add as many as you like.'}</p>
+    <p class="lead">${S.sheet.run ? 'Just for this workout: your routine stays as it is. The interval length stays the same.' : swap ? 'Pick one to take its place. It keeps the same spot and interval length.' : 'Tap to add. Add as many as you like.'}</p>
     ${swap ? '' : `<div class="field"><span>Add to</span><div class="chips">${destinations().map(([v, l]) => chip('lib-dest', v, l, S.sheet.dest === v)).join('')}</div></div>`}
     <label class="field lib-search"><span class="sr-only">Search</span>
       <input type="search" data-lib="q" value="${esc(S.sheet.q)}" placeholder="Search" autocomplete="off" enterkeyhint="search"></label>
@@ -76,6 +83,13 @@ export function libPick(name) {
   const entry = LIB.find((x) => x.name === name);
   if (!entry) return;
   const last = E.lastWeight(S.state.sessions, name);
+  if (S.sheet.run) {
+    const it = E.fromLibrary(entry, { kind: 'interval', seconds: swapTarget(S.sheet).seconds, last });
+    it.weight = E.snapWeight(it.weight, E.weightsFor(it, S.state.settings));
+    swapInRun(S.sheet.ex, it);
+    closeSheet();
+    return;
+  }
   if (S.sheet.mode === 'swap') {
     const arr = list(S.sheet.sec, S.sheet.b);
     const old = arr[S.sheet.i];

@@ -42,6 +42,11 @@ export function weightsFor(item, gear) {
   return (isKettlebell(item) ? gear.kettlebells : gear.dumbbells) || [];
 }
 
+/** What to grab: "20 lb kettlebell", "15 lb dumbbells". */
+export function gearName(item) {
+  return isKettlebell(item) ? 'kettlebell' : 'dumbbells';
+}
+
 /**
  * The next weight up or down. With a list of weights you own: the next one
  * you have (null going down past the lightest = no weight; going up past the

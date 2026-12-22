@@ -8,20 +8,24 @@ import { toast } from './toast.js';
 
 // ---------- files ----------
 
-export function shareFile(text, name, type, title) {
+/** Resolves to true once the file is handed over, false if you closed the share sheet. */
+export async function shareFile(text, name, type, title) {
   // Downloads are unreliable in an iPhone home-screen app; the share sheet
   // lets you save to Files instead.
   const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
   if (touch && navigator.canShare && typeof File === 'function') {
     const file = new File([text], name, { type });
     if (navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title }).catch((e) => {
-        if (e && e.name !== 'AbortError') download(text, name, type);
-      });
-      return;
+      try {
+        await navigator.share({ files: [file], title });
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return false;
+      }
     }
   }
   download(text, name, type);
+  return true;
 }
 
 export function download(text, name, type) {
@@ -51,6 +55,7 @@ export function importData() {
       const note = dropped ? ` ${plural(dropped, 'record')} in it can’t be read and will be skipped.` : '';
       if (!confirm(`Replace all current data with this backup?${note}`)) return;
       S.state = next;
+      S.state.backup = { at: Date.now(), snoozeUntil: null }; // the file just read is the backup
       save();
       closeSheet();
       toast('Backup restored');

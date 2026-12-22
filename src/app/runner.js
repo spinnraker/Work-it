@@ -1,10 +1,12 @@
 // Running a workout: walks the step list with a wall-clock timer.
 
 import * as E from '../engine/index.js';
+import { keepStorage } from './backup.js';
 import { Cues, lockScreen, releaseScreen } from './audio.js';
 import { app, dock, runEl } from './base.js';
 import { day, today, uid } from './helpers.js';
 import { renderRun, updateClock } from './run-view.js';
+import { openLibrary } from './sheet-library.js';
 import { openSheet } from './sheets.js';
 import { S, save } from './store.js';
 import { toast } from './toast.js';
@@ -28,6 +30,7 @@ export function beginSession() {
     S.state.active = {
       id: uid(), date: today(), startedAt: Date.now(), snapshot,
       repSeconds: S.state.settings.repSeconds, stepIndex: 0, done: [], activeMs: 0,
+      swaps: [], amrap: {}, // changes mid-workout, and AMRAP rounds by step (see E.summarize)
     };
     save();
     fresh = true;
@@ -98,6 +101,7 @@ export function enterStep(i, startAt, natural) {
   S.R.index = i;
   S.R.stepStart = startAt;
   S.R.reenter = false;
+  delete S.state.active.amrap[i]; // the interval starts over, so its count does too
   if (!natural) {
     Cues.cancel();
     const c = E.enterCue(S.R.steps[i]);
@@ -175,9 +179,61 @@ export function back() {
   const elapsed = (S.R.pausedAt != null ? S.R.pausedAt : Date.now()) - S.R.stepStart;
   const target = E.backTarget(S.R.steps, S.R.index, S.R.reenter ? 0 : elapsed);
   for (const i of [...S.R.done]) if (i >= target) S.R.done.delete(i);
+  const a = S.state.active;
+  for (const k of Object.keys(a.amrap)) if (Number(k) >= target) delete a.amrap[k];
+  // Anything redone from here counts for the exercise that's there now.
+  for (const w of a.swaps) w.at = Math.min(w.at, target);
   unpauseForJump();
   enterStep(target, Date.now(), false);
 }
+
+// ---------- changes mid-workout ----------
+
+/** Lighter or heavier for the exercise on screen. Like − / + before starting, it sticks in the routine. */
+export function changeWeight(dir) {
+  const it = S.R && itemOf(S.R.steps[S.R.index]);
+  if (!it || !it.weight) return;
+  const w = E.nextWeight(it.weight, dir, E.weightsFor(it, S.state.settings));
+  if (!w || w === it.weight) return;
+  it.weight = w;
+  const d = S.state.days[S.state.active.snapshot.id];
+  const saved = d && d.blocks.flatMap((b) => b.items).find((x) => x.id === it.id);
+  if (saved) Object.assign(saved, { weight: w, trend: null, holdUntil: null });
+  save();
+  renderRun();
+}
+
+/** Pause and pick another exercise for this spot. */
+export function openRunSwap() {
+  if (!S.R || S.R.finished) return;
+  pause();
+  openLibrary('swap', { run: true, ex: S.R.steps[S.R.index].ex, sec: 'block' });
+}
+
+/** Take over spot `ex` for the rest of this workout; the routine stays as it is. */
+export function swapInRun(ex, item) {
+  const a = S.state.active;
+  const f = S.R.flat[ex];
+  const items = a.snapshot.blocks[f.block].items;
+  // Same interval length and spot, so the steps don't move.
+  a.swaps.push({ ex, item: f.item, at: S.R.index });
+  items[items.indexOf(f.item)] = item;
+  S.R.flat = E.flatten(a.snapshot);
+  S.R.reenter = true; // this step starts over with the new exercise
+  persist();
+  renderRun();
+}
+
+/** Count a round of the AMRAP that's running. */
+export function countRound(delta) {
+  if (!S.R || S.R.finished) return;
+  const n = S.state.active.amrap;
+  n[S.R.index] = Math.min(999, Math.max(0, (n[S.R.index] || 0) + delta));
+  save();
+  renderRun();
+}
+
+const extras = (a) => ({ swaps: a.swaps, amrap: a.amrap });
 
 export function finish(status) {
   if (!S.R || S.R.finished) return;
@@ -185,13 +241,13 @@ export function finish(status) {
   S.R.finished = true;
   clearInterval(S.R.timer);
   const a = S.state.active;
-  const sum = E.summarize(a.snapshot, S.R.steps, [...S.R.done], status, S.R.index);
+  const sum = E.summarize(a.snapshot, S.R.steps, [...S.R.done], status, S.R.index, extras(a));
   const durationSec = Math.round(S.R.activeMs / 1000);
   S.state.active = null;
   Cues.cancel();
   if (status === 'completed') Cues.done();
   closeRun();
-  if (!sum.results.some((r) => r.done > 0)) {
+  if (!sum.results.some((r) => r.done > 0 || r.rounds)) {
     save();
     render();
     toast('Workout ended · nothing logged');
@@ -206,7 +262,8 @@ export function finish(status) {
   }
   save();
   render();
-  openSheet({ type: 'review', id: rec.id, draft: { ratings: {}, note: '' }, fresh: true });
+  keepStorage();
+  openSheet({ type: 'review', id: rec.id, draft: { ratings: {}, rounds: {}, note: '' }, fresh: true });
 }
 
 export function record(a, status, sum, durationSec) {
@@ -236,8 +293,8 @@ export function closeStale() {
   const a = S.state.active;
   if (!a || a.date === today() || S.R) return;
   const steps = E.buildPlan(a.snapshot, { repSeconds: a.repSeconds });
-  const sum = E.summarize(a.snapshot, steps, a.done, 'ended', a.stepIndex);
-  if (sum.results.some((r) => r.done > 0)) S.state.sessions.push(record(a, 'ended', sum, Math.round(a.activeMs / 1000)));
+  const sum = E.summarize(a.snapshot, steps, a.done, 'ended', a.stepIndex, extras(a));
+  if (sum.results.some((r) => r.done > 0 || r.rounds)) S.state.sessions.push(record(a, 'ended', sum, Math.round(a.activeMs / 1000)));
   S.state.active = null;
   save();
 }

@@ -2,6 +2,7 @@
 
 import * as E from '../engine/index.js';
 import { hasSpeech, pickVoice, voiceList, voiceQuality } from './audio.js';
+import { lastBackupLabel } from './backup.js';
 import { esc } from './helpers.js';
 import { seg, stepper } from './sheets.js';
 import { S } from './store.js';
@@ -58,7 +59,7 @@ export function settingsSheet() {
     <div class="field"><span>Dynamic stretch pace</span>${stepper('repSeconds', s.repSeconds, 'pace', 2, 6, (v) => `${v} s per rep`)}</div>
     <div class="section-label">Data</div>
     <div class="rows">
-      <button class="row-btn" data-action="export">Export backup <span>JSON</span></button>
+      <button class="row-btn" data-action="export">Export backup <span>${esc(lastBackupLabel())}</span></button>
       <button class="row-btn" data-action="import">Import backup <span>Replaces data</span></button>
     </div>
     <div class="section-label">About</div>

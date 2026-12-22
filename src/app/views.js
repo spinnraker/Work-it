@@ -1,9 +1,11 @@
 // The two tabs: Workout and Log.
 
 import * as E from '../engine/index.js';
+import { backupBanner } from './backup.js';
 import { DAY_LETTERS, ICON, SEC_NAME, app, dock } from './base.js';
 import { blockLabel, cardioLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
 import { closeStale } from './runner.js';
+import { progressRow } from './sheet-progress.js';
 import { S } from './store.js';
 
 // ---------- main views ----------
@@ -89,6 +91,7 @@ const MODE_NAME = { express: 'Express', standard: 'Standard', full: 'Full' };
 const MODE_NOTE = {
   express: 'The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds.',
   standard: 'Every exercise, the whole warm-up and cool-down, and Heavy Lifts at full rounds. Other circuits run 2 rounds, and there’s no finisher row.',
+  full: 'Everything, as the routine is written. Tap ⋯ to edit anything, or drag ≡ to reorder.',
 };
 
 /** Express, Standard or Full: which version of the routine Start runs. */
@@ -109,7 +112,6 @@ export function bodyweightOn() {
   return S.state.settings.mode === 'standard' && !!S.state.settings.bodyweight;
 }
 
-/** Express or Standard, read-only: it follows the routine, so edits happen in Full. */
 /** − 15 lb + : change a weight right from the Express / Standard list. Steps through the weights you own. */
 function weightStepper(it) {
   const owned = E.weightsFor(it, S.state.settings);
@@ -119,20 +121,32 @@ function weightStepper(it) {
   return `<div class="wstep">${btn('down', 'Lighter', !!down)}<b>${esc(E.lb(it.weight))}</b>${btn('up', 'Heavier', up && up !== it.weight)}</div>`;
 }
 
+/** What the picked length does, behind the ⓘ. */
+function modeNote(mode) {
+  if (mode === 'full') return MODE_NOTE.full;
+  return bodyweightOn()
+    ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or stair at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated. Switch to Full to edit.`
+    : `${MODE_NOTE[mode]} Same exercises and weights as the routine. Tap − / + to change a weight; it sticks for next time too. Tap an exercise you’ve done to see its progress. Switch to Full to edit anything else.`;
+}
+
+/** Express or Standard, read-only: it follows the routine, so edits happen in Full. */
 function modeList(d, mode) {
   const x = E.dayForMode(d, mode, E.modeOpts(S.state.settings));
+  const tracked = new Set(E.progressList(S.state.sessions).map((p) => p.name));
   const busy = !!(S.state.active && S.state.active.date === today());
-  const ro = (it, rounds) => `<div class="ex"><div class="ex-body"><b>${esc(it.name)}</b><span>${esc(E.describe(it.weight && !busy ? { ...it, weight: null } : it, rounds))}</span></div>${it.weight && !busy ? weightStepper(it) : ''}</div>`;
+  const ro = (it, rounds) => {
+    const text = `<b>${esc(it.name)}</b><span>${esc(E.describe(it.weight && !busy ? { ...it, weight: null } : it, rounds))}</span>`;
+    const body = it.kind === 'interval' && tracked.has(it.name)
+      ? `<button class="ex-body" data-action="progress" data-name="${esc(it.name)}">${text}</button>`
+      : `<div class="ex-body">${text}</div>`;
+    return `<div class="ex">${body}${it.weight && !busy ? weightStepper(it) : ''}</div>`;
+  };
   const blocks = x.blocks.map((b) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3></div>
       <div class="circuit">${b.items.map((it) => ro(it, b.rounds)).join('')}</div>
     </div>`).join('');
   const sec = (k) => (x[k].length ? `<section class="sec"><div class="sec-head"><h2>${SEC_NAME[k]}</h2></div>${x[k].map((it) => ro(it, it.sets)).join('')}</section>` : '');
-  const note = mode === 'standard' && x.bodyweight
-    ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or stair at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated.`
-    : `${MODE_NOTE[mode]} Same exercises and weights as the routine. Tap − / + to change a weight; it sticks for next time too.`;
-  return `<p class="hint express-note">${note} Switch to Full to edit anything else.</p>
-    ${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;
+  return `${sec('warmup')}<section class="sec">${blocks}</section>${sec('cooldown')}`;
 }
 
 export function workoutView(t) {
@@ -148,7 +162,7 @@ export function workoutView(t) {
     <div class="date">${esc(longDate(t))}</div>
     <div class="day-head"><h1>${esc(bodyweightOn() ? E.bodyweightTitle(d.name) : d.name)}</h1>
       <button class="pill" data-action="switch">${ICON.swap}${S.state.order.length > 2 ? 'Routines' : 'Switch'}</button></div>
-    <p class="day-sub">${st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')}` : 'Empty. Tap Add exercise to fill it from the library.'}</p>
+    <p class="day-sub"><span>${st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')}` : 'Empty. Tap Add exercise to fill it from the library.'}</span><button class="info-btn" data-action="info" aria-expanded="${S.info}" aria-label="About this workout length">${ICON.info}</button></p>
     ${(() => {
       const r = S.state.rotation;
       if (r[S.state.rotationAt] !== d.id || r.length < 2) return '';
@@ -160,6 +174,8 @@ export function workoutView(t) {
       return n ? `<p class="nudge-note">${ICON.up}<span>${n === 1 ? '1 exercise has' : `${n} exercises have`} been at the same weight for 4 weeks. Tap ↑ to go up a dumbbell.</span></p>` : '';
     })()}
     ${modeSeg()}
+    ${S.info ? `<p class="hint express-note">${modeNote(S.state.settings.mode)}</p>` : ''}
+    ${a ? '' : backupBanner()}
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
     </div>
     <div class="day-list">
@@ -207,6 +223,16 @@ function cardioCard(t) {
   </div>`;
 }
 
+/** The exercises done most recently, with how their weight has moved. */
+function progressCard() {
+  const all = E.progressList(S.state.sessions);
+  if (!all.length) return '';
+  const SHOW = 5;
+  return `<div class="prog-card"><div class="section-label">Progress</div>
+    <div class="rows">${all.slice(0, SHOW).map(progressRow).join('')}</div>
+    ${all.length > SHOW ? `<button class="link" data-action="progress-list">All ${all.length} exercises ›</button>` : ''}</div>`;
+}
+
 export function logView(t) {
   // Workouts and cardio logged outside the app, newest first.
   const entries = [
@@ -224,6 +250,7 @@ export function logView(t) {
   return `<div class="log-side">
     <div class="date">${esc(longDate(t))}</div>
     <h1>Log</h1>
+    ${backupBanner()}
     ${cardioCard(t)}
     <div class="stats">
       <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>
@@ -234,6 +261,7 @@ export function logView(t) {
     ${calendar(t)}
     </div>
     <div class="log-list">
+    ${progressCard()}
     <div class="section-label">History</div>
     <div class="rows">${rows || '<p class="empty-note">No workouts yet.</p>'}</div>
     </div>`;

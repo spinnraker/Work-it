@@ -434,6 +434,37 @@ textarea:focus { border-color: var(--fg); }
 .voice-row[aria-pressed="true"] span { color: var(--fg); font-weight: 700; }
 .voice-row em { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
 
+/* ---------- changes mid-workout ---------- */
+
+.s-change { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.s-swap { display: inline-flex; align-items: center; gap: 6px; height: 43px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 22px; font-size: 15px; font-weight: 600; }
+.s-swap svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s-count { flex: none; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 17px; }
+.s-count b { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.s-count span { min-width: 104px; text-align: center; }
+.s-count button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--fg); font-size: 26px; line-height: 1; text-align: center; }
+.s-count button.plus { background: var(--fg); color: var(--bg); }
+.s-count button:disabled { opacity: .3; }
+
+/* ---------- exercise progress ---------- */
+
+.prog-card { margin-bottom: 36px; }
+.chart { margin-top: 28px; max-width: 520px; }
+.chart figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.chart output { color: var(--fg); font-variant-numeric: tabular-nums; }
+.chart svg { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; cursor: crosshair; }
+.chart text { font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .grid, .chart .cross { stroke: var(--line); stroke-width: 1; }
+.chart path { fill: none; stroke: var(--fg); stroke-width: 2; stroke-linejoin: round; }
+.chart circle { fill: var(--fg); stroke: var(--bg); stroke-width: 2; }
+
+/* ---------- backup ---------- */
+
+.banner.backup small { display: block; color: var(--muted); font-size: 13px; }
+.banner-btns { flex: none; display: flex; align-items: center; gap: 14px; }
+.sheet.session:not([hidden]) ~ .not-saving { display: none; } /* it would cover End; shows once the workout is over */
+.not-saving:not([hidden]) ~ .update { top: calc(env(safe-area-inset-top) + 90px); }
+
 /* ======================================================================
    Responsive: tablets and landscape.
    Phones (the default above) use the full width up to 480 px. Tablets get
@@ -510,12 +541,42 @@ textarea:focus { border-color: var(--fg); }
   .session .s-stage > .ring { margin-top: 0; }
   .session .s-stage > .ring + * { margin-top: var(--ring-gap); }
   .session .s-now { padding: 4px 10px; }
+  .session .s-change { margin-top: 8px; }
+  .session .s-count button { width: 40px; height: 40px; }
+  .session .s-count b { font-size: 24px; }
   .session .ctl { gap: 2px; font-size: 12px; }
   .session .ctl i { width: 44px; height: 44px; }
   .session .ctl.main i { width: 60px; height: 60px; }
   .session .controls { margin-top: 2px; }
   .dock { padding-top: 16px; }
   .dock .btn.big { height: 50px; font-size: 17px; }
+}
+
+/* Shorter phones upright: tighter type and controls, so the weight, Swap and round counter fit. */
+@media (orientation: portrait) and (max-height: 740px) {
+  .session { --ring-gap: 14px; }
+  .session .s-head { margin-top: 14px; }
+  .session .s-name { font-size: 26px; }
+  .session .s-meta { font-size: 15px; }
+  .session .s-cue { font-size: 15px; margin-top: 6px; }
+  .session .s-change { margin-top: 10px; }
+  .session .s-stage { padding: 12px 0 4px; }
+  .session .counting .s-cue { display: none; } /* you've just read it, and the name lists the moves */
+}
+@media (orientation: portrait) and (max-height: 600px) {
+  .session .ring { min-height: 84px; }
+  .session .s-top { height: 36px; }
+  .session .s-name { font-size: 23px; }
+  .session .s-list { font-size: 15px; }
+  .session .s-list.many { font-size: 13px; }
+  .session .s-rep { font-size: 16px; margin-top: 6px; }
+  .session .s-next { font-size: 13px; margin-top: 4px; }
+  .session .paused-note { font-size: 13px; margin-top: 4px; }
+  .session .s-now { display: none; }
+  .session .ctl i { width: 48px; height: 48px; }
+  .session .ctl.main i { width: 64px; height: 64px; }
+  .session .s-count button { width: 44px; height: 44px; }
+  .session .s-stage:has(.paused-note) .s-next { display: none; }
 }
 
 /* Short screens: the "Skip rest" / "Start now" link goes (the Skip button does the same),
@@ -546,7 +607,7 @@ textarea:focus { border-color: var(--fg); }
   .day-top .pill { order: 4; margin-top: 20px; }
   .day-top .mode-seg { order: 5; width: 100%; max-width: none; margin-top: 20px; }
   .day-top .bw-seg { order: 6; width: 100%; max-width: none; }
-  .day-top .nudge-note, .day-top .banner { order: 6; width: 100%; }
+  .day-top .nudge-note, .day-top .banner, .day-top .express-note { order: 7; width: 100%; }
   .day-list, .log-list { margin-top: 28px; }
   .day-list > .sec:first-child { margin-top: 0; }
   .log-list .section-label { margin-top: 0; }
@@ -582,5 +643,9 @@ textarea:focus { border-color: var(--fg); }
 .bw-seg { margin-top: 8px; max-width: 420px; }
 .bw-seg button { font-size: 14px; }
 .mode-seg button small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
-.express-note { margin: 4px 0 8px; }
+.express-note { margin: 10px 0 0; }
+.day-sub { display: flex; align-items: center; gap: 2px; }
+.info-btn { flex: none; width: 44px; height: 44px; margin: -12px 0; display: grid; place-items: center; color: var(--muted); }
+.info-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.info-btn[aria-expanded="true"] { color: var(--fg); }
 .day-list .ex > div.ex-body { cursor: default; }

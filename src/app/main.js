@@ -11,6 +11,7 @@ import { render } from './views.js';
 import './events.js';   // taps, typing, keys, background
 import './drag.js';     // drag to reorder
 import './run-view.js'; // workout screen controls
+import './backup.js';    // save warning
 import './updates.js';  // service worker and update banner
 
 S.state = load();

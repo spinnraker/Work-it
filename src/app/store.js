@@ -19,6 +19,8 @@ export const S = {
   toasting: false,    // a toast is on screen (toast.js)
   wakeLock: null,     // the screen wake lock (audio.js)
   swReg: null,        // the service worker registration (updates.js)
+  saveFailed: false,  // the last save didn't go through (backup.js shows a banner)
+  info: false,        // the ⓘ note about the workout length is open
   updateReady: false, // a new version is waiting (updates.js)
 };
 
@@ -41,5 +43,9 @@ export function load() {
 }
 
 export function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(S.state)); } catch (e) { /* storage unavailable */ }
+  let failed = false;
+  try { localStorage.setItem(STORE, JSON.stringify(S.state)); } catch (e) { failed = true; }
+  if (failed === S.saveFailed) return;
+  S.saveFailed = failed;
+  window.dispatchEvent(new Event('workit:save')); // backup.js shows or hides the warning
 }

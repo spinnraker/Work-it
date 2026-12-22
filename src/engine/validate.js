@@ -64,6 +64,9 @@ export function cleanResult(r) {
     status: ['done', 'partial', 'skipped', 'not reached'].includes(r.status) ? r.status : 'partial',
     rating: ['easy', 'right', 'hard'].includes(r.rating) ? r.rating : null,
     cardioSec: int(r.cardioSec, 0, 86400, 0),
+    // 1.44: interval length, and rounds counted in an AMRAP (null: not known).
+    seconds: r.seconds == null ? null : int(r.seconds, 5, 3600, null),
+    rounds: r.rounds == null ? null : int(r.rounds, 0, 999, null),
     // What the review changed for next time (1.40): { dir, weight, seconds }.
     change: r.change && (r.change.dir === 'up' || r.change.dir === 'down')
       ? { dir: r.change.dir, weight: cleanWeight(r.change.weight), seconds: int(r.change.seconds, 5, 3600, 45) } : null,
@@ -304,6 +307,8 @@ export function normalize(raw) {
       reviewed: !!x.reviewed,
     });
   }
+  const bk = raw.backup && typeof raw.backup === 'object' ? raw.backup : {};
+  const backup = { at: Number(bk.at) > 0 ? Number(bk.at) : null, snoozeUntil: isKey(bk.snoozeUntil) ? bk.snoozeUntil : null };
   let active = null;
   const a = raw.active;
   if (a && typeof a === 'object' && isKey(a.date) && a.snapshot && typeof a.snapshot === 'object') {
@@ -318,10 +323,16 @@ export function normalize(raw) {
       stepIndex: int(a.stepIndex, 0, 100000, 0),
       done: Array.isArray(a.done) ? a.done.filter(Number.isInteger) : [],
       activeMs: Math.max(0, Number(a.activeMs) || 0),
+      swaps: (Array.isArray(a.swaps) ? a.swaps : []).map((w) => {
+        const item = w && cleanItem(w.item, 'interval');
+        return item && Number.isInteger(w.ex) && Number.isInteger(w.at) ? { ex: w.ex, at: w.at, item } : null;
+      }).filter(Boolean),
+      amrap: Object.fromEntries(Object.entries(a.amrap && typeof a.amrap === 'object' ? a.amrap : {})
+        .filter(([k, n]) => /^\d+$/.test(k) && Number.isInteger(n) && n >= 0 && n <= 999)),
     };
   }
   return {
-    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, active },
+    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, backup, active },
     dropped: counter.n,
   };
 }

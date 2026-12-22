@@ -50,6 +50,15 @@ export function reviewSheet() {
       <div class="rate-head"><div><b>${esc(r.name)}</b><span>${r.weight ? esc(E.lb(r.weight)) : 'Bodyweight'} · ${r.done} of ${r.target}</span></div></div>
       ${seg(`rate-${i}`, x.ratings[r.id] || '', [['easy', '3+ left'], ['right', '1–2 left'], ['hard', 'Too hard']])}
     </div>`).join('');
+  const before = S.state.sessions.filter((y) => y.id !== s.id && y.startedAt < s.startedAt);
+  const amraps = s.results.filter((r) => r.section === 'block' && E.isAmrap(r) && (r.done > 0 || r.rounds != null)).map((r) => {
+    const n = x.rounds[r.id] != null ? x.rounds[r.id] : r.rounds;
+    if (n != null) x.rounds[r.id] = n;
+    const rec = E.amrapRecord(before, r.name, r.seconds);
+    const note = !rec ? '' : n > rec.best ? `New best. It was ${rec.best}.` : `Last time ${rec.last} · best ${rec.best}`;
+    return `<div class="field"><span>AMRAP rounds</span>${stepper(`rounds:${esc(r.id)}`, n || 0, 'rounds', 0, 999, (v) => (n == null ? 'Not counted' : plural(v, 'round')))}
+      <p class="hint" style="text-align:center">${esc(r.name.replace(/^AMRAP:?\s*/i, ''))}${note ? `<br>${note}` : ''}</p></div>`;
+  }).join('');
   return `<div class="sheet-top"><button data-action="close">Skip</button><button class="done" data-action="save-review">Save</button></div>
     <div class="date" style="margin-top:20px">${esc(s.dayName)}</div>
     <h1 id="sheet-title" tabindex="-1">${s.status === 'completed' ? 'Workout done' : 'Ended early'}</h1>
@@ -58,6 +67,7 @@ export function reviewSheet() {
       <div class="stat"><b>${intervals}</b><small>Intervals</small></div>
       <div class="stat"><b>${s.completionPct}%</b><small>Done</small></div>
     </div>
+    ${amraps}
     ${!rows && / · Bodyweight$/.test(s.dayName) ? '<p class="hint" style="margin-top:20px">Bodyweight-only workouts aren’t rated, so your weights stay as they are.</p>' : ''}
     ${rows ? `<div class="section-label">Reps left in the tank?</div>
     <p class="hint">At the end of each interval, how many more could you have done with good form? For building muscle, aim for 1–2. The app adjusts for next time: 3+ left goes up a dumbbell now, 1–2 left twice in a row goes up, too hard twice in a row goes down. Bodyweight moves get 5 seconds more or less.</p>
@@ -87,6 +97,7 @@ export function saveReview() {
     it.holdUntil = null;
     r.change = { dir: c.dir, weight: c.weight, seconds: c.seconds };
   }
+  for (const r of s.results) if (S.sheet.draft.rounds[r.id] != null) r.rounds = S.sheet.draft.rounds[r.id];
   s.note = S.sheet.draft.note.trim();
   s.reviewed = true;
   save();
@@ -110,6 +121,7 @@ export function sessionSheet() {
     if (!rs.length) return '';
     return `<div class="section-label">${label}</div><div class="results">${rs.map((r) => `<p>${esc(r.name)}<span>${[
       r.weight ? E.lb(r.weight) : '',
+      r.rounds != null ? plural(r.rounds, 'round') : '',
       `${r.done}/${r.target}`,
       r.status === 'done' ? '' : r.status,
       r.rating ? RATE[r.rating] : '',

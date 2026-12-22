@@ -32,6 +32,14 @@ export function stepDraft(field, delta) {
   }
   const x = S.sheet.draft;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  if (S.sheet.type === 'review') { // field: rounds:<exercise id>
+    const id = field.slice('rounds:'.length);
+    x.rounds[id] = clamp((x.rounds[id] || 0) + delta, 0, 999);
+    const y = sheetEl.scrollTop;
+    renderSheet();
+    sheetEl.scrollTop = y;
+    return;
+  }
   switch (field) {
     case 'seconds': x.seconds = x.kind === 'interval' ? E.stepSeconds(x.seconds, delta) : clamp(x.seconds + delta * 5, 5, 120); break;
     case 'weight': {

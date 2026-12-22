@@ -32,7 +32,8 @@ sheetEl.addEventListener('input', (ev) => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
   if (S.sheet) {
-    if (S.sheet.type === 'review' && !S.sheet.fresh) openSheet({ type: 'session', id: S.sheet.id });
+    if (S.sheet.back) openSheet(S.sheet.back);
+    else if (S.sheet.type === 'review' && !S.sheet.fresh) openSheet({ type: 'session', id: S.sheet.id });
     else closeSheet();
   } else if (S.R) {
     if (S.R.pausedAt == null) pause(); else resume();

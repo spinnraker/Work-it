@@ -1330,3 +1330,89 @@ test('1.42: Bodyweight only swaps every piece of equipment in Standard, keeping 
   assert.equal(E.normalize({ ...s, settings: { ...s.settings, bodyweight: true } }).state.settings.bodyweight, true);
   assert.deepEqual(E.modeOpts({ bodyweight: true }), { bodyweight: true });
 });
+
+test('1.44: an exercise swapped mid-workout keeps what was done before the swap', () => {
+  const day = clone(SEED.upper);
+  day.warmup = []; day.cooldown = []; day.blocks = [day.blocks[0]];
+  const steps = E.buildPlan(day);
+  const old = day.blocks[0].items[1];
+  const mine = steps.map((s, i) => (s.kind === 'work' && s.ex === 1 ? i : -1)).filter((i) => i >= 0);
+  const work = steps.map((s, i) => (s.kind === 'work' ? i : -1)).filter((i) => i >= 0);
+  day.blocks[0].items[1] = { ...clone(old), id: 'x-new', name: 'Dumbbell Hammer Curl', weight: 12 };
+  assert.deepEqual(E.buildPlan(day), steps, 'the steps don’t move');
+  const sum = (swaps) => E.summarize(day, steps, work, 'completed', steps.length, { swaps });
+  const one = sum([{ ex: 1, item: old, at: mine[0] + 1 }]);
+  assert.equal(one.completionPct, 100);
+  assert.deepEqual(one.results.slice(1, 3).map((r) => [r.name, r.weight, r.done, r.target]), [[old.name, 15, 1, 1], ['Dumbbell Hammer Curl', 12, 2, 2]]);
+  // Swapped before doing any of it: only the new one is logged.
+  assert.equal(sum([{ ex: 1, item: old, at: mine[0] }]).results.length, 4);
+  // Swapped twice.
+  const two = sum([{ ex: 1, item: old, at: mine[1] }, { ex: 1, item: { ...old, name: 'B' }, at: mine[2] }]);
+  assert.deepEqual(two.results.filter((r) => r.target === 1).map((r) => r.name), [old.name, 'B', 'Dumbbell Hammer Curl']);
+});
+
+test('1.44: AMRAP rounds are logged, with the score to beat at the same length', () => {
+  const day = clone(SEED.conditioning);
+  const steps = E.buildPlan(day);
+  const flat = E.flatten(day);
+  const at = steps.findIndex((s) => s.kind === 'work' && E.isAmrap(flat[s.ex].item));
+  const res = (amrap) => E.summarize(day, steps, [at], 'completed', steps.length, { amrap }).results.find((r) => E.isAmrap(r));
+  assert.equal(res({ [at]: 5 }).rounds, 5);
+  assert.equal(res({}).rounds, null);
+  const s = (startedAt, rounds, seconds = 360) => ({ id: `${startedAt}`, date: '2026-12-01', startedAt, results: [{ ...res({}), rounds, seconds }] });
+  const log = [s(3, 5), s(2, 6), s(1, 9, 600), s(4, null)];
+  assert.deepEqual(E.amrapRecord(log, E.AMRAP_NAME, 360), { last: 5, best: 6 });
+  assert.equal(E.amrapRecord([], E.AMRAP_NAME, 360), null);
+});
+
+test('1.44: progress for each exercise, from logs saved before it too', () => {
+  const r = (name, weight, extra = {}) => ({ id: name, name, section: 'block', muscles: [], weight, done: 3, target: 3, status: 'done', rating: null, cardioSec: 0, ...extra });
+  const s = (startedAt, results) => ({ id: `s${startedAt}`, date: `2026-12-0${startedAt}`, startedAt, results });
+  const log = [
+    s(2, [r('Press', 20), r('Zen Swings', null)]),
+    s(1, [r('Press', 15), r('Row', null, { cardioSec: 90 }), r('Pull Up', null, { rating: 'right' })]),
+    s(3, [r('Press', 17.5), r('Curl', 10, { done: 0 }), r('Pull Up', null, { rating: 'right', seconds: 50 })]),
+  ];
+  const p = E.exerciseProgress(log, 'Press');
+  assert.deepEqual([p.metric, p.first, p.last, p.best, p.points.length], ['weight', 15, 17.5, 20, 3]);
+  const up = E.exerciseProgress(log, 'Pull Up');
+  assert.deepEqual([up.metric, up.entries.length, up.points.length], ['seconds', 2, 1]);
+  assert.deepEqual(E.progressList(log).map((x) => x.name), ['Press', 'Pull Up']);
+});
+
+test('1.44: backup reminder', () => {
+  const wk = (date) => ({ date, startedAt: E.fromKey(date).getTime(), endedAt: E.fromKey(date).getTime() });
+  const st = (dates, backup) => ({ sessions: dates.map(wk), backup });
+  const none = { at: null, snoozeUntil: null };
+  const three = ['2026-12-01', '2026-12-03', '2026-12-05'];
+  assert.equal(E.backupStatus(st([], none), '2026-12-22').due, false);
+  assert.equal(E.backupStatus(st(three, none), '2026-12-10').due, false);
+  assert.equal(E.backupStatus(st(three, none), '2026-12-22').due, true);
+  assert.equal(E.backupStatus(st(three.slice(1), none), '2026-12-22').due, false);
+  assert.equal(E.backupStatus(st(three, { at: null, snoozeUntil: '2026-12-25' }), '2026-12-22').due, false);
+  const old = { at: E.fromKey('2026-11-20').getTime(), snoozeUntil: null };
+  assert.deepEqual(E.backupStatus(st(three, old), '2026-12-22'), { at: old.at, days: 32, count: 3, due: true });
+  assert.equal(E.backupStatus(st(three, { ...old, at: E.fromKey('2026-12-20').getTime() }), '2026-12-22').due, false);
+});
+
+test('1.44: new saved fields survive a reload, and older data loads without them', () => {
+  const raw = E.freshState();
+  const item = clone(SEED.upper.blocks[0].items[1]);
+  raw.backup = { at: 5, snoozeUntil: '2026-12-29' };
+  raw.active = { id: 'a', date: '2026-12-22', startedAt: 1, snapshot: clone(E.SEED_DAYS.upper), repSeconds: 3, stepIndex: 4, done: [2], activeMs: 9, swaps: [{ ex: 1, at: 4, item }, { ex: 'no' }], amrap: { 7: 3, x: 1 } };
+  raw.sessions = [{ id: 's', date: '2026-12-20', startedAt: 1, results: [{ id: 'i', name: 'AMRAP: x', rounds: 4, seconds: 360, done: 1, target: 1 }, { id: 'j', name: 'Old', done: 1, target: 1 }] }];
+  const { state, dropped } = E.normalize(clone(raw));
+  assert.equal(dropped, 0);
+  assert.deepEqual(state.backup, raw.backup);
+  assert.deepEqual(state.active.swaps.map((w) => [w.ex, w.at, w.item.name]), [[1, 4, item.name]]);
+  assert.deepEqual(state.active.amrap, { 7: 3 });
+  assert.deepEqual(state.sessions[0].results.map((r) => [r.rounds, r.seconds]), [[4, 360], [null, null]]);
+  delete raw.backup; delete raw.active.swaps; delete raw.active.amrap;
+  const o = E.normalize(raw).state;
+  assert.deepEqual([o.backup, o.active.swaps, o.active.amrap], [{ at: null, snoozeUntil: null }, [], {}]);
+});
+
+test('1.44: rests say kettlebell for kettlebell moves', () => {
+  assert.equal(E.gearName({ name: 'KB Goblet Squat' }), 'kettlebell');
+  assert.equal(E.gearName({ name: 'Dumbbell Bench Press' }), 'dumbbells');
+});

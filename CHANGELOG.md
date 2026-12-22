@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.43.0** | Dec 21, 2026 | Change weights before you start: − / + on each weighted exercise in the Express and Standard lists, stepping through the weights you own. The change sticks for next time. |
+| **1.44.0** | Dec 22, 2026 | Progress for each exercise: a chart and every workout, from the Log or by tapping an exercise. Change a weight (− / +) or swap an exercise during a workout. Count AMRAP rounds and see the score to beat. Backup reminders, and a warning if changes can't be saved. Rests say kettlebell for kettlebell moves; the note about Express, Standard and Full is behind ⓘ. |
+| 1.43.0 | Dec 21, 2026 | Change weights before you start: − / + on each weighted exercise in the Express and Standard lists, stepping through the weights you own. The change sticks for next time. |
 | 1.42.3 | Dec 21, 2026 | Bodyweight only: exercises added from the library (and ones you make) are swapped too. Before, they only lost the word "Dumbbell" or "TRX", leaving Row, Deadlift, Press. Single-Leg Romanian Deadlift is now Single-Leg Hip Hinge. |
 | 1.42.2 | Dec 21, 2026 | Bodyweight only: curls are left out instead of swapped. |
 | 1.42.1 | Dec 21, 2026 | Bodyweight only: no doorframe moves. Reverse Snow Angel instead of Doorframe Row, Self-Resisted Curl instead of Doorframe Curl. |

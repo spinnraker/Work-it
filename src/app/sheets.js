@@ -4,6 +4,7 @@ import { app, dock, runEl, sheetEl } from './base.js';
 import { esc } from './helpers.js';
 import { itemSheet } from './sheet-exercise.js';
 import { librarySheet } from './sheet-library.js';
+import { progressListSheet, progressSheet } from './sheet-progress.js';
 import { newRoutineSheet, rotationSheet, routineSheet, routinesSheet } from './sheet-routines.js';
 import { settingsSheet } from './sheet-settings.js';
 import { blockSheet, cardioSheet, reviewSheet, sectionSheet, sessionSheet } from './sheet-workout.js';
@@ -59,6 +60,8 @@ export function renderSheet() {
     routine: routineSheet,
     'new-routine': newRoutineSheet,
     cardio: cardioSheet,
+    progress: progressSheet,
+    'progress-list': progressListSheet,
   }[S.sheet.type]();
   sheetEl.innerHTML = `<div class="sheet-inner">${html}</div>`;
 }
