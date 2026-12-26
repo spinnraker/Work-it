@@ -33,7 +33,7 @@ export function cleanItem(x, kindHint) {
     sides: x.sides === 'each' ? 'each' : 'none',
     cue: str(x.cue).slice(0, 400),
     trend: x.trend === 'up' || x.trend === 'down' ? x.trend : null,
-    // Counts toward "Cardio this week" (rowing). Library rower moves are cardio.
+    // Rowing: not rated or tracked as strength. Library rower moves are cardio.
     cardio: x.cardio === true || x.equipment === 'rower',
     // "Not yet" on a 4-week weight suggestion: don't ask again before this date.
     holdUntil: typeof x.holdUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.holdUntil) ? x.holdUntil : null,

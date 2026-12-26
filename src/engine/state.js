@@ -31,7 +31,7 @@ export function freshState() {
     seedVersion: SEED_VERSION,
     settings: defaultSettings(),
     sessions: [],
-    cardio: [], // cardio done outside the app: { id, date, minutes, kind }
+    cardio: [], // cardio logged outside the app before 1.48: { id, date, minutes, kind }
     bodyFat: [], // body fat readings, oldest first: { date, value }
     backup: { at: null, snoozeUntil: null }, // last export (ms), and when to ask again after Later
     program: null, // training level, if started (program.js)

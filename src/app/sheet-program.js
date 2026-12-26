@@ -8,7 +8,7 @@ const BEGINNER = `<ul class="level-list">
   <li>Rotation: Upper, Lower, Upper B, Lower B. Aim for 3 days a week.</li>
   <li>Standard length, about 30–36 minutes</li>
   <li>TRX Row instead of Pull Up, Dumbbell Row instead of Renegade Row</li>
-  <li>No jumps, sprints or hard rowing yet. Walk on other days and log it with + Add cardio.</li></ul>`;
+  <li>No jumps, sprints or hard rowing yet. Walk on other days.</li></ul>`;
 const BUILDING = `<ul class="level-list">
   <li>Jumps are back on Lower days. Knees complain? Swap or delete them.</li>
   <li>Conditioning and Row Intervals join the rotation</li>

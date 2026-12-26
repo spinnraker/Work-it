@@ -628,16 +628,14 @@ textarea:focus { border-color: var(--fg); }
 /* The calendar stays a sensible size on wide screens. */
 .month-head, .cal, .cal-legend { max-width: 440px; }
 
-/* ---------- cardio this week (Log) ---------- */
+/* ---------- body fat card (Log) ---------- */
 
-.cardio-card { margin-top: 24px; padding: 16px; border-radius: 14px; background: var(--faint); }
-.cardio-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cardio-head .section-label { margin-top: 0; }
-.cardio-num { margin-top: 10px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cardio-num b { font-size: 32px; font-weight: 700; color: var(--fg); letter-spacing: -.02em; margin-right: 4px; }
-.cardio-bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 10px; overflow: hidden; }
-.cardio-bar > i { display: block; height: 100%; background: var(--fg); border-radius: 3px; }
-.cardio-card .hint { margin-top: 10px; }
+.log-card { margin-top: 24px; padding: 16px; border-radius: 14px; background: var(--faint); }
+.log-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.log-card-head .section-label { margin-top: 0; }
+.log-card-num { margin-top: 10px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.log-card-num b { font-size: 32px; font-weight: 700; color: var(--fg); letter-spacing: -.02em; margin-right: 4px; }
+.log-card .hint { margin-top: 10px; }
 
 /* Full / Express */
 .mode-seg { margin-top: 14px; max-width: 420px; }

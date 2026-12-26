@@ -201,20 +201,6 @@ export function calendar(t) {
     <div class="cal-legend"><span><i></i>Finished</span><span><i class="p"></i>Ended early</span></div>`;
 }
 
-/** Cardio this week: minutes toward the weekly goal, from workouts and logged outside the app. */
-function cardioCard(t) {
-  const cw = E.cardioWeek(S.state.sessions, S.state.cardio, t);
-  const pct = Math.min(100, Math.round((cw.total / cw.goal) * 100));
-  const left = cw.goal - cw.total;
-  return `<div class="cardio-card">
-    <div class="cardio-head"><span class="section-label">Cardio this week</span>
-      <button class="btn small ghost" data-action="add-cardio">+ Add cardio</button></div>
-    <div class="cardio-num"><b>${cw.total}</b> of ${cw.goal} min</div>
-    <div class="cardio-bar" role="progressbar" aria-label="Cardio this week" aria-valuemin="0" aria-valuemax="${cw.goal}" aria-valuenow="${cw.total}"><i style="width:${pct}%"></i></div>
-    <p class="hint">${cw.app} min rowing in workouts · ${cw.other} min other cardio. ${left > 0 ? `${left} min to go by Sunday.` : 'Goal reached this week.'}</p>
-  </div>`;
-}
-
 /** The exercises done most recently, with how their weight has moved. */
 function progressCard() {
   const all = E.progressList(S.state.sessions);
@@ -226,7 +212,7 @@ function progressCard() {
 }
 
 export function logView(t) {
-  // Workouts and cardio logged outside the app, newest first.
+  // Workouts, and cardio logged before 1.48 (it can still be deleted), newest first.
   const entries = [
     ...S.state.sessions.map((x) => ({ at: x.startedAt, html: `<button class="srow" data-action="session" data-id="${esc(x.id)}">
       <div class="srow-head"><b>${esc(x.dayName)}</b><span>${x.completionPct}%</span></div>
@@ -243,7 +229,6 @@ export function logView(t) {
     <div class="date">${esc(longDate(t))}</div>
     <h1>Log</h1>
     ${backupBanner()}
-    ${cardioCard(t)}
     ${bodyFatCard()}
     <div class="stats">
       <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>

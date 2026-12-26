@@ -76,7 +76,7 @@ export function cleanResult(r) {
 
 const CARDIO_KINDS = ['walk', 'bike', 'row', 'swim', 'other'];
 
-/** Cardio done outside the app ("Add cardio" in the Log). */
+/** Cardio logged outside the app before 1.48. Kept so old entries stay in the log. */
 export function cleanCardio(c) {
   if (!c || typeof c !== 'object' || !isKey(c.date)) return null;
   return {

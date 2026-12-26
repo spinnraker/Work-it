@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.47.0** | Dec 26, 2026 | The Bodyweight only switch is gone; Standard always runs the routine's own exercises. Past bodyweight workouts stay in the log. |
+| **1.48.0** | Dec 26, 2026 | No more cardio logging: Cardio this week and + Add cardio are out of the Log. Cardio you already logged stays in History. |
+| 1.47.0 | Dec 26, 2026 | The Bodyweight only switch is gone; Standard always runs the routine's own exercises. Past bodyweight workouts stay in the log. |
 | 1.46.0 | Dec 26, 2026 | Body fat in the Log: type in a percentage and its date, and see the latest, a chart and every reading. |
 | 1.45.0 | Dec 26, 2026 | Training level: Beginner, one tap before your first workout or under Routines. Strength days only, Standard length, easier rows for Pull Up and Renegade Row, no jumps or hard rowing. The app moves you up to Building when your log shows you're ready; turning it off brings your setup back. |
 | 1.44.0 | Dec 22, 2026 | Progress for each exercise: a chart and every workout, from the Log or by tapping an exercise. Change a weight (− / +) or swap an exercise during a workout. Count AMRAP rounds and see the score to beat. Backup reminders, and a warning if changes can't be saved. Rests say kettlebell for kettlebell moves; the note about Express, Standard and Full is behind ⓘ. |

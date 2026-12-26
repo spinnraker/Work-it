@@ -16,10 +16,10 @@ function sinceFirst(list) {
 export function bodyFatCard() {
   const list = S.state.bodyFat;
   const last = list[list.length - 1];
-  return `<div class="cardio-card">
-    <div class="cardio-head"><span class="section-label">Body fat</span>
+  return `<div class="log-card">
+    <div class="log-card-head"><span class="section-label">Body fat</span>
       <button class="btn small ghost" data-action="body-fat">${last ? '+ Add reading' : '+ Add body fat'}</button></div>
-    ${last ? `<div class="cardio-num"><b>${last.value}%</b> ${esc(shortDate(last.date))}</div>` : ''}
+    ${last ? `<div class="log-card-num"><b>${last.value}%</b> ${esc(shortDate(last.date))}</div>` : ''}
     <p class="hint">${last ? esc(sinceFirst(list)) : 'Type in the percentage from your scale to see how it changes.'}</p>
   </div>`;
 }

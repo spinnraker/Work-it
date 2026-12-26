@@ -808,7 +808,7 @@ test('Conditioning AMRAP: mountain climbers instead of burpees, saved routines t
   assert.equal(amrap(E.normalize(t).state.days.conditioning).name, 'My AMRAP with burpees');
 });
 
-test('more aerobic exercise: Zone 2 day, cardio finishers, rotation, weekly cardio minutes', () => {
+test('more aerobic exercise: Zone 2 day, cardio finishers, rotation', () => {
   // Strength days end with a 5-minute easy row (15 in 1.26–1.27), before the cool-down.
   for (const id of ['upper', 'lower', 'upper-b', 'lower-b']) {
     const d = E.SEED_DAYS[id];
@@ -842,15 +842,6 @@ test('more aerobic exercise: Zone 2 day, cardio finishers, rotation, weekly card
   const sum = E.summarize(z, steps, all, 'completed', steps.length);
   assert.equal(sum.results.reduce((n, r) => n + r.cardioSec, 0), 2100);
   assert.equal(sum.results.find((r) => r.name === 'Body Waves').cardioSec, 0, 'only rowing counts');
-  // Cardio this week: workouts plus cardio logged outside the app, Monday to Sunday.
-  const today = '2026-12-09'; // a Wednesday
-  const sessions = [
-    { date: '2026-12-07', results: [{ cardioSec: 2100 }, { cardioSec: 0 }] },
-    { date: '2026-12-08', results: [{ cardioSec: 900 }] },
-    { date: '2026-12-06', results: [{ cardioSec: 1800 }] }, // last week
-  ];
-  const cardio = [{ date: '2026-12-09', minutes: 30, kind: 'walk' }, { date: '2026-12-05', minutes: 40, kind: 'bike' }];
-  assert.deepEqual(E.cardioWeek(sessions, cardio, today), { app: 50, other: 30, total: 80, goal: 150 });
 });
 
 test('1.26 upgrade: finishers added once, rows count as cardio, default rotation gains Zone 2, your place kept', () => {

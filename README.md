@@ -58,7 +58,7 @@ If you already had the app, Conditioning is added once to the end of your routin
 
 **Zone 2 Row**: about 45 minutes of steady cardio. Not in the default rotation: pick it from Routines whenever you want an easy day. Mobility Flow → 5:00 easy row → **30:00 Zone 2 row** (easy to moderate: you can still talk in short sentences, about 20–22 strokes a minute) → cool-down for legs, hips and back.
 
-**Row Intervals**: about 43 minutes. Mobility Flow → 5:00 easy row → **4 rounds of 4:00 Hard Row** (about 8 out of 10, only a few words at a time, 26–30 strokes a minute) **and 3:00 Recovery Row** → cool-down. Hard minutes count toward Cardio this week like any other rowing.
+**Row Intervals**: about 43 minutes. Mobility Flow → 5:00 easy row → **4 rounds of 4:00 Hard Row** (about 8 out of 10, only a few words at a time, 26–30 strokes a minute) **and 3:00 Recovery Row** → cool-down.
 
 **Lift heavy, jump, sprint** (1.27, following Stacy Sims' training approach for women): keep easy work easy, make hard work short and truly hard, and lift heavy.
 
@@ -73,8 +73,6 @@ If you already had the app, Conditioning is added once to the end of your routin
 If you already had the app, these changes apply once, only where a routine still has the original (a block rest, move or row you changed yourself stays as you set it), and Row Intervals takes the second Zone 2 slot in the default rotation, keeping your place.
 
 **Cardio finisher**: every strength day (Upper, Lower, Upper B, Lower B) ends with a 5:00 easy row before the cool-down (15:00 in 1.26–1.27). Change its length with ⋯ on the row.
-
-**Cardio this week** (Log): minutes toward 150 a week, the usual goal for regular aerobic exercise. Rowing in workouts counts automatically; **+ Add cardio** logs walks, rides, swims and other cardio done outside the app (tap one in History to delete it). One full rotation holds about 70 minutes of rowing, so how much of the weekly goal the app covers depends on how many days a week you train.
 
 **Mobility**: about 30 minutes on a mat, no equipment. Reps and breaths are timed at roughly 8 seconds each, with 5 s to change position.
 
