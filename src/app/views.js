@@ -37,8 +37,8 @@ export function renderDock() {
   const a = S.state.active && S.state.active.date === today() ? S.state.active : null;
   const label = a ? 'Resume workout' : 'Start workout';
   const mode = S.state.settings.mode;
-  const plan = E.dayForMode(day(), mode, E.modeOpts(S.state.settings));
-  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))} · ${MODE_NAME[mode]}${bodyweightOn() ? ' · Bodyweight' : ''}`;
+  const plan = E.dayForMode(day(), mode);
+  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))} · ${MODE_NAME[mode]}`;
   dock.innerHTML = `<button class="btn big block" data-action="start">${label}</button><div class="dock-sub">${sub}</div>`;
 }
 
@@ -99,19 +99,9 @@ const MODE_NOTE = {
 /** Express, Standard or Full: which version of the routine Start runs. */
 function modeSeg() {
   const mode = S.state.settings.mode;
-  const mins = (m) => Math.round(E.estimateSeconds(E.buildPlan(E.dayForMode(day(), m, E.modeOpts(S.state.settings)), { repSeconds: S.state.settings.repSeconds })) / 60);
+  const mins = (m) => Math.round(E.estimateSeconds(E.buildPlan(E.dayForMode(day(), m), { repSeconds: S.state.settings.repSeconds })) / 60);
   const b = (m) => `<button data-action="mode" data-value="${m}" aria-pressed="${mode === m}">${MODE_NAME[m]}<small>${mins(m)} min</small></button>`;
-  const bw = mode === 'standard'
-    ? `<div class="seg bw-seg" role="group" aria-label="Equipment">
-        <button data-action="bodyweight" data-value="off" aria-pressed="${!S.state.settings.bodyweight}">With equipment</button>
-        <button data-action="bodyweight" data-value="on" aria-pressed="${!!S.state.settings.bodyweight}">Bodyweight only</button></div>`
-    : '';
-  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${E.MODES.map(b).join('')}</div>${bw}`;
-}
-
-/** Bodyweight only is on and applies (it goes with Standard). */
-export function bodyweightOn() {
-  return S.state.settings.mode === 'standard' && !!S.state.settings.bodyweight;
+  return `<div class="seg mode-seg" role="group" aria-label="Workout length">${E.MODES.map(b).join('')}</div>`;
 }
 
 /** − 15 lb + : change a weight right from the Express / Standard list. Steps through the weights you own. */
@@ -126,14 +116,12 @@ function weightStepper(it) {
 /** What the picked length does, behind the ⓘ. */
 function modeNote(mode) {
   if (mode === 'full') return MODE_NOTE.full;
-  return bodyweightOn()
-    ? `${MODE_NOTE.standard} <b>Bodyweight only:</b> no dumbbells, kettlebells, TRX, bar or rower. Each one is swapped for a move that needs only your body (a chair or stair at most), same times and rounds. Your weights stay as they are, and the swapped moves aren’t rated. Switch to Full to edit.`
-    : `${MODE_NOTE[mode]} Same exercises and weights as the routine. Tap − / + to change a weight; it sticks for next time too. Tap an exercise you’ve done to see its progress. Switch to Full to edit anything else.`;
+  return `${MODE_NOTE[mode]} Same exercises and weights as the routine. Tap − / + to change a weight; it sticks for next time too. Tap an exercise you’ve done to see its progress. Switch to Full to edit anything else.`;
 }
 
 /** Express or Standard, read-only: it follows the routine, so edits happen in Full. */
 function modeList(d, mode) {
-  const x = E.dayForMode(d, mode, E.modeOpts(S.state.settings));
+  const x = E.dayForMode(d, mode);
   const tracked = new Set(E.progressList(S.state.sessions).map((p) => p.name));
   const busy = !!(S.state.active && S.state.active.date === today());
   const ro = (it, rounds) => {
@@ -153,7 +141,7 @@ function modeList(d, mode) {
 
 export function workoutView(t) {
   const d = day();
-  const st = E.dayStats(E.dayForMode(d, S.state.settings.mode, E.modeOpts(S.state.settings)));
+  const st = E.dayStats(E.dayForMode(d, S.state.settings.mode));
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
   const blocks = d.blocks.map((b, bi) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>
@@ -162,14 +150,14 @@ export function workoutView(t) {
     </div>`).join('');
   return `<div class="day-top">
     <div class="date">${esc(longDate(t))}</div>
-    <div class="day-head"><h1>${esc(bodyweightOn() ? E.bodyweightTitle(d.name) : d.name)}</h1>
+    <div class="day-head"><h1>${esc(d.name)}</h1>
       <button class="pill" data-action="switch">${ICON.swap}${S.state.order.length > 2 ? 'Routines' : 'Switch'}</button></div>
     <p class="day-sub"><span>${st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')}` : 'Empty. Tap Add exercise to fill it from the library.'}</span><button class="info-btn" data-action="info" aria-expanded="${S.info}" aria-label="About this workout length">${ICON.info}</button></p>
     ${(() => {
       const r = S.state.rotation;
       if (r[S.state.rotationAt] !== d.id || r.length < 2) return '';
       const then = S.state.days[r[(S.state.rotationAt + 1) % r.length]];
-      return `<p class="rot-line">Rotation ${S.state.rotationAt + 1} of ${r.length}${then ? ` · then ${esc(bodyweightOn() ? E.bodyweightTitle(then.name) : then.name)}` : ''}</p>`;
+      return `<p class="rot-line">Rotation ${S.state.rotationAt + 1} of ${r.length}${then ? ` · then ${esc(then.name)}` : ''}</p>`;
     })()}
     ${levelLine()}
     ${(() => {

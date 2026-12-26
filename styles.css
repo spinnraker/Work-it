@@ -609,7 +609,6 @@ textarea:focus { border-color: var(--fg); }
   .day-top .rot-line { order: 3; }
   .day-top .pill { order: 4; margin-top: 20px; }
   .day-top .mode-seg { order: 5; width: 100%; max-width: none; margin-top: 20px; }
-  .day-top .bw-seg { order: 6; width: 100%; max-width: none; }
   .day-top .nudge-note, .day-top .banner, .day-top .express-note { order: 7; width: 100%; }
   .day-list, .log-list { margin-top: 28px; }
   .day-list > .sec:first-child { margin-top: 0; }
@@ -643,8 +642,6 @@ textarea:focus { border-color: var(--fg); }
 /* Full / Express */
 .mode-seg { margin-top: 14px; max-width: 420px; }
 .mode-seg button { height: auto; padding: 7px 4px; line-height: 1.2; }
-.bw-seg { margin-top: 8px; max-width: 420px; }
-.bw-seg button { font-size: 14px; }
 .mode-seg button small { display: block; font-size: 12px; font-weight: 500; opacity: .75; }
 .express-note { margin: 10px 0 0; }
 .day-sub { display: flex; align-items: center; gap: 2px; }

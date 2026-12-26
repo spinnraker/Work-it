@@ -300,7 +300,6 @@ export function normalize(raw) {
     repSeconds: int(s.repSeconds, 2, 6, 3),
     // 1.37: Express on/off became a length; Full users move to the new everyday Standard.
     mode: ['express', 'standard', 'full'].includes(s.mode) ? s.mode : s.express === true ? 'express' : 'standard',
-    bodyweight: s.bodyweight === true,
     dumbbells: cleanWeights(s.dumbbells, DEFAULT_DUMBBELLS),
     kettlebells: cleanWeights(s.kettlebells, DEFAULT_KETTLEBELLS),
   };

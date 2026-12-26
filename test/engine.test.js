@@ -1279,58 +1279,6 @@ test('1.41 upgrade: weights snap to what you own; kettlebell moves get a startin
   assert.deepEqual(kept.settings.dumbbells, [5, 10, 20]);
 });
 
-test('1.42: Bodyweight only swaps every piece of equipment in Standard, keeping times and rounds', () => {
-  const s = E.freshState();
-  const gearRe = /\b(TRX|KB|Kettlebell|Dumbbell|Pull Up)\b|^(Easy|Hard|Recovery|Zone 2) Row$|^Row Sprint$/i;
-  for (const id of new Set(s.rotation)) {
-    const std = E.dayForMode(s.days[id], 'standard');
-    const bw = E.dayForMode(s.days[id], 'standard', { bodyweight: true });
-    assert.ok(bw.bodyweight && / · Bodyweight$/.test(bw.name), bw.name);
-    assert.equal(bw.blocks.length, std.blocks.length);
-    bw.blocks.forEach((b, i) => {
-      assert.equal(b.rounds, std.blocks[i].rounds);
-      assert.deepEqual(b.items.map((it) => it.seconds), std.blocks[i].items.filter((it) => !E.droppedInBodyweight(it)).map((it) => it.seconds));
-      assert.ok(!b.items.some((it) => /curl/i.test(it.name) && !/hamstring/i.test(it.name)), b.items.map((it) => it.name).join());
-      for (const it of b.items) {
-        assert.equal(it.weight, null, `${bw.name}: ${it.name}`);
-        if (!/^AMRAP/.test(it.name)) assert.ok(!gearRe.test(it.name) && it.name !== 'Jump Rope', `${bw.name}: ${it.name}`);
-        for (const m of it.muscles) assert.ok(E.MUSCLES[m], m);
-      }
-      // Swapped moves are never rated, so the real routine's weights never change from them.
-      for (const it of b.items) if (it.id.endsWith('-bw')) assert.equal(E.rateable(s.days[id], it.id), false);
-    });
-  }
-  // Off, or with Express / Full: unchanged
-  assert.equal(E.dayForMode(s.days.upper, 'full', { bodyweight: true }), s.days.upper);
-  assert.ok(!E.dayForMode(s.days.upper, 'express', { bodyweight: true }).bodyweight);
-  assert.ok(!E.dayForMode(s.days.upper, 'standard').bodyweight);
-  // The routine itself keeps its weights
-  assert.equal(s.days.upper.blocks.find((b) => b.id === 'u-b1').items[1].weight, 15);
-  // Every library exercise that needs equipment gets a real swap (or is a curl, left out)
-  const BAD = /\b(row|deadlift|rdl|dumbbell|kb|kettlebell|trx|pull.?up|chin.?up|curl|press|bench|swing|fly|band|cable|barbell)\b/i;
-  for (const it of E.library()) {
-    if (it.equipment === 'stretch' || it.equipment === 'bodyweight') continue;
-    const x = { ...it, cardio: it.cardio || it.equipment === 'rower' };
-    if (E.droppedInBodyweight(x)) { assert.match(it.name, /curl/i); continue; }
-    const o = E.bodyweightItem(x);
-    assert.ok(!BAD.test(o.name), `${it.name} → ${o.name}`);
-    assert.equal(o.weight, null, it.name);
-  }
-  // Exercises you made yourself go by pattern
-  const mine = (name, extra = {}) => E.bodyweightItem({ id: 'x', name, weight: 10, muscles: [], cardio: false, ...extra }).name;
-  assert.equal(mine('Single-Arm Dumbbell Row'), 'Superman Pull');
-  assert.equal(mine('Barbell Deadlift'), 'Single-Leg Hip Hinge');
-  assert.equal(mine('Dumbbell Skull Crusher'), 'Diamond Push-Up');
-  assert.equal(mine('Chin Up', { weight: null }), 'Superman Pull');
-  assert.equal(mine('Dumbbell Thruster'), 'Squat to Overhead Reach');
-  assert.equal(mine('Side Lunge', { weight: null }), 'Side Lunge'); // already bodyweight: unchanged
-  assert.equal(E.bodyweightItem({ id: 'y', name: 'Long Row', weight: null, muscles: [], cardio: true }).name, 'March in Place');
-  // The setting: off by default, kept when on
-  assert.equal(s.settings.bodyweight, false);
-  assert.equal(E.normalize({ ...s, settings: { ...s.settings, bodyweight: true } }).state.settings.bodyweight, true);
-  assert.deepEqual(E.modeOpts({ bodyweight: true }), { bodyweight: true });
-});
-
 test('1.44: an exercise swapped mid-workout keeps what was done before the swap', () => {
   const day = clone(SEED.upper);
   day.warmup = []; day.cooldown = []; day.blocks = [day.blocks[0]];
@@ -1474,9 +1422,9 @@ test('1.45: moving up brings jumps and hard cardio, keeps your place and your ow
   assert.ok(names(s.days.upper).includes('TRX Row'));
 
   const own = beginner();
-  own.rotation = ['upper', 'lower']; own.settings.bodyweight = true;
+  own.rotation = ['upper', 'lower']; own.settings.mode = 'express';
   E.moveUp(own);
-  assert.deepEqual([own.rotation, own.settings.mode], [['upper', 'lower'], 'standard']);
+  assert.deepEqual([own.rotation, own.settings.mode], [['upper', 'lower'], 'express']);
 });
 
 test('1.45: going back to Beginner waits 2 weeks, and turning off still restores the original', () => {
@@ -1507,4 +1455,12 @@ test('1.46: body fat readings: parsing, one per day, oldest first, and reloading
   delete raw.bodyFat;
   assert.deepEqual(E.normalize(raw).state.bodyFat, []);
   assert.equal(E.fatProgress([]), null);
+});
+
+test('1.47: no Bodyweight only: data saved with it on loads, and Standard keeps the equipment', () => {
+  const s = E.freshState();
+  const { state, dropped } = E.normalize({ ...clone(s), settings: { ...s.settings, bodyweight: true } });
+  assert.equal(dropped, 0);
+  assert.ok(!('bodyweight' in state.settings));
+  assert.ok(names(E.dayForMode(state.days.upper, 'standard')).includes('Dumbbell Bench Press'));
 });

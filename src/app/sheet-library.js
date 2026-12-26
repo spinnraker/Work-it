@@ -22,7 +22,6 @@ export function openLibrary(mode, opts) {
   const s = { type: 'library', mode, eq: '', muscle: '', q: '', ...opts };
   if (mode === 'swap') {
     const it = swapTarget(s);
-    if (s.run && / · Bodyweight$/.test(S.state.active.snapshot.name)) s.eq = 'bodyweight';
     s.muscle = it.muscles[0] || '';
     s.kind = it.kind === 'interval' ? 'interval' : 'stretch';
   } else {

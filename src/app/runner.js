@@ -25,7 +25,7 @@ export function beginSession() {
   Cues.unlock(S.state.settings);
   let fresh = false;
   if (!S.state.active) {
-    const snapshot = JSON.parse(JSON.stringify(E.dayForMode(day(), S.state.settings.mode, E.modeOpts(S.state.settings))));
+    const snapshot = JSON.parse(JSON.stringify(E.dayForMode(day(), S.state.settings.mode)));
     if (!E.buildPlan(snapshot).length) { toast('Add an exercise first'); return; }
     S.state.active = {
       id: uid(), date: today(), startedAt: Date.now(), snapshot,

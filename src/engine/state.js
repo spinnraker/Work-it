@@ -15,7 +15,6 @@ export function defaultSettings() {
     voiceName: '', // '' = the best voice installed
     voiceRate: 1,
     repSeconds: 3, // pace for dynamic stretches
-    bodyweight: false, // Standard with no equipment (bodyweight.js)
     mode: 'standard', // workout length: 'express' (~22–27 min), 'standard' (~30–36) or 'full'
     dumbbells: DEFAULT_DUMBBELLS.slice(), // the weights you own (lb); weights only move between these
     kettlebells: DEFAULT_KETTLEBELLS.slice(),

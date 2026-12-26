@@ -85,13 +85,13 @@ export function startBeginner(state, today) {
   state.program = { level: 'beginner', since: was ? was.since : today, holdUntil: was ? addDays(today, BACK_DAYS) : null, notice: false, saved };
 }
 
-/** Move up to Building. Your own rotation or length stays; Bodyweight only needs Standard, so it keeps it. */
+/** Move up to Building. Your own rotation or length stays. */
 export function moveUp(state) {
   const p = state.program;
   if (!p || p.level !== 'beginner') return;
   putJumpsBack(state);
   if (same(state.rotation, levelRotation('beginner', state.days))) setRotation(state, levelRotation('building', state.days));
-  if (state.settings.mode === 'standard' && !state.settings.bodyweight) state.settings.mode = 'full';
+  if (state.settings.mode === 'standard') state.settings.mode = 'full';
   Object.assign(p, { level: 'building', holdUntil: null, notice: true });
 }
 
