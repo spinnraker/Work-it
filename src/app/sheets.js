@@ -2,6 +2,7 @@
 
 import { app, dock, runEl, sheetEl } from './base.js';
 import { esc } from './helpers.js';
+import { bodyFatSheet } from './sheet-body-fat.js';
 import { itemSheet } from './sheet-exercise.js';
 import { librarySheet } from './sheet-library.js';
 import { progressListSheet, progressSheet } from './sheet-progress.js';
@@ -62,6 +63,7 @@ export function renderSheet() {
     'new-routine': newRoutineSheet,
     program: programSheet,
     cardio: cardioSheet,
+    'body-fat': bodyFatSheet,
     progress: progressSheet,
     'progress-list': progressListSheet,
   }[S.sheet.type]();

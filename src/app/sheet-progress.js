@@ -6,11 +6,12 @@ import { esc, plural, shortDate } from './helpers.js';
 import { S } from './store.js';
 
 const RATE = { easy: '3+ left', right: '1–2 left', hard: 'too hard' };
-const LABEL = { weight: 'Weight', rounds: 'Rounds', seconds: 'Interval length' };
+const LABEL = { weight: 'Weight', rounds: 'Rounds', seconds: 'Interval length', fat: 'Body fat' };
 
 /** A value with its unit: "20 lb", "5 rounds", "0:50". */
 function show(metric, v) {
   if (v == null) return '–';
+  if (metric === 'fat') return `${v}%`;
   return metric === 'weight' ? E.lb(v) : metric === 'rounds' ? plural(v, 'round') : E.clock(v);
 }
 const bare = (metric, v) => (metric === 'seconds' ? E.clock(v) : String(v));
@@ -38,7 +39,8 @@ export function progressListSheet() {
 
 // ---------- chart ----------
 //
-// One line, stepped: a weight holds until the workout where it changes. The
+// One line, stepped: a weight holds until the workout where it changes. Body
+// fat readings are joined straight instead. The
 // list below the chart has every value, so nothing depends on hovering.
 
 const W = 360, H = 180, L = 40, RIGHT = 12, T = 14, B = 26;
@@ -59,15 +61,15 @@ function geometry(p) {
 const tip = (p, q) => `${shortDate(q.date)} · ${show(p.metric, q.value)}`;
 const md = (key) => E.fromKey(key).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
-function chart(p) {
+export function chart(p) {
   const g = geometry(p);
   const last = g.pts[g.pts.length - 1];
-  const path = g.pts.map((q, i) => (i ? `H${q.x.toFixed(1)}V${q.y.toFixed(1)}` : `M${q.x.toFixed(1)} ${q.y.toFixed(1)}`)).join('');
+  const path = g.pts.map((q, i) => (i ? (p.metric === 'fat' ? `L${q.x.toFixed(1)} ${q.y.toFixed(1)}` : `H${q.x.toFixed(1)}V${q.y.toFixed(1)}`) : `M${q.x.toFixed(1)} ${q.y.toFixed(1)}`)).join('');
   const line = (v) => `<line class="grid" x1="${L}" x2="${W - RIGHT}" y1="${g.y(v)}" y2="${g.y(v)}"/><text x="${L - 8}" y="${g.y(v) + 4}" text-anchor="end">${bare(p.metric, v)}</text>`;
   const spaced = g.pts.length < 2 || (last.x - g.pts[0].x) / (g.pts.length - 1) >= 12; // no room: just the line and its end
   return `<figure class="chart" data-chart>
     <figcaption><span>${LABEL[p.metric]}</span><output data-tip>${esc(tip(p, last))}</output></figcaption>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${LABEL[p.metric]}: ${progressText(p)} over ${plural(p.points.length, 'workout')}`)}">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${LABEL[p.metric]}: ${progressText(p)} over ${plural(p.points.length, p.metric === 'fat' ? 'reading' : 'workout')}`)}">
       ${line(g.lo)}${g.hi > g.lo ? line(g.hi) : ''}
       <line class="cross" x1="${last.x}" x2="${last.x}" y1="${T}" y2="${H - B}"/>
       <path d="${path}"/>
@@ -81,8 +83,9 @@ function chart(p) {
 /** Hover or drag a finger along the chart: the nearest workout's date and value. */
 function follow(ev) {
   const fig = ev.target.closest && ev.target.closest('[data-chart]');
-  if (!fig || !S.sheet || S.sheet.type !== 'progress') return;
-  const p = E.exerciseProgress(S.state.sessions, S.sheet.name);
+  if (!fig || !S.sheet) return;
+  const p = S.sheet.type === 'body-fat' ? E.fatProgress(S.state.bodyFat) : E.exerciseProgress(S.state.sessions, S.sheet.name);
+  if (!p) return;
   const svg = fig.querySelector('svg');
   const r = svg.getBoundingClientRect();
   const x = ((ev.clientX - r.left) / r.width) * W;

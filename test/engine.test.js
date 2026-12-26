@@ -1492,3 +1492,19 @@ test('1.45: going back to Beginner waits 2 weeks, and turning off still restores
   assert.deepEqual(s.rotation, E.DEFAULT_ROTATION);
   assert.equal(E.normalize({ ...E.freshState(), program: { level: 'x' } }).state.program, null);
 });
+
+test('1.46: body fat readings: parsing, one per day, oldest first, and reloading', () => {
+  assert.deepEqual(['37.8', '37,8 %', ' 30 ', 31.25].map(E.parseFat), [37.8, 37.8, 30, 31.3]);
+  assert.deepEqual(['', 'abc', '0', '378', '-20', '1e1', null].map(E.parseFat), Array(7).fill(null));
+  let l = E.addFat([], '2026-12-26', 37.5);
+  l = E.addFat(l, '2026-12-22', 37.8);
+  l = E.addFat(l, '2026-12-26', 37.4);
+  assert.deepEqual(l, [{ date: '2026-12-22', value: 37.8 }, { date: '2026-12-26', value: 37.4 }]);
+  const raw = { ...E.freshState(), bodyFat: l };
+  assert.deepEqual(E.normalize(clone(raw)).state.bodyFat, l);
+  const bad = E.normalize({ ...raw, bodyFat: [...l, { date: 'x', value: 30 }, null] });
+  assert.deepEqual([bad.state.bodyFat, bad.dropped], [l, 2]);
+  delete raw.bodyFat;
+  assert.deepEqual(E.normalize(raw).state.bodyFat, []);
+  assert.equal(E.fatProgress([]), null);
+});

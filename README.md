@@ -255,6 +255,8 @@ Filter by equipment and muscle, or search by name. Exercises for the muscles you
 
 - **Progress**: how each exercise has moved ("15 → 20 lb"), the latest five first. Tap one for a chart and every time you've done it; drag along the chart to read each workout. You can also tap an exercise in the Express or Standard list, or open it in Full. Weighted moves show weight, AMRAPs show rounds, and rated bodyweight moves show interval length (saved since 1.44).
 
+- **Body fat**: tap **+ Add body fat** and type the percentage from your scale; the date can be in the past. The card shows the latest and the change since your first reading; the sheet has a chart and every reading (tap one to delete it). One reading a day: a second replaces the first.
+
 ## Keeping your data safe
 
 Everything is on this device only, so the app reminds you to back up: 2 weeks after your first workouts, then 4 weeks after each backup, once there are 3 workouts not backed up. **Later** asks again in a week. Settings shows when the last backup was. A warning appears if the device can't save changes, and after a workout the app asks the browser not to clear its storage (the browser decides).
@@ -275,6 +277,7 @@ src/
     history.js     log stats                    state.js     defaults, fresh state
     exercise-log.js  progress, AMRAP scores     backup.js    when to remind you
     express.js     the Express version          program.js   Beginner, and moving up
+    body-fat.js    body fat readings
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving

@@ -5,6 +5,7 @@ import { backupBanner } from './backup.js';
 import { DAY_LETTERS, ICON, SEC_NAME, app, dock } from './base.js';
 import { blockLabel, cardioLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
 import { closeStale } from './runner.js';
+import { bodyFatCard } from './sheet-body-fat.js';
 import { levelBanner, levelLine } from './sheet-program.js';
 import { progressRow } from './sheet-progress.js';
 import { S } from './store.js';
@@ -255,6 +256,7 @@ export function logView(t) {
     <h1>Log</h1>
     ${backupBanner()}
     ${cardioCard(t)}
+    ${bodyFatCard()}
     <div class="stats">
       <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>
       <div class="stat"><b>${E.weekStreak(S.state.sessions, t)}</b><small>Week streak</small></div>

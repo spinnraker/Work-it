@@ -159,11 +159,11 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1
 
 .field { display: block; margin-top: 28px; }
 .field > span, .label { display: block; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.field input[type="text"] {
+.field input[type="text"], .field input[type="date"] {
   width: 100%; font-size: 22px; padding: 8px 0 10px;
   border-bottom: 1px solid var(--line); border-radius: 0;
 }
-.field input[type="text"]:focus { border-bottom-color: var(--fg); }
+.field input[type="text"]:focus, .field input[type="date"]:focus { border-bottom-color: var(--fg); }
 .field input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .hint { font-size: 14px; color: var(--muted); margin-top: 8px; }
 

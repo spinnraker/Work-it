@@ -100,6 +100,28 @@ export const appActions = {
     save();
     render();
   },
+  'body-fat'() {
+    openSheet({ type: 'body-fat', draft: { value: '', date: today() } });
+  },
+  'body-fat-save'() {
+    const { value, date } = S.sheet.draft;
+    const v = E.parseFat(value);
+    if (v == null) { toast(`Enter a percentage from ${E.FAT_MIN} to ${E.FAT_MAX}`); return; }
+    if (!E.isKey(date) || date > today()) { toast('Pick today or an earlier date'); return; }
+    const old = S.state.bodyFat.find((x) => x.date === date);
+    if (old && old.value !== v && !confirm(`Replace ${old.value}% on ${shortDate(date)} with ${v}%?`)) return;
+    S.state.bodyFat = E.addFat(S.state.bodyFat, date, v);
+    save();
+    closeSheet();
+    toast(`Saved ${v}% · ${shortDate(date)}`);
+  },
+  'body-fat-delete'({ ds }) {
+    const r = S.state.bodyFat.find((x) => x.date === ds.date);
+    if (!r || !confirm(`Delete ${r.value}% on ${shortDate(r.date)}?`)) return;
+    S.state.bodyFat = S.state.bodyFat.filter((x) => x !== r);
+    save();
+    renderSheet();
+  },
   session({ ds }) {
     openSheet({ type: 'session', id: ds.id });
   },

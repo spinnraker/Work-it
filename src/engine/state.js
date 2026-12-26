@@ -33,6 +33,7 @@ export function freshState() {
     settings: defaultSettings(),
     sessions: [],
     cardio: [], // cardio done outside the app: { id, date, minutes, kind }
+    bodyFat: [], // body fat readings, oldest first: { date, value }
     backup: { at: null, snoozeUntil: null }, // last export (ms), and when to ask again after Later
     program: null, // training level, if started (program.js)
     active: null,

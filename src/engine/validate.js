@@ -1,6 +1,7 @@
 // Loading saved or imported data: validation and one-time upgrades.
 
 
+import { cleanFat } from './body-fat.js';
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
 import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
@@ -353,7 +354,7 @@ export function normalize(raw) {
     };
   }
   return {
-    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, backup, program: cleanProgram(raw.program, days), active },
+    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, bodyFat: cleanFat(raw.bodyFat, counter), backup, program: cleanProgram(raw.program, days), active },
     dropped: counter.n,
   };
 }
