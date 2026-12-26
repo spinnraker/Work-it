@@ -4,7 +4,7 @@
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
 import { addFlow, flowBlock } from './flow.js';
 import { MUSCLES } from './muscles.js';
-import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation } from './rotation.js';
+import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation, defaultRotation } from './rotation.js';
 import { runningToRowing } from './rowing.js';
 import { DEFAULT_DUMBBELLS, DEFAULT_KETTLEBELLS, cleanWeights, isKettlebell, snapWeight, weightsFor } from './progression.js';
 import { KB_START, JUMP_ROPE, SCAP_SWAP, AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
@@ -151,6 +151,27 @@ function simsUpgrade(days) {
   const c = days.conditioning;
   const k = c ? c.blocks.findIndex((b) => b.id === 'c-run' && b.items.length === 1 && b.items[0].name === 'Row') : -1;
   if (k >= 0) c.blocks[k] = sprintBlock();
+}
+
+/** The training level (1.45), with what it changed so it can be put back. */
+function cleanProgram(p, days) {
+  if (!p || typeof p !== 'object' || !['beginner', 'building'].includes(p.level) || !isKey(p.since)) return null;
+  const s = p.saved && typeof p.saved === 'object' ? p.saved : {};
+  const each = (o, clean) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {})
+    .map(([id, x]) => [id, isId(id) ? clean(x) : null]).filter(([, x]) => x));
+  const rotation = (Array.isArray(s.rotation) ? s.rotation : []).filter(isId).slice(0, 100);
+  return {
+    level: p.level,
+    since: p.since,
+    holdUntil: isKey(p.holdUntil) ? p.holdUntil : null,
+    notice: p.notice === true,
+    saved: {
+      rotation: rotation.length ? rotation : defaultRotation(days),
+      mode: ['express', 'standard', 'full'].includes(s.mode) ? s.mode : 'standard',
+      jumps: each(s.jumps, (b) => cleanBlock(b, { n: 0 })),
+      moves: each(s.moves, (it) => cleanItem(it, 'interval')),
+    },
+  };
 }
 
 /** Validate loaded/imported data. Returns { state, dropped } where dropped counts unreadable records. */
@@ -332,7 +353,7 @@ export function normalize(raw) {
     };
   }
   return {
-    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, backup, active },
+    state: { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, backup, program: cleanProgram(raw.program, days), active },
     dropped: counter.n,
   };
 }

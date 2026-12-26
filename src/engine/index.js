@@ -24,3 +24,4 @@ export * from './exercise-log.js';
 export * from './backup.js';
 export * from './express.js';
 export * from './bodyweight.js';
+export * from './program.js';

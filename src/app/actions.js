@@ -3,9 +3,10 @@
 
 import { appActions } from './actions-app.js';
 import { exerciseActions } from './actions-exercises.js';
+import { programActions } from './actions-program.js';
 import { routineActions } from './actions-routines.js';
 
-const HANDLERS = { ...appActions, ...exerciseActions, ...routineActions };
+const HANDLERS = { ...appActions, ...exerciseActions, ...routineActions, ...programActions };
 
 export function handle(el) {
   const ds = el.dataset;

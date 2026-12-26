@@ -412,6 +412,9 @@ textarea:focus { border-color: var(--fg); }
 /* ---------- rotation ---------- */
 
 .rot-line { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.level-line { font: inherit; color: inherit; text-align: left; min-height: 44px; }
+.level-list { margin-top: 10px; padding-left: 20px; }
+.level-list li { margin-top: 6px; }
 .rotation { list-style: none; margin-top: 10px; border-top: 1px solid var(--line); }
 .rotation li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); color: var(--muted); }
 .rotation li i { flex: none; width: 24px; font-style: normal; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }

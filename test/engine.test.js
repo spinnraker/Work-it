@@ -1416,3 +1416,79 @@ test('1.44: rests say kettlebell for kettlebell moves', () => {
   assert.equal(E.gearName({ name: 'KB Goblet Squat' }), 'kettlebell');
   assert.equal(E.gearName({ name: 'Dumbbell Bench Press' }), 'dumbbells');
 });
+
+// ---------- 1.45: training level ----------
+
+const START = '2026-12-28';
+const names = (d) => d.blocks.flatMap((b) => b.items.map((it) => it.name));
+const hasJumps = (d) => d.blocks.some((b) => /^jumps-/.test(b.id));
+/** n workouts, one every `gap` days from START, each with 4 ratings. */
+const lifts = (n, gap, ratings = ['right', 'right', 'right', 'hard']) => Array.from({ length: n }, (_, k) => {
+  const date = E.addDays(START, k * gap);
+  return { id: `s${k}`, date, dayId: ['upper', 'lower', 'upper-b', 'lower-b'][k % 4], startedAt: E.fromKey(date).getTime(), status: 'completed', completionPct: 100, results: ratings.map((rating) => ({ rating })) };
+});
+const beginner = () => { const s = E.freshState(); E.startBeginner(s, START); return s; };
+
+test('1.45: Beginner is strength days, Standard, no jumps, easier rows; off puts everything back', () => {
+  const s = E.freshState();
+  s.settings.mode = 'full';
+  const before = clone(s);
+  E.startBeginner(s, START);
+  assert.deepEqual(s.rotation, ['upper', 'lower', 'upper-b', 'lower-b']);
+  assert.equal(s.settings.mode, 'standard');
+  assert.ok(!hasJumps(s.days.lower) && !hasJumps(s.days['lower-b']));
+  assert.ok(names(s.days.upper).includes('TRX Row') && !names(s.days.upper).includes('Pull Up'));
+  assert.ok(names(s.days['upper-b']).includes('Dumbbell Row') && !names(s.days['upper-b']).includes('Renegade Row'));
+  for (const mode of E.MODES) for (const id of s.rotation) assert.ok(E.buildPlan(E.dayForMode(s.days[id], mode), {}).length);
+  const { state, dropped } = E.normalize(clone(s));
+  assert.equal(dropped, 0);
+  assert.equal(state.program.saved.moves.upper.name, 'Pull Up');
+  E.stopProgram(s);
+  assert.deepEqual(s, before);
+  E.stopProgram(state); // the same after a reload
+  assert.deepEqual(state, E.normalize(before).state);
+});
+
+test('1.45: moves up only when every check passes', () => {
+  const at = (sessions, today) => { const s = beginner(); s.sessions = sessions; return E.checkLevel(s, today); };
+  const day = (n) => E.addDays(START, n);
+  assert.equal(at(lifts(18, 2), day(35)), false);  // under 6 weeks
+  assert.equal(at(lifts(14, 3), day(42)), false);  // too few workouts
+  assert.equal(at(lifts(21, 2), day(41)), false);
+  assert.equal(at(lifts(21, 2), day(42)), true);
+  assert.equal(at(lifts(21, 2), day(60)), false);  // back from a break
+  assert.equal(at(lifts(21, 2, ['hard', 'right']), day(42)), false);
+  assert.equal(at(lifts(21, 2, []), day(42)), false); // nothing rated
+  assert.equal(at(lifts(21, 2).map((x) => ({ ...x, dayId: 'mobility' })), day(42)), false);
+  assert.equal(E.checkLevel(E.freshState(), day(42)), false);
+});
+
+test('1.45: moving up brings jumps and hard cardio, keeps your place and your own changes', () => {
+  const s = beginner();
+  s.rotationAt = 2; s.current = 'upper-b';
+  E.moveUp(s);
+  assert.deepEqual(s.rotation, ['upper', 'lower', 'conditioning', 'upper-b', 'lower-b', 'intervals']);
+  assert.equal(s.rotation[s.rotationAt], 'upper-b');
+  assert.equal(s.settings.mode, 'full');
+  assert.ok(hasJumps(s.days.lower) && hasJumps(s.days['lower-b']) && s.program.notice);
+  assert.ok(names(s.days.upper).includes('TRX Row'));
+
+  const own = beginner();
+  own.rotation = ['upper', 'lower']; own.settings.bodyweight = true;
+  E.moveUp(own);
+  assert.deepEqual([own.rotation, own.settings.mode], [['upper', 'lower'], 'standard']);
+});
+
+test('1.45: going back to Beginner waits 2 weeks, and turning off still restores the original', () => {
+  const s = beginner();
+  s.sessions = lifts(30, 2);
+  E.moveUp(s);
+  E.startBeginner(s, E.addDays(START, 44));
+  assert.ok(!hasJumps(s.days.lower));
+  assert.equal(E.checkLevel(s, E.addDays(START, 57)), false);
+  assert.equal(E.checkLevel(s, E.addDays(START, 58)), true);
+  E.stopProgram(s);
+  assert.deepEqual(s.days, E.freshState().days);
+  assert.deepEqual(s.rotation, E.DEFAULT_ROTATION);
+  assert.equal(E.normalize({ ...E.freshState(), program: { level: 'x' } }).state.program, null);
+});

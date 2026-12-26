@@ -59,7 +59,13 @@ export const appActions = {
     if (S.sheet && S.sheet.back) openSheet(S.sheet.back);
     else if (S.sheet && S.sheet.type === 'review' && !S.sheet.fresh) openSheet({ type: 'session', id: S.sheet.id });
     else if (S.sheet && (S.sheet.type === 'routine' || S.sheet.type === 'new-routine' || S.sheet.type === 'rotation')) openSheet({ type: 'routines' });
-    else closeSheet();
+    else {
+      // Skipping the review still counts the workout toward moving up a level.
+      const up = !!S.sheet && S.sheet.type === 'review' && E.checkLevel(S.state, today());
+      if (up) save();
+      closeSheet();
+      if (up) toast('You’ve moved up to Building');
+    }
   },
   'save-review'() {
     saveReview();

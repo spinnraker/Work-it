@@ -2,7 +2,7 @@
 
 import * as E from '../engine/index.js';
 import { SEC_NAME } from './base.js';
-import { CARDIO_KINDS, day, esc, longDate, minutes, plural } from './helpers.js';
+import { CARDIO_KINDS, day, esc, longDate, minutes, plural, today } from './helpers.js';
 import { closeSheet, seg, stepper } from './sheets.js';
 import { S, save } from './store.js';
 import { toast } from './toast.js';
@@ -100,11 +100,13 @@ export function saveReview() {
   for (const r of s.results) if (S.sheet.draft.rounds[r.id] != null) r.rounds = S.sheet.draft.rounds[r.id];
   s.note = S.sheet.draft.note.trim();
   s.reviewed = true;
+  const up = E.checkLevel(S.state, today());
   save();
   closeSheet();
   const ups = s.results.filter((r) => r.change && r.change.dir === 'up').length;
   const downs = s.results.filter((r) => r.change && r.change.dir === 'down').length;
-  toast(ups || downs ? `Next time: ${[ups ? `${ups} up` : '', downs ? `${downs} down` : ''].filter(Boolean).join(', ')}` : 'Saved');
+  const msg = ups || downs ? `Next time: ${[ups ? `${ups} up` : '', downs ? `${downs} down` : ''].filter(Boolean).join(', ')}` : 'Saved';
+  if (up) toast(msg, 'You’ve moved up to Building'); else toast(msg);
 }
 
 // ----- past workout -----

@@ -5,6 +5,7 @@ import { backupBanner } from './backup.js';
 import { DAY_LETTERS, ICON, SEC_NAME, app, dock } from './base.js';
 import { blockLabel, cardioLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
 import { closeStale } from './runner.js';
+import { levelBanner, levelLine } from './sheet-program.js';
 import { progressRow } from './sheet-progress.js';
 import { S } from './store.js';
 
@@ -169,12 +170,14 @@ export function workoutView(t) {
       const then = S.state.days[r[(S.state.rotationAt + 1) % r.length]];
       return `<p class="rot-line">Rotation ${S.state.rotationAt + 1} of ${r.length}${then ? ` · then ${esc(bodyweightOn() ? E.bodyweightTitle(then.name) : then.name)}` : ''}</p>`;
     })()}
+    ${levelLine()}
     ${(() => {
       const n = d.blocks.flatMap((b) => b.items).filter((it) => suggestionFor(it, 'block')).length;
       return n ? `<p class="nudge-note">${ICON.up}<span>${n === 1 ? '1 exercise has' : `${n} exercises have`} been at the same weight for 4 weeks. Tap ↑ to go up a dumbbell.</span></p>` : '';
     })()}
     ${modeSeg()}
     ${S.info ? `<p class="hint express-note">${modeNote(S.state.settings.mode)}</p>` : ''}
+    ${levelBanner()}
     ${a ? '' : backupBanner()}
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
     </div>

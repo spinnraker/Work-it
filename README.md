@@ -101,6 +101,26 @@ Upper and Lower are just the two routines you start with. Tap **Switch** (it rea
 
 Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows. The log and streak count every routine. Deleting a routine keeps its past workouts in the log.
 
+## Training level: Beginner
+
+New to training? Tap **Beginner** on the Workout tab before your first workout, or Routines → **Training level**. It's optional and off by default.
+
+| | Beginner | Building |
+|---|---|---|
+| Rotation | Upper → Lower → Upper B → Lower B | Upper → Lower → Conditioning → Upper B → Lower B → Row Intervals |
+| Length | Standard | Full (Standard with Bodyweight only) |
+| Jumps | Out | Back on Lower days |
+| Pull Up, Renegade Row | TRX Row, Dumbbell Row | The same, until you swap them |
+
+You move up on your own after a workout, once **all** of these are true. The line under the routine's name shows where you are; tap it for the full list.
+
+- 6 weeks on Beginner
+- 15 strength workouts, at least half done
+- 4 of them in the last 2 weeks, so not right after a break
+- 25% or fewer "Too hard" ratings over your last 4 rated workouts
+
+Moving up leaves a rotation or length you changed yourself alone. Too soon? **Go back to Beginner** waits at least 2 more weeks. **Turn off** brings back the rotation, length, jumps and exercises you had before. Workouts with your own routines don't count toward moving up.
+
 ## Express, Standard or Full
 
 Under the routine's name, pick how long today's workout is (each button shows its minutes). The app remembers your choice. **Standard** is the everyday setting:
@@ -254,7 +274,7 @@ src/
     rotation.js    the cycle of routines        progression.js  ↑ / ↓ and the 4-week suggestion
     history.js     log stats                    state.js     defaults, fresh state
     exercise-log.js  progress, AMRAP scores     backup.js    when to remind you
-    express.js     the Express version
+    express.js     the Express version          program.js   Beginner, and moving up
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving

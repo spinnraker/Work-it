@@ -5,6 +5,7 @@ import { esc } from './helpers.js';
 import { itemSheet } from './sheet-exercise.js';
 import { librarySheet } from './sheet-library.js';
 import { progressListSheet, progressSheet } from './sheet-progress.js';
+import { programSheet } from './sheet-program.js';
 import { newRoutineSheet, rotationSheet, routineSheet, routinesSheet } from './sheet-routines.js';
 import { settingsSheet } from './sheet-settings.js';
 import { blockSheet, cardioSheet, reviewSheet, sectionSheet, sessionSheet } from './sheet-workout.js';
@@ -59,6 +60,7 @@ export function renderSheet() {
     rotation: rotationSheet,
     routine: routineSheet,
     'new-routine': newRoutineSheet,
+    program: programSheet,
     cardio: cardioSheet,
     progress: progressSheet,
     'progress-list': progressListSheet,

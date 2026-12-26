@@ -35,6 +35,8 @@ export function routinesSheet() {
     <p class="hint">After you finish a workout, the next one in this cycle comes up, then it repeats.</p>
     <ol class="rotation">${rot}</ol>
     <div class="form-actions" style="margin-top:14px"><button class="btn ghost block" data-action="edit-rotation">Edit rotation</button></div>
+    <div class="section-label">Training level</div>
+    <div class="rows"><button class="row-btn" data-action="level">${S.state.program ? E.LEVEL_NAME[S.state.program.level] : 'Beginner'} <span>${S.state.program ? 'On ›' : 'Off ›'}</span></button></div>
     <div class="section-label">All routines</div>
     <p class="hint">Tap one to do it now. The rotation picks up from there.</p>
     <div class="rows routines">${rows}</div>
