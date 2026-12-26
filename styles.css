@@ -209,6 +209,7 @@ textarea:focus { border-color: var(--fg); }
 /* ---------- stats, calendar, history ---------- */
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stats.four { grid-template-columns: repeat(4, 1fr); }
 .stat { padding: 16px 0; }
 .stat + .stat { padding-left: 12px; border-left: 1px solid var(--line); }
 .stat b { display: block; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }

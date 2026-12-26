@@ -101,12 +101,14 @@ Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows.
 
 ## Training level: Beginner
 
+Both levels are made for about 30 minutes every day, never lifting two days in a row.
+
 New to training? Tap **Beginner** on the Workout tab before your first workout, or Routines → **Training level**. It's optional and off by default.
 
 | | Beginner | Building |
 |---|---|---|
-| Rotation | Upper → Lower → Upper B → Lower B | Upper → Lower → Conditioning → Upper B → Lower B → Row Intervals |
-| Length | Standard | Full |
+| Rotation | Upper → Mobility → Lower → Mobility → Upper B → Mobility → Lower B → Mobility | Upper → Mobility → Lower → Conditioning → Upper B → Mobility → Lower B → Row Intervals |
+| Length | Standard | Stays as it is |
 | Jumps | Out | Back on Lower days |
 | Pull Up, Renegade Row | TRX Row, Dumbbell Row | The same, until you swap them |
 
@@ -117,7 +119,7 @@ You move up on your own after a workout, once **all** of these are true. The lin
 - 4 of them in the last 2 weeks, so not right after a break
 - 25% or fewer "Too hard" ratings over your last 4 rated workouts
 
-Moving up leaves a rotation or length you changed yourself alone. Too soon? **Go back to Beginner** waits at least 2 more weeks. **Turn off** brings back the rotation, length, jumps and exercises you had before. Workouts with your own routines don't count toward moving up.
+Mobility keeps the habit but doesn't count as a strength workout. Moving up leaves a rotation you changed yourself alone. Too soon? **Go back to Beginner** waits at least 2 more weeks. **Turn off** brings back the rotation, length, jumps and exercises you had before. Workouts with your own routines don't count toward moving up.
 
 ## Express, Standard or Full
 
@@ -220,7 +222,7 @@ Filter by equipment and muscle, or search by name. Exercises for the muscles you
 
 ## Log
 
-- **Log**: workouts this week, a week streak (weeks with 2+ workouts), a month calendar (filled = finished, ring = ended early), and every workout with what you did, the weights, your ratings and your note.
+- **Log**: workouts this week, a day streak (days in a row with a workout at least half done, or 5 minutes of any; today doesn't break it until it's over), a week streak (weeks with 2+ workouts), a month calendar (filled = finished, ring = ended early), and every workout with what you did, the weights, your ratings and your note.
 
 - **Progress**: how each exercise has moved ("15 → 20 lb"), the latest five first. Tap one for a chart and every time you've done it; drag along the chart to read each workout. You can also tap an exercise in the Express or Standard list, or open it in Full. Weighted moves show weight, AMRAPs show rounds, and rated bodyweight moves show interval length (saved since 1.44).
 

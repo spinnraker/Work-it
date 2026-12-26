@@ -1373,7 +1373,7 @@ test('1.45: Beginner is strength days, Standard, no jumps, easier rows; off puts
   s.settings.mode = 'full';
   const before = clone(s);
   E.startBeginner(s, START);
-  assert.deepEqual(s.rotation, ['upper', 'lower', 'upper-b', 'lower-b']);
+  assert.deepEqual(s.rotation, ['upper', 'mobility', 'lower', 'mobility', 'upper-b', 'mobility', 'lower-b', 'mobility']);
   assert.equal(s.settings.mode, 'standard');
   assert.ok(!hasJumps(s.days.lower) && !hasJumps(s.days['lower-b']));
   assert.ok(names(s.days.upper).includes('TRX Row') && !names(s.days.upper).includes('Pull Up'));
@@ -1404,11 +1404,11 @@ test('1.45: moves up only when every check passes', () => {
 
 test('1.45: moving up brings jumps and hard cardio, keeps your place and your own changes', () => {
   const s = beginner();
-  s.rotationAt = 2; s.current = 'upper-b';
+  s.rotationAt = 5; s.current = 'mobility'; // the third slot of Mobility's four
   E.moveUp(s);
-  assert.deepEqual(s.rotation, ['upper', 'lower', 'conditioning', 'upper-b', 'lower-b', 'intervals']);
-  assert.equal(s.rotation[s.rotationAt], 'upper-b');
-  assert.equal(s.settings.mode, 'full');
+  assert.deepEqual(s.rotation, ['upper', 'mobility', 'lower', 'conditioning', 'upper-b', 'mobility', 'lower-b', 'intervals']);
+  assert.deepEqual([s.rotationAt, s.current], [5, 'mobility']);
+  assert.equal(s.settings.mode, 'standard');
   assert.ok(hasJumps(s.days.lower) && hasJumps(s.days['lower-b']) && s.program.notice);
   assert.ok(names(s.days.upper).includes('TRX Row'));
 
@@ -1454,4 +1454,39 @@ test('1.47: no Bodyweight only: data saved with it on loads, and Standard keeps 
   assert.equal(dropped, 0);
   assert.ok(!('bodyweight' in state.settings));
   assert.ok(names(E.dayForMode(state.days.upper, 'standard')).includes('Dumbbell Bench Press'));
+});
+
+test('1.49: a level already on moves to the daily rotation once, keeping its place', () => {
+  const old = beginner();
+  Object.assign(old, { seedVersion: 18, rotation: ['upper', 'lower', 'upper-b', 'lower-b'], rotationAt: 3, current: 'lower-b' });
+  const { state } = E.normalize(clone(old));
+  assert.deepEqual([state.rotation.length, state.rotation[state.rotationAt], state.rotationAt, state.current], [8, 'lower-b', 6, 'lower-b']);
+  assert.equal(E.normalize(clone({ ...old, seedVersion: 19 })).state.rotation.length, 4); // set by hand later: yours
+  assert.deepEqual(E.normalize(clone({ ...old, rotation: ['upper', 'lower'], rotationAt: 0 })).state.rotation, ['upper', 'lower']);
+  assert.equal(E.normalize(clone({ ...old, program: null })).state.rotation.length, 4);
+  E.stopProgram(state);
+  assert.deepEqual(state.rotation, E.DEFAULT_ROTATION);
+});
+
+test('1.49: both levels stay near 30 minutes and never lift two days in a row', () => {
+  const lift = ['upper', 'lower', 'upper-b', 'lower-b'];
+  const s = beginner();
+  for (let k = 0; k < 2; k++) {
+    s.rotation.forEach((id, i) => {
+      const min = E.estimateSeconds(E.buildPlan(E.dayForMode(s.days[id], s.settings.mode), { repSeconds: 3 })) / 60;
+      assert.ok(min > 25 && min < 37, `${id}: ${min}`);
+      assert.ok(!(lift.includes(id) && lift.includes(s.rotation[(i + 1) % s.rotation.length])));
+    });
+    E.moveUp(s);
+  }
+});
+
+test('1.49: day streak', () => {
+  const w = (date, x = {}) => ({ date, status: 'completed', completionPct: 100, durationSec: 1800, ...x });
+  const three = [w('2026-12-24'), w('2026-12-25', { status: 'ended', completionPct: 15, durationSec: 300 }), w('2026-12-26')];
+  assert.equal(E.dayStreak(three, '2026-12-26'), 3);
+  assert.equal(E.dayStreak([...three, w('2026-12-26')], '2026-12-27'), 3); // today isn't over yet
+  assert.equal(E.dayStreak(three, '2026-12-28'), 0);
+  assert.equal(E.dayStreak([w('2026-12-24'), w('2026-12-25', { status: 'ended', completionPct: 5, durationSec: 60 }), w('2026-12-26')], '2026-12-26'), 1);
+  assert.equal(E.dayStreak([], '2026-12-26'), 0);
 });

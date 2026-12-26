@@ -19,6 +19,19 @@ export function weekStreak(sessions, today, perWeek = 2) {
   return n;
 }
 
+/** Seconds of any workout that keep the daily streak going, even if it was cut short. */
+export const DAY_SECONDS = 300;
+
+/** Days in a row with a workout (at least half done, or 5 minutes), ending today, or yesterday if today isn't done yet. */
+export function dayStreak(sessions, today) {
+  const days = workoutDays(sessions);
+  for (const s of sessions) if (s.durationSec >= DAY_SECONDS) days.add(s.date);
+  let d = days.has(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (days.has(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+
 export function weekCount(sessions, today) {
   const ws = weekStart(today);
   const days = workoutDays(sessions);

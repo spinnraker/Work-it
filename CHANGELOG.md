@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.48.0** | Dec 26, 2026 | No more cardio logging: Cardio this week and + Add cardio are out of the Log. Cardio you already logged stays in History. |
+| **1.49.0** | Dec 26, 2026 | Something every day: Beginner alternates lifting with Mobility, about 30–35 minutes each. Moving up to Building keeps that length, with Conditioning and Row Intervals in two of the Mobility slots. If a level is already on, its rotation is updated and keeps your place. The Log shows a day streak. |
+| 1.48.0 | Dec 26, 2026 | No more cardio logging: Cardio this week and + Add cardio are out of the Log. Cardio you already logged stays in History. |
 | 1.47.0 | Dec 26, 2026 | The Bodyweight only switch is gone; Standard always runs the routine's own exercises. Past bodyweight workouts stay in the log. |
 | 1.46.0 | Dec 26, 2026 | Body fat in the Log: type in a percentage and its date, and see the latest, a chart and every reading. |
 | 1.45.0 | Dec 26, 2026 | Training level: Beginner, one tap before your first workout or under Routines. Strength days only, Standard length, easier rows for Pull Up and Renegade Row, no jumps or hard rowing. The app moves you up to Building when your log shows you're ready; turning it off brings your setup back. |

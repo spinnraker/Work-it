@@ -230,12 +230,13 @@ export function logView(t) {
     <h1>Log</h1>
     ${backupBanner()}
     ${bodyFatCard()}
-    <div class="stats">
+    <div class="stats four">
       <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>
+      <div class="stat"><b>${E.dayStreak(S.state.sessions, t)}</b><small>Day streak</small></div>
       <div class="stat"><b>${E.weekStreak(S.state.sessions, t)}</b><small>Week streak</small></div>
       <div class="stat"><b>${S.state.sessions.filter((x) => x.status === 'completed').length}</b><small>Workouts</small></div>
     </div>
-    <p class="hint">A week counts toward the streak with 2 or more workouts.</p>
+    <p class="hint">Any workout of 5 minutes or more keeps the day streak. A week counts with 2 or more workouts.</p>
     ${calendar(t)}
     </div>
     <div class="log-list">
