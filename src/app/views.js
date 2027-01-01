@@ -8,6 +8,7 @@ import { closeStale } from './runner.js';
 import { bodyFatCard } from './sheet-body-fat.js';
 import { levelBanner, levelLine } from './sheet-program.js';
 import { progressRow } from './sheet-progress.js';
+import { syncBanner } from './sheet-sync.js';
 import { swimDock, swimView, weekLine } from './sheet-week.js';
 import { S } from './store.js';
 
@@ -145,7 +146,7 @@ export function workoutView(t) {
   const d = day();
   const st = E.dayStats(E.dayForMode(d, S.state.settings.mode));
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
-  if (E.showSwim(S.state, t)) return swimView(t, `${levelLine()}${levelBanner()}${a ? '' : backupBanner()}`);
+  if (E.showSwim(S.state, t)) return swimView(t, `${levelLine()}${syncBanner()}${levelBanner()}${a ? '' : backupBanner()}`);
   const blocks = d.blocks.map((b, bi) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>
         ${moreBtn(`data-action="block" data-b="${bi}"`, `Block ${bi + 1} options`)}</div>
@@ -170,7 +171,7 @@ export function workoutView(t) {
     })()}
     ${modeSeg()}
     ${S.info ? `<p class="hint express-note">${modeNote(S.state.settings.mode)}</p>` : ''}
-    ${levelBanner()}
+    ${syncBanner()}${levelBanner()}
     ${a ? '' : backupBanner()}
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
     </div>

@@ -237,6 +237,21 @@ Filter by equipment and muscle, or search by name. Exercises for the muscles you
 
 - **Body fat**: tap **+ Add body fat** and type the percentage from your scale; the date can be in the past. The card shows the latest and the change since your first reading; the sheet has a chart and every reading (tap one to delete it). One reading a day: a second replaces the first.
 
+## Sync between devices
+
+⋯ → Settings → **Sync between devices**. Optional and off by default. It keeps one shared copy, `work-it-sync.json`, in a **private** GitHub repository of yours, never in the one that holds the app.
+
+1. Make a private repository.
+2. Create a [fine-grained key](https://github.com/settings/personal-access-tokens/new) for only that repository, with **Contents: Read and write**.
+3. On the device with your workouts, enter `your-name/your-repository` and the key, then **Connect**. Do the same on the other device.
+
+- **When**: on opening the app, on coming back to it, and a few seconds after saving. Never during a workout or with an edit open, and not while the app is closed. Offline changes go next time.
+- **Combining**: workouts, swims and body fat readings from both devices are kept. A deletion on one is a deletion on both. If both changed the same routine or setting since the last sync, the latest change wins. Each routine, with its weights, counts as one thing.
+- **Joining**: a device connecting to an existing copy takes its routines, weights and settings, and adds its own log.
+- **Restoring a backup** with sync on adds the other device's workouts back instead of deleting them there.
+- **Not synced**: a workout in progress, the chosen voice and the backup reminder.
+- **Safety**: every sync first checks that the repository is private, and stops if it isn't. Both devices need the same version; an older one waits until it's updated. The key is kept in this browser's storage, not in backups or the shared copy. Turning sync off removes it. Revoke it on GitHub any time.
+
 ## Keeping your data safe
 
 Everything is on this device only, so the app reminds you to back up: 2 weeks after your first workouts, then 4 weeks after each backup, once there are 3 workouts not backed up. **Later** asks again in a week. Settings shows when the last backup was. A warning appears if the device can't save changes, and after a workout the app asks the browser not to clear its storage (the browser decides).
@@ -258,6 +273,7 @@ src/
     exercise-log.js  progress, AMRAP scores     backup.js    when to remind you
     express.js     the Express version          program.js   Beginner, and moving up
     body-fat.js    body fat readings            week.js      the weekly schedule, swims
+    sync-merge.js  combining two devices
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving

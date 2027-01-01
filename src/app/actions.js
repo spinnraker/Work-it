@@ -5,9 +5,10 @@ import { appActions } from './actions-app.js';
 import { exerciseActions } from './actions-exercises.js';
 import { programActions } from './actions-program.js';
 import { routineActions } from './actions-routines.js';
+import { syncActions } from './actions-sync.js';
 import { weekActions } from './actions-week.js';
 
-const HANDLERS = { ...appActions, ...exerciseActions, ...routineActions, ...programActions, ...weekActions };
+const HANDLERS = { ...appActions, ...exerciseActions, ...routineActions, ...programActions, ...weekActions, ...syncActions };
 
 export function handle(el) {
   const ds = el.dataset;

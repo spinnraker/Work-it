@@ -1579,3 +1579,106 @@ test('1.50.1: the next 7 days, with swims and each lift by name', () => {
   s.week.on = false;
   assert.deepEqual(E.upcoming(s, '2027-01-08'), []);
 });
+
+// ---------- 1.51: sync ----------
+
+const sess = (id, date, x = {}) => ({ id, date, dayId: 'upper', dayName: 'Upper', startedAt: E.fromKey(date).getTime(), endedAt: 1, durationSec: 1800, status: 'completed', completionPct: 100, results: [], note: '', reviewed: false, ...x });
+/** A device that syncs with `cloud` the way sync.js does. */
+const device = (cloud, state = E.freshState()) => {
+  const d = { state: E.normalize(clone(state)).state, base: null, times: {}, seen: null };
+  d.seen = E.prints(E.toUnits(d.state));
+  d.edit = (now, fn) => { fn(d.state); const p = E.prints(E.toUnits(d.state)); d.times = E.stampChanges(d.seen, p, d.times, now); d.seen = p; };
+  d.sync = () => {
+    const L = E.toUnits(d.state);
+    if (E.lostLog(L, d.base)) { d.base = null; d.times = {}; }
+    const m = cloud.file ? E.mergeUnits(L, E.toUnits(cloud.file.state), d.base, d.times, cloud.file.times) : { units: L, times: d.times };
+    d.state = E.fromUnits(m.units, d.state);
+    d.times = m.times;
+    cloud.file = clone({ state: E.fromUnits(m.units, E.freshState()), times: m.times });
+    d.seen = E.prints(E.toUnits(d.state));
+    d.base = E.prints(E.toUnits(cloud.file.state));
+    assert.deepEqual(d.seen, d.base);
+  };
+  return d;
+};
+const ids = (d) => d.state.sessions.map((s) => s.id);
+const weight = (d) => d.state.days.upper.blocks.find((b) => b.id === 'u-b1').items[2];
+const pair = () => {
+  const cloud = {};
+  const s = E.freshState();
+  E.startBeginner(s, '2027-01-01'); s.week.on = true;
+  s.sessions = [sess('a', '2027-01-01'), sess('b', '2027-01-03')];
+  const one = device(cloud, s); const two = device(cloud);
+  one.sync(); two.sync();
+  return { cloud, one, two };
+};
+
+test('1.51: a second device joins with the first one’s setup, keeping its own log', () => {
+  const cloud = {};
+  const s = E.freshState();
+  E.startBeginner(s, '2027-01-01'); s.sessions = [sess('a', '2027-01-01')]; s.settings.voiceName = 'Ava';
+  const one = device(cloud, s);
+  one.sync();
+  const two = device(cloud);
+  two.state.sessions = [sess('z', '2026-12-30')]; two.state.swims = ['2026-12-29'];
+  const mine = E.newRoutine('Hotel', null, two.state.days); two.state.days[mine.id] = mine; two.state.order.push(mine.id);
+  two.sync(); one.sync();
+  for (const d of [one, two]) {
+    assert.deepEqual(ids(d), ['z', 'a']);
+    assert.equal(d.state.program.level, 'beginner');
+    assert.equal(d.state.rotation.length, 8);
+    assert.ok(d.state.days[mine.id]);
+    assert.deepEqual(d.state.swims, ['2026-12-29']);
+  }
+  assert.deepEqual([one.state.settings.voiceName, two.state.settings.voiceName], ['Ava', '']);
+});
+
+test('1.51: changes on both devices are all kept, and deletions stay deleted', () => {
+  const { one, two } = pair();
+  one.edit(10, (s) => { s.sessions.push(sess('c', '2027-01-04')); s.sessions.shift(); s.bodyFat = [{ date: '2027-01-04', value: 30 }]; });
+  two.edit(20, (s) => { s.sessions.push(sess('d', '2027-01-04', { startedAt: E.fromKey('2027-01-04').getTime() + 1 })); s.swims.push('2027-01-05'); weight({ state: s }).weight = 20; });
+  one.sync(); two.sync(); one.sync();
+  for (const d of [one, two]) {
+    assert.deepEqual(ids(d), ['b', 'c', 'd']);
+    assert.deepEqual([d.state.swims, d.state.bodyFat, weight(d).weight], [['2027-01-05'], [{ date: '2027-01-04', value: 30 }], 20]);
+  }
+  // Nothing changed: nothing to send.
+  assert.ok(E.samePrints(E.prints(E.toUnits(one.state)), E.prints(E.toUnits(two.state))));
+});
+
+test('1.51: the same thing changed on both: latest wins, a rated workout wins, an edit beats a deletion', () => {
+  const { one, two } = pair();
+  one.edit(30, (s) => { weight({ state: s }).weight = 25; s.sessions[0].note = 'x'; s.sessions.pop(); });
+  two.edit(20, (s) => { weight({ state: s }).weight = 10; s.sessions[0].reviewed = true; s.sessions[1].note = 'kept'; });
+  one.sync(); two.sync(); one.sync();
+  for (const d of [one, two]) {
+    assert.equal(weight(d).weight, 25);
+    assert.ok(d.state.sessions[0].reviewed);
+    assert.equal(d.state.sessions[1].note, 'kept');
+  }
+});
+
+test('1.51: opening a stale device doesn’t undo the other one’s lift', () => {
+  const { one, two } = pair();
+  one.edit(10, (s) => { s.sessions.push(sess('c', '2027-01-04')); s.rotationAt = E.advanceRotation(s.rotation, s.rotationAt, 'upper'); E.syncWeek(s, '2027-01-04', true); });
+  one.sync();
+  two.edit(99, (s) => E.syncWeek(s, '2027-01-05', true)); // opened later, before syncing
+  two.sync();
+  assert.equal(two.state.rotation[two.state.rotationAt], 'lower');
+  assert.equal(two.state.current, 'lower');
+});
+
+test('1.51: a device that lost its storage gets everything back instead of deleting it', () => {
+  const { one, two } = pair();
+  two.state = E.freshState();
+  two.sync(); one.sync();
+  assert.deepEqual([ids(one), ids(two)], [['a', 'b'], ['a', 'b']]);
+  assert.equal(two.state.program.level, 'beginner');
+});
+
+test('1.51: a running workout stays the same object, and versions compare by number', () => {
+  const s = E.freshState();
+  s.active = { id: 'run' };
+  assert.equal(E.fromUnits(E.toUnits(E.freshState()), s).active, s.active);
+  assert.ok(E.newerVersion('1.100.0', '1.51.0') && !E.newerVersion('1.51.0', '1.51.0') && !E.newerVersion('1.50.1', '1.51.0'));
+});

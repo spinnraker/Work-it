@@ -12,6 +12,7 @@ import './events.js';   // taps, typing, keys, background
 import './drag.js';     // drag to reorder
 import './run-view.js'; // workout screen controls
 import './backup.js';    // save warning
+import { syncNow } from './sync.js'; // sync between devices
 import './updates.js';  // service worker and update banner
 
 S.state = load();
@@ -23,4 +24,4 @@ window.WorkEngine = E;
 
 render();
 if (S.state.active && S.state.active.date === today()) toast('Workout in progress · tap Resume');
-
+syncNow();

@@ -45,6 +45,7 @@ export function load() {
 export function save() {
   let failed = false;
   try { localStorage.setItem(STORE, JSON.stringify(S.state)); } catch (e) { failed = true; }
+  window.dispatchEvent(new Event('workit:saved')); // sync.js sends it on
   if (failed === S.saveFailed) return;
   S.saveFailed = failed;
   window.dispatchEvent(new Event('workit:save')); // backup.js shows or hides the warning

@@ -4,6 +4,7 @@ import * as E from '../engine/index.js';
 import { hasSpeech, pickVoice, voiceList, voiceQuality } from './audio.js';
 import { lastBackupLabel } from './backup.js';
 import { esc } from './helpers.js';
+import { syncLabel } from './sheet-sync.js';
 import { seg, stepper } from './sheets.js';
 import { S } from './store.js';
 
@@ -59,6 +60,7 @@ export function settingsSheet() {
     <div class="field"><span>Dynamic stretch pace</span>${stepper('repSeconds', s.repSeconds, 'pace', 2, 6, (v) => `${v} s per rep`)}</div>
     <div class="section-label">Data</div>
     <div class="rows">
+      <button class="row-btn" data-action="sync">Sync between devices <span>${esc(syncLabel())}</span></button>
       <button class="row-btn" data-action="export">Export backup <span>${esc(lastBackupLabel())}</span></button>
       <button class="row-btn" data-action="import">Import backup <span>Replaces data</span></button>
     </div>
@@ -67,5 +69,5 @@ export function settingsSheet() {
       <div class="row-btn" style="cursor:default"><b>Version</b><span id="version">${esc(E.VERSION)} · ${esc(E.fromKey(E.RELEASED).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }))}</span></div>
       <button class="row-btn" data-action="check-update">Check for updates <span>${S.updateReady ? 'Ready to install' : ''}</span></button>
     </div>
-    <p class="hint" style="margin-top:20px">Everything stays on this device. No account.</p>`;
+    <p class="hint" style="margin-top:20px">Everything stays on this device unless you turn on sync. No account.</p>`;
 }

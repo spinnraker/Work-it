@@ -4,6 +4,7 @@ import * as E from '../engine/index.js';
 import { plural } from './helpers.js';
 import { closeSheet } from './sheets.js';
 import { S, save } from './store.js';
+import { afterRestore } from './sync.js';
 import { toast } from './toast.js';
 
 // ---------- files ----------
@@ -57,6 +58,7 @@ export function importData() {
       S.state = next;
       S.state.backup = { at: Date.now(), snoozeUntil: null }; // the file just read is the backup
       save();
+      afterRestore();
       closeSheet();
       toast('Backup restored');
     }).catch(() => toast('That file isn’t a Work it backup'));

@@ -26,3 +26,4 @@ export * from './express.js';
 export * from './program.js';
 export * from './body-fat.js';
 export * from './week.js';
+export * from './sync-merge.js';
