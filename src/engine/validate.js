@@ -3,7 +3,8 @@
 
 import { cleanFat } from './body-fat.js';
 import { cleanItem, cleanWeight, int, isKey, rid, str } from './clean.js';
-import { addFlow, flowBlock } from './flow.js';
+import { addFlow, flowBlock, takeFlowOut } from './flow.js';
+import { regroupLifts } from './regroup.js';
 import { MUSCLES } from './muscles.js';
 import { DEFAULT_ROTATION, OLD_ROTATION_10, OLD_ROTATION_127, OLD_ROTATION_8, OLD_TO_NEW_SLOT, SLOT_127_TO_128, cleanRotation, defaultRotation } from './rotation.js';
 import { upgradeProgram } from './program.js';
@@ -307,6 +308,13 @@ export function normalize(raw) {
   };
   // 1.41: weights snap to the dumbbells and kettlebells you own; kettlebell moves get a bell.
   if (seedVersion < 18) ownWeights(days, settings);
+  // 1.52: the Mobility Flow is its own routine, and strength days have six lifts.
+  if (seedVersion < 20 && rawDays) {
+    regroupLifts(days, settings);
+    takeFlowOut(days);
+    // In the exact form a reload gives, or sync would take the upgrade for an edit.
+    for (const [id, d] of Object.entries(days)) days[id] = cleanDay(d, id, { n: 0 }, d.name);
+  }
   const cardio = [];
   for (const c of Array.isArray(raw.cardio) ? raw.cardio : []) {
     const clean = cleanCardio(c);

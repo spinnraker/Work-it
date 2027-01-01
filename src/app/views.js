@@ -3,7 +3,7 @@
 import * as E from '../engine/index.js';
 import { backupBanner } from './backup.js';
 import { DAY_LETTERS, ICON, SEC_NAME, app, dock } from './base.js';
-import { blockLabel, cardioLabel, day, esc, longDate, minutes, plural, shortDate, today } from './helpers.js';
+import { blockLabel, cardioLabel, day, esc, lengthMode, longDate, minutes, plural, shortDate, today } from './helpers.js';
 import { closeStale } from './runner.js';
 import { bodyFatCard } from './sheet-body-fat.js';
 import { levelBanner, levelLine } from './sheet-program.js';
@@ -34,15 +34,18 @@ export function top() {
 }
 
 export function renderDock() {
+  app.classList.remove('has-warm');
   if (S.view !== 'workout') { dock.hidden = true; dock.innerHTML = ''; return; }
   dock.hidden = false;
   const a = S.state.active && S.state.active.date === today() ? S.state.active : null;
   if (!a && E.showSwim(S.state, today())) { dock.innerHTML = swimDock(today()); return; }
   const label = a ? 'Resume workout' : 'Start workout';
-  const mode = S.state.settings.mode;
+  const mode = lengthMode();
   const plan = E.dayForMode(day(), mode);
-  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))} · ${MODE_NAME[mode]}`;
-  dock.innerHTML = `<button class="btn big block" data-action="start">${label}</button><div class="dock-sub">${sub}</div>`;
+  const warm = a ? null : E.warmUp(S.state, day().id, today());
+  app.classList.toggle('has-warm', warm === 'offer');
+  const sub = a ? `${esc(a.snapshot.name)} · in progress` : `≈ ${minutes(E.estimateSeconds(E.buildPlan(plan, { repSeconds: S.state.settings.repSeconds })))}${day().id === 'flow' ? '' : ` · ${MODE_NAME[mode]}`}${warm === 'done' ? ' · ✓ Warmed up' : ''}`;
+  dock.innerHTML = `${warm === 'offer' ? '<button class="btn ghost block warm-btn" data-action="warm-up">Warm up with Mobility Flow</button>' : ''}<button class="btn big block" data-action="start">${label}</button><div class="dock-sub">${sub}</div>`;
 }
 
 export function moreBtn(attrs, label) {
@@ -94,10 +97,12 @@ export function stretchSection(sec) {
 
 const MODE_NAME = { express: 'Express', standard: 'Standard', full: 'Full' };
 const MODE_NOTE = {
-  express: 'The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds. Strength days end with a 5-minute easy row.',
-  standard: 'Every exercise, the whole warm-up and cool-down, and Heavy Lifts at full rounds. Other circuits run 2 rounds. Strength days end with a 5-minute easy row.',
+  express: 'The whole warm-up and cool-down, with a shorter main part: all six lifts for 2 rounds, or fewer intervals. Strength days end with a 5-minute easy row.',
+  standard: 'Every exercise, the whole warm-up and cool-down, and the first Heavy Lifts at full rounds. Other circuits run 2 rounds. Strength days end with a 5-minute easy row.',
   full: 'Everything, as the routine is written. Tap ⋯ to edit anything, or drag ≡ to reorder.',
 };
+
+const FLOW_NOTE = 'Nine moves, 30 seconds each. Do it any time, or as the warm-up before you lift. It keeps your day streak and doesn’t use up the day’s plan. Tap ⋯ to edit anything.';
 
 /** Express, Standard or Full: which version of the routine Start runs. */
 function modeSeg() {
@@ -144,7 +149,8 @@ function modeList(d, mode) {
 
 export function workoutView(t) {
   const d = day();
-  const st = E.dayStats(E.dayForMode(d, S.state.settings.mode));
+  const mode = lengthMode();
+  const st = E.dayStats(E.dayForMode(d, mode));
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
   if (E.showSwim(S.state, t)) return swimView(t, `${levelLine()}${syncBanner()}${levelBanner()}${a ? '' : backupBanner()}`);
   const blocks = d.blocks.map((b, bi) => `<div class="block">
@@ -169,14 +175,14 @@ export function workoutView(t) {
       const n = d.blocks.flatMap((b) => b.items).filter((it) => suggestionFor(it, 'block')).length;
       return n ? `<p class="nudge-note">${ICON.up}<span>${n === 1 ? '1 exercise has' : `${n} exercises have`} been at the same weight for 4 weeks. Tap ↑ to go up a dumbbell.</span></p>` : '';
     })()}
-    ${modeSeg()}
-    ${S.info ? `<p class="hint express-note">${modeNote(S.state.settings.mode)}</p>` : ''}
+    ${d.id === 'flow' ? '' : modeSeg()}
+    ${S.info ? `<p class="hint express-note">${d.id === 'flow' ? FLOW_NOTE : modeNote(mode)}</p>` : ''}
     ${syncBanner()}${levelBanner()}
     ${a ? '' : backupBanner()}
     ${a && a.snapshot.id !== d.id ? `<div class="banner"><span><b>${esc(a.snapshot.name)}</b> is in progress</span><button class="btn small" data-action="start">Resume</button></div>` : ''}
     </div>
     <div class="day-list">
-    ${S.state.settings.mode !== 'full' ? modeList(d, S.state.settings.mode) : `${stretchSection('warmup')}
+    ${mode !== 'full' ? modeList(d, mode) : `${stretchSection('warmup')}
     <section class="sec">${blocks}</section>
     ${stretchSection('cooldown')}
     <button class="add-row" data-action="add"><i aria-hidden="true">+</i>Add exercise</button>`}
@@ -245,9 +251,9 @@ export function logView(t) {
       <div class="stat"><b>${E.weekCount(active, t)}</b><small>This week</small></div>
       <div class="stat"><b>${E.dayStreak(active, t)}</b><small>Day streak</small></div>
       <div class="stat"><b>${E.weekStreak(active, t)}</b><small>Week streak</small></div>
-      <div class="stat"><b>${S.state.sessions.filter((x) => x.status === 'completed').length}</b><small>Workouts</small></div>
+      <div class="stat"><b>${S.state.sessions.filter((x) => x.status === 'completed' && x.dayId !== 'flow').length}</b><small>Workouts</small></div>
     </div>
-    <p class="hint">Any workout of 5 minutes or more, or a swim, keeps the day streak. A week counts with 2 or more workouts.</p>
+    <p class="hint">Any workout of 5 minutes or more, a Mobility Flow or a swim keeps the day streak. A week counts with 2 or more workouts.</p>
     ${calendar(t)}
     </div>
     <div class="log-list">

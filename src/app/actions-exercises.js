@@ -127,7 +127,7 @@ export const exerciseActions = {
     toast(`${it.name}: ${it.weight ? E.lb(it.weight) : E.clock(it.seconds)}`);
   },
   add() {
-    // Default to the first block that isn't the Mobility Flow.
+    // Default to the first block that isn't a Mobility Flow block.
     const k = day().blocks.findIndex((bl) => !/^flow-/.test(bl.id));
     const dest = k >= 0 ? `b${k}` : 'new';
     openLibrary('add', { ...destTo(dest), dest });

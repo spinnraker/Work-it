@@ -15,10 +15,10 @@ export const KIND_NAME = { lift: 'Lift', swim: 'Swim', mobility: 'Mobility' };
 /** Monday to Sunday. */
 export const DEFAULT_WEEK = ['lift', 'swim', 'mobility', 'swim', 'lift', 'mobility', 'lift'];
 /** Built-in routines that aren't a lifting day. Your own routines count as lifting. */
-const NOT_LIFT = ['mobility', 'conditioning', 'intervals', 'zone2'];
+const NOT_LIFT = ['flow', 'mobility', 'conditioning', 'intervals', 'zone2'];
 const ROWING = ['zone2', 'intervals'];
-/** The steady part when you row instead of swimming: 15 minutes with the easy start, about 25 in all. */
-export const ROW_INSTEAD_SECONDS = 600;
+/** The steady part when you row instead of swimming: 20 minutes with the easy start, about 25 in all. */
+export const ROW_INSTEAD_SECONDS = 900;
 
 /** on, the kind of each weekday, the day it was last applied, and the day you picked a routine yourself. */
 export function defaultWeek() {
@@ -83,6 +83,24 @@ export function syncWeek(state, today, force = false) {
 /** Whether finishing routine `id` moves the rotation on: with the schedule on, only lifts do. */
 export function movesRotation(state, id) {
   return !state.week.on || isLift(id);
+}
+
+/** Offer the Mobility Flow as a warm-up: 'offer' before a lift, 'done' once it's been done today, or null. */
+export function warmUp(state, id, today) {
+  if (!state.days.flow || !isLift(id) || state.days[id].blocks.some((b) => /^flow-/.test(b.id))) return null;
+  return state.sessions.some((s) => s.date === today && s.dayId === 'flow' && counts(s)) ? 'done' : 'offer';
+}
+
+/**
+ * After the Mobility Flow. Done as a warm-up, the lift on screen stays. Picked
+ * from Routines, the day's own plan comes back. It never uses up a day or a slot.
+ */
+export function afterFlow(state, today) {
+  if (state.current !== 'flow') return;
+  state.week.picked = null;
+  const next = state.rotation[state.rotationAt];
+  if (state.days[next]) state.current = next;
+  syncWeek(state, today, true);
 }
 
 /** An easy row in place of a swim, ready to run: about 25 minutes. Null if you've deleted Zone 2 Row. */

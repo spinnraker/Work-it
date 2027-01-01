@@ -255,6 +255,15 @@ export function finish(status) {
     return;
   }
   const rec = record(a, status, sum, durationSec);
+  if (a.snapshot.id === 'flow') { // nothing to rate, so straight back to the day
+    S.state.sessions.push(rec);
+    E.afterFlow(S.state, today());
+    save();
+    render();
+    keepStorage();
+    toast(status === 'completed' ? 'Mobility Flow done' : 'Saved');
+    return;
+  }
   S.state.sessions.push(rec);
   if (status === 'completed' && E.movesRotation(S.state, a.snapshot.id)) {
     S.state.rotationAt = E.advanceRotation(S.state.rotation, S.state.rotationAt, a.snapshot.id);
@@ -272,7 +281,7 @@ export function record(a, status, sum, durationSec) {
   return {
     id: a.id, date: a.date, dayId: a.snapshot.id, dayName: a.snapshot.name,
     startedAt: a.startedAt, endedAt: Date.now(), durationSec, status,
-    completionPct: sum.completionPct, results: sum.results, note: '', reviewed: false,
+    completionPct: sum.completionPct, results: sum.results, note: '', reviewed: a.snapshot.id === 'flow',
   };
 }
 

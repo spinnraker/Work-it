@@ -13,27 +13,28 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 
 ## The starting routines
 
-**Upper Body Day**: 14 exercises · 7 muscles
+**Upper Body Day**: 15 exercises · 7 muscles
 
 | Section | Exercises |
 |---|---|
 | Warm-up | Chest Expansion (static, 2 × 0:15) · Bench T-Spine Stretch (static, 2 × 0:15) · Backward Arm Circle (dynamic, 2 × 8 reps) |
-| Heavy Lifts · 3 rounds, 0:45 between rounds | Pull Up · Dumbbell Bicep Curl 15 lb · Dumbbell Bench Press 17.5 lb · Side Laterals to Front Raise 5 lb (0:45 each) |
-| Timed intervals · 3 rounds | Dumbbell Kickbacks 10 lb (0:45) |
-| Timed intervals · 3 rounds | Plank · Cat Cow (0:45 each) |
+| Heavy Lifts · 3 rounds, 0:45 between rounds | Dumbbell Bench Press 17.5 lb · Pull Up · Side Laterals to Front Raise 5 lb (0:45 each) |
+| Heavy Lifts 2 · 3 rounds, 0:45 between rounds | Dumbbell Reverse Fly 5 lb · Dumbbell Bicep Curl 15 lb · Dumbbell Kickbacks 10 lb (0:45 each) |
+| Core · 3 rounds | Plank · Cat Cow (0:45 each) |
 | Cool-down | Doorway Chest Stretch · Cross-Body Shoulder Stretch · Overhead Triceps Stretch · Child’s Pose |
 
-**Lower Body Day**: 13 exercises · 6 muscles, plus Jumps
+**Lower Body Day**: 14 exercises · 7 muscles, plus Jumps
 
 | Section | Exercises |
 |---|---|
 | Warm-up | Lunge with Ankle Grab (static, 2 × 0:15 per side) · Bird Dog (dynamic, 2 × 8 reps) |
 | Jumps · 3 rounds | Squat Jump · Jump Rope (0:20 each) |
-| Heavy Lifts · 3 rounds, 0:45 between rounds | Dumbbell Lunge 5 lb · Dumbbell Glute Bridge 20 lb · Dumbbell Sumo Squat 20 lb · Standing Hip Abduction (0:45 each) |
-| Timed intervals · 3 rounds | TRX Squat · Plank · Cat Cow (0:45 each) |
+| Heavy Lifts · 3 rounds, 0:45 between rounds | Dumbbell Sumo Squat 20 lb · Dumbbell Glute Bridge 20 lb · Dumbbell Lunge 5 lb (0:45 each) |
+| Heavy Lifts 2 · 3 rounds, 0:45 between rounds | TRX Squat · Dumbbell Calf Raise 15 lb · Standing Hip Abduction (0:45 each) |
+| Core · 3 rounds | Plank · Cat Cow (0:45 each) |
 | Cool-down | Standing Quad Stretch · Figure-Four Stretch · Seated Hip Cross-Over · Knees to Chest |
 
-**Conditioning**: about 34 minutes, built as named blocks
+**Conditioning**: about 30 minutes, built as named blocks
 
 | Block | What |
 |---|---|
@@ -45,20 +46,22 @@ Works on phones and tablets, portrait or landscape. While a workout runs the scr
 
 If you already had the app, Conditioning is added once to the end of your routines; delete it and it stays deleted. Set kettlebell weights with ⋯ on each move.
 
-**Mobility Flow** is the first block of every routine (yours too): 9 moves × 0:30, one round, no rest (about 4½ minutes). Body Waves · Zen Swings · Arm Swings · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Everything in a routine always runs: there's no on/off. A workout goes warm-up stretches → Mobility Flow → the routine's blocks (Conditioning's Warm-up block and Mobility's Movement Prep included) → cool-down. Routines run about 35–45 minutes.
+**Mobility Flow** is its own 5-minute routine: 9 moves × 0:30, one round, no rest. Body Waves · Zen Swings · Arm Swings · Full Twists · March Claps · Squat Reaches · Down Up Dogs · Cossack Side Lunge · 90/90. Pick it from Routines any time, or tap **Warm up with Mobility Flow** above Start workout on a lifting day (if you skip it, go lighter on the first round). Finishing it keeps your day streak, but the day's lift, swim or Mobility is still waiting. Until 1.51 it opened every routine; saved routines from then lose it once, and changes you made to it in Upper Body Day carry over.
+
+Everything in a routine always runs: there's no on/off. A workout goes warm-up stretches → the routine's blocks → cool-down.
 
 **Upper Body Day B** and **Lower Body Day B**: same shape as the A days, different moves, for variety. Alternate them with the A days.
 
-| Day | Warm-up | Blocks · 3 rounds (the first is Heavy Lifts) | Cool-down |
+| Day | Warm-up | Blocks · 3 rounds (Heavy Lifts / Heavy Lifts 2 / Core) | Cool-down |
 |---|---|---|---|
-| Upper B | Forward Arm Circle · Thread the Needle · Inchworm | TRX Row · Incline Dumbbell Press 15 lb · Bent-Over Dumbbell Row 15 lb · Arnold Press 10 lb / Hammer Curl 15 lb · Overhead Triceps Extension 12.5 lb / Renegade Row 10 lb · Dead Bug | Doorway Chest · Cross-Body Shoulder · Overhead Triceps · Standing Side Bend |
-| Lower B | Leg Swing · World’s Greatest Stretch | Jumps: Squat Jump · Jump Rope / Goblet Squat 15 lb · Dumbbell Romanian Deadlift 15 lb · Dumbbell Step Up 5 lb · Dumbbell Hip Thrust 20 lb / TRX Hamstring Curl · TRX Crossing Balance Lunge · Side Plank | Pigeon Pose · Seated Hamstring · Lizard Hold · Cobra |
+| Upper B | Forward Arm Circle · Thread the Needle · Inchworm | Incline Dumbbell Press 15 lb · Bent-Over Dumbbell Row 15 lb · Arnold Press 10 lb / TRX Row · Hammer Curl 15 lb · Overhead Triceps Extension 12.5 lb / Renegade Row 10 lb · Dead Bug | Doorway Chest · Cross-Body Shoulder · Overhead Triceps · Standing Side Bend |
+| Lower B | Leg Swing · World’s Greatest Stretch | Jumps: Squat Jump · Jump Rope / Goblet Squat 15 lb · Dumbbell Romanian Deadlift 15 lb · Dumbbell Step Up 5 lb / Dumbbell Hip Thrust 20 lb · TRX Hamstring Curl · TRX Crossing Balance Lunge / Side Plank | Pigeon Pose · Seated Hamstring · Lizard Hold · Cobra |
 
 **No running.** Cardio is on the rowing machine: Conditioning’s warm-up jog is an Easy Row and its run became a Row (now sprints, see below). Saved routines from earlier versions were switched over too (any interval named Run or Jog), keeping your times.
 
-**Zone 2 Row**: about 45 minutes of steady cardio. Not in the default rotation: pick it from Routines whenever you want an easy day. Mobility Flow → 5:00 easy row → **30:00 Zone 2 row** (easy to moderate: you can still talk in short sentences, about 20–22 strokes a minute) → cool-down for legs, hips and back.
+**Zone 2 Row**: about 40 minutes of steady cardio. Not in the default rotation: pick it from Routines whenever you want an easy day. 5:00 easy row → **30:00 Zone 2 row** (easy to moderate: you can still talk in short sentences, about 20–22 strokes a minute) → cool-down for legs, hips and back.
 
-**Row Intervals**: about 43 minutes. Mobility Flow → 5:00 easy row → **4 rounds of 4:00 Hard Row** (about 8 out of 10, only a few words at a time, 26–30 strokes a minute) **and 3:00 Recovery Row** → cool-down.
+**Row Intervals**: about 38 minutes. 5:00 easy row → **4 rounds of 4:00 Hard Row** (about 8 out of 10, only a few words at a time, 26–30 strokes a minute) **and 3:00 Recovery Row** → cool-down.
 
 **Lift heavy, jump, sprint** (1.27, following Stacy Sims' training approach for women): keep easy work easy, make hard work short and truly hard, and lift heavy.
 
@@ -101,7 +104,7 @@ Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows.
 
 ## Training level: Beginner
 
-Both levels are made for something short every day (about 30 minutes on Express, 35–41 on Standard), never lifting two days in a row.
+Both levels are made for something short every day (about 25 minutes on Express, 30–36 on Standard), never lifting two days in a row.
 
 New to training? Tap **Beginner** on the Workout tab before your first workout, or Routines → **Training level**. It's optional and off by default.
 
@@ -136,18 +139,18 @@ Under the routine's name, pick how long today's workout is (each button shows it
 
 | Length | What runs | Upper / Lower |
 |---|---|---|
-| **Express** | The whole warm-up and cool-down, the key lifts or intervals only (below), and the finisher row | about 29–32 min |
-| **Standard** | Every exercise, the whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds; other 3-round circuits at 2 rounds; the 5:00 finisher row. Sprints keep all rounds; Row Intervals runs 3 of 4. | about 35–41 min |
-| **Full** | Everything, as the routine is written, and where you edit it | about 39–44 min |
+| **Express** | The whole warm-up and cool-down, a shorter main part (below), and the finisher row | about 24–27 min |
+| **Standard** | Every exercise, the whole warm-up and cool-down, the first Heavy Lifts and Jumps at full rounds; other 3-round circuits at 2 rounds; the 5:00 finisher row. Sprints keep all rounds; Row Intervals runs 3 of 4. | about 32–36 min |
+| **Full** | Everything, as the routine is written, and where you edit it | about 37–42 min |
 
 Express and Standard use the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. To change a weight before you start, tap **−** / **+** next to it in the list. It steps through the weights you own (Settings → Your weights) and sticks for next time. For anything else, switch to Full to edit. Any length moves the rotation on, and the Log shows "· Express" or "· Standard".
 
-Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–32 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
+Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, any warm-up block, every cool-down stretch) and trims only the main part (all six lifts for 2 rounds, no Core), so it runs about 16–27 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
 
 | Routine | Main part in Express |
 |---|---|
-| Upper / Upper B | Heavy Lifts × 3 rounds |
-| Lower / Lower B | Jumps × 1 round · Heavy Lifts × 3 rounds |
+| Upper / Upper B | Both Heavy Lifts groups × 2 rounds |
+| Lower / Lower B | Jumps × 1 round · both Heavy Lifts groups × 2 rounds |
 | Conditioning | Sprint Row, all 6 rounds (after its Warm-up block) |
 | Row Intervals | 2 × (2:00 hard, 1:30 easy) (after the 5:00 easy row) |
 | Zone 2 Row | 5:00 easy · 6:00 Zone 2 |
@@ -231,7 +234,7 @@ Filter by equipment and muscle, or search by name. Exercises for the muscles you
 
 ## Log
 
-- **Log**: workouts this week, a day streak (days in a row with a workout at least half done, or 5 minutes of any; today doesn't break it until it's over), a week streak (weeks with 2+ workouts), a month calendar (filled = finished, ring = ended early), and every workout with what you did, the weights, your ratings and your note.
+- **Log**: workouts this week, a day streak (days in a row with a workout at least half done, or 5 minutes of any, a Mobility Flow or a swim; today doesn't break it until it's over), a week streak (weeks with 2+ workouts), a month calendar (filled = finished, ring = ended early), and every workout with what you did, the weights, your ratings and your note.
 
 - **Progress**: how each exercise has moved ("15 → 20 lb"), the latest five first. Tap one for a chart and every time you've done it; drag along the chart to read each workout. You can also tap an exercise in the Express or Standard list, or open it in Full. Weighted moves show weight, AMRAPs show rounds, and rated bodyweight moves show interval length (saved since 1.44).
 
@@ -273,7 +276,7 @@ src/
     exercise-log.js  progress, AMRAP scores     backup.js    when to remind you
     express.js     the Express version          program.js   Beginner, and moving up
     body-fat.js    body fat readings            week.js      the weekly schedule, swims
-    sync-merge.js  combining two devices
+    sync-merge.js  combining two devices        regroup.js   1.52's groups of three
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving
@@ -288,5 +291,5 @@ src/
 
 - **State** lives in one object, `S` in `store.js` (the saved data, the open sheet, the running workout…), so every module reads and writes the same values. It's saved to `localStorage` (`workit:v1`). Saved and imported data is validated on load. Anything that can't be read is set aside under a `workit:v1:unreadable:*` key instead of being overwritten.
 - **Running a workout**: starting one snapshots the routine and compiles it into a flat list of timed steps (intro → get ready → work → rest …). `runner.js` walks that list with a wall-clock timer, so pause, back and resume-after-reload stay accurate. Tones are scheduled on the audio clock; editing a routine only changes future workouts.
-- **Built-in routines** are assembled as the engine loads: `seeds.js`, then the B days, then the Mobility Flow is added to each. Saved data from older versions is upgraded once in `validate.js`.
+- **Built-in routines** are assembled as the engine loads: `seeds.js`, then the B days, then the Mobility Flow. Saved data from older versions is upgraded once in `validate.js`.
 - **Offline**: `sw.js` caches every file. Each release bumps the version (`src/engine/version.js`, `package.json`, the `CACHE` name in `sw.js`, `CHANGELOG.md`); `npm test` checks they agree and that every module is in the cache list. The app shows its version in ⋯ → Settings, and when a new one has downloaded a banner offers to reload into it.

@@ -23,6 +23,9 @@ export const appActions = {
   start() {
     beginSession();
   },
+  'warm-up'() {
+    beginSession(S.state.days.flow);
+  },
   mode({ ds }) {
     S.state.settings.mode = E.MODES.includes(ds.value) ? ds.value : 'standard';
     save();

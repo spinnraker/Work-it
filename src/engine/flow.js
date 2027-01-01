@@ -1,12 +1,12 @@
-// The Mobility Flow block that opens every routine. Adds it to every built-in routine.
+// The Mobility Flow: a 5-minute routine of its own.
 
 import { SEED_DAYS } from './seeds.js';
-import './b-days.js'; // the B days must exist before the flow is added to every built-in routine
+import './b-days.js'; // the flow comes after them in the list
 
-// ---------- Mobility Flow: the warm-up for every routine ----------
+// ---------- Mobility Flow ----------
 //
-// 9 moves × 30 s, one round, no rest (Lymphatic Steps left in 1.33). It's the first block of every
-// routine. Everything in a routine always runs: there's no on/off.
+// 9 moves × 30 s, one round, no rest. From 1.15 to 1.51 it opened every
+// routine; since 1.52 it's its own, offered as a warm-up on lifting days.
 
 export const FLOW = [
   ['body-waves', 'Body Waves', ['abs', 'lower-back'], 'Roll a wave down the body: chest forward, then belly, then hips. Smooth and loose.'],
@@ -30,7 +30,7 @@ export function flowBlock(dayId) {
 }
 
 /**
- * Put the Mobility Flow first in a routine. Does nothing if the routine
+ * Put the Mobility Flow first in a routine (loading data from before 1.15). Does nothing if the routine
  * already has the flow. Returns true if changed.
  */
 export function addFlow(day) {
@@ -39,4 +39,20 @@ export function addFlow(day) {
   return true;
 }
 
-for (const d of Object.values(SEED_DAYS)) addFlow(d);
+SEED_DAYS.flow = { id: 'flow', name: 'Mobility Flow', warmup: [], blocks: [flowBlock('flow')], cooldown: [] };
+
+/**
+ * 1.52: the flow leaves every routine. Flow moves you'd edited in Upper Body
+ * Day carry over to the new one. A routine with nothing else in it keeps it.
+ */
+export function takeFlowOut(days) {
+  // A routine you duplicated has its own block ids, so go by the name too.
+  const isFlow = (b) => /^flow-/.test(b.id) || b.name === 'Mobility Flow';
+  const mine = days.upper && days.upper.blocks.find(isFlow);
+  if (mine && mine.items.length && days.flow) days.flow.blocks = [{ ...flowBlock('flow'), items: mine.items }];
+  for (const d of Object.values(days)) {
+    if (d.id === 'flow') continue;
+    const rest = d.blocks.filter((b) => !isFlow(b));
+    if (rest.some((b) => b.items.length)) d.blocks = rest;
+  }
+}

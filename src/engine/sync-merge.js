@@ -1,6 +1,6 @@
 // Combining two devices' data. Pure logic: src/app/sync.js does the sending.
 
-import { SEED_DAYS } from './seeds.js';
+import { SEED_DAYS, SEED_VERSION } from './seeds.js';
 import { normalize } from './validate.js';
 import { isLift } from './week.js';
 
@@ -84,6 +84,23 @@ export function stampChanges(seen, next, times, now) {
     if (!k.startsWith('s:') && seen[k] !== next[k]) out[k] = now;
   }
   return out;
+}
+
+/**
+ * A new version can change the routines once, as it loads (see validate.js).
+ * That isn't an edit of yours, so it mustn't win over real changes made on the
+ * other device. `raw` is the saved data from before, `m` what this device
+ * remembers about the last sync. Returns m's new { base, seen, times }.
+ */
+export function afterUpgrade(raw, m, now) {
+  const before = prints(toUnits({ ...raw, seedVersion: SEED_VERSION })); // read as it is, not upgraded
+  const after = prints(toUnits(raw));
+  const base = { ...m.base };
+  for (const k of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (base[k] !== before[k]) continue; // changed here and not sent yet: still counts as a change
+    if (after[k] === undefined) delete base[k]; else base[k] = after[k];
+  }
+  return { base, seen: after, times: stampChanges(m.seen, before, m.times, now) };
 }
 
 /** The same workout changed on both: the one that's been rated more wins. */

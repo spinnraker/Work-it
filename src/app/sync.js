@@ -6,6 +6,7 @@
 import * as E from '../engine/index.js';
 import { today } from './helpers.js';
 import { renderSheet } from './sheets.js';
+import { STORE } from './base.js';
 import { S, save } from './store.js';
 import { toast } from './toast.js';
 import { render } from './views.js';
@@ -29,6 +30,18 @@ function saveMeta() {
   try {
     if (meta) localStorage.setItem(KEY, JSON.stringify(meta)); else localStorage.removeItem(KEY);
   } catch (e) { /* storage full: the worst case is comparing with an older sync */ }
+}
+
+/** Before the saved data is loaded: is this version about to upgrade it? If so, save right after loading. */
+export function beforeLoad() {
+  if (!meta || !meta.base) return false;
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE));
+    if (!raw || !raw.days || raw.seedVersion >= E.SEED_VERSION) return false;
+    Object.assign(meta, E.afterUpgrade(raw, meta, Date.now()));
+    saveMeta();
+    return true;
+  } catch (e) { return false; } // unreadable: load() deals with it
 }
 
 // ---------- GitHub ----------

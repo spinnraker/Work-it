@@ -51,6 +51,8 @@ export const ROW_ZONE2 = {
 /** Rest between rounds of a heavy block, in seconds: time to lift heavy again. */
 export const HEAVY_REST = 45;
 export const HEAVY_NAME = 'Heavy Lifts';
+/** The second group of three (1.52). */
+export const HEAVY_NAME_2 = 'Heavy Lifts 2';
 
 /** Jump Rope took Pogo Hops' place in 1.39 (Squat Jumps stay, for the big landings). */
 export const JUMP_ROPE = { name: 'Jump Rope', muscles: ['calves'], cue: 'Light, quick hops on the balls of your feet, knees soft. Turn the rope with your wrists, elbows in. No rope? Hop in place.' };
@@ -116,20 +118,21 @@ export const SEED_DAYS = {
       {
         id: 'u-b1', name: HEAVY_NAME, rounds: 3, rest: BLOCK_REST, roundRest: HEAVY_REST,
         items: [
-          I('pull-up', 'Pull Up', ['lats'], null, 'Full hang to chin over the bar. Use a band or jump and lower slowly if needed.'),
-          I('db-bicep-curl', 'Dumbbell Bicep Curl', ['biceps'], 15, 'Elbows pinned to your sides. Lower slowly.'),
           I('db-bench-press', 'Dumbbell Bench Press', ['chest'], 17.5, 'Feet planted, shoulder blades squeezed. Press up over the chest.'),
+          I('pull-up', 'Pull Up', ['lats'], null, 'Full hang to chin over the bar. Use a band or jump and lower slowly if needed.'),
           I('side-lateral-front-raise', 'Side Laterals to Front Raise', ['shoulders'], 5, 'Raise to the sides to shoulder height, lower, then raise to the front.'),
         ],
       },
       {
-        id: 'u-b2', rounds: 3, rest: BLOCK_REST, roundRest: 30,
+        id: 'u-b2', name: HEAVY_NAME_2, rounds: 3, rest: BLOCK_REST, roundRest: HEAVY_REST,
         items: [
+          I('db-reverse-fly', 'Dumbbell Reverse Fly', ['shoulders', 'lats'], 5, 'Hinge forward, arms out wide, squeeze the shoulder blades.'),
+          I('db-bicep-curl', 'Dumbbell Bicep Curl', ['biceps'], 15, 'Elbows pinned to your sides. Lower slowly.'),
           I('db-kickback', 'Dumbbell Kickbacks', ['triceps'], 10, 'Hinge forward, upper arm still. Straighten the elbow all the way back.'),
         ],
       },
       {
-        id: 'u-b3', rounds: 3, rest: BLOCK_REST, roundRest: 30,
+        id: 'u-b3', name: 'Core', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
           I('plank', 'Plank', ['abs'], null, 'Forearms down, body in one line. Squeeze glutes, breathe.'),
           I('cat-cow', 'Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop. Move with your breath.'),
@@ -155,16 +158,22 @@ export const SEED_DAYS = {
       {
         id: 'l-b1', name: HEAVY_NAME, rounds: 3, rest: BLOCK_REST, roundRest: HEAVY_REST,
         items: [
-          I('db-lunge', 'Dumbbell Lunge', ['quads'], 5, 'Step forward, both knees to 90°. Push back up through the front heel.'),
-          I('db-glute-bridge', 'Dumbbell Glute Bridge', ['glutes', 'hamstrings'], 20, 'On your back, dumbbell on the hips, press up and squeeze.', { equipment: 'dumbbell' }),
           I('db-sumo-squat', 'Dumbbell Sumo Squat', ['quads', 'glutes'], 20, 'Wide stance, toes out, one dumbbell hanging. Sit straight down.', { equipment: 'dumbbell' }),
+          I('db-glute-bridge', 'Dumbbell Glute Bridge', ['glutes', 'hamstrings'], 20, 'On your back, dumbbell on the hips, press up and squeeze.', { equipment: 'dumbbell' }),
+          I('db-lunge', 'Dumbbell Lunge', ['quads'], 5, 'Step forward, both knees to 90°. Push back up through the front heel.'),
+        ],
+      },
+      {
+        id: 'l-b2', name: HEAVY_NAME_2, rounds: 3, rest: BLOCK_REST, roundRest: HEAVY_REST,
+        items: [
+          I('trx-squat', 'TRX Squat', ['quads'], null, 'Hold the straps, sit back to a deep squat, stand tall.'),
+          I('db-calf-raise', 'Dumbbell Calf Raise', ['calves'], 15, 'Dumbbells at your sides, rise high, lower slowly.'),
           I('standing-hip-abduction', 'Standing Hip Abduction', ['abductors'], null, 'Stand tall, lift one leg out to the side without leaning. Switch halfway.'),
         ],
       },
       {
-        id: 'l-b2', rounds: 3, rest: BLOCK_REST, roundRest: 30,
+        id: 'l-b3', name: 'Core', rounds: 3, rest: BLOCK_REST, roundRest: 30,
         items: [
-          I('trx-squat', 'TRX Squat', ['quads'], null, 'Hold the straps, sit back to a deep squat, stand tall.'),
           I('plank', 'Plank', ['abs'], null, 'Forearms down, body in one line. Squeeze glutes, breathe.'),
           I('cat-cow', 'Cat Cow', ['lower-back'], null, 'On hands and knees. Round the back up, then let the belly drop. Move with your breath.'),
         ],
@@ -327,5 +336,5 @@ for (const id of ['upper', 'lower']) SEED_DAYS[id].blocks.push(cardioBlock(id));
 SEED_DAYS.lower.blocks.unshift(jumpBlock('lower'));
 
 /** Bumped when a built-in routine is added; existing data gets it once. */
-export const SEED_VERSION = 19;
-export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10 };
+export const SEED_VERSION = 20;
+export const SEED_ADDED = { conditioning: 2, mobility: 3, 'upper-b': 4, 'lower-b': 4, zone2: 9, intervals: 10, flow: 20 };

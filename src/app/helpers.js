@@ -16,6 +16,8 @@ export function esc(s) {
 export function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
 export function plural(n, word) { return `${n} ${word}${n === 1 ? '' : 's'}`; }
 export function day() { return S.state.days[S.state.current]; }
+/** The length Start runs. The Mobility Flow has only one. */
+export function lengthMode() { return S.state.current === 'flow' ? 'full' : S.state.settings.mode; }
 /** "Strength", or "Timed intervals" for a block without a name. */
 export function blockTitle(b) { return (b && b.name) || 'Timed intervals'; }
 

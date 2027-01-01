@@ -2,7 +2,7 @@
 
 
 import { EXTRA } from './library.js';
-import { BLOCK_REST, HEAVY_NAME, HEAVY_REST, SEED_DAYS, cardioBlock, jumpBlock } from './seeds.js';
+import { BLOCK_REST, HEAVY_NAME, HEAVY_NAME_2, HEAVY_REST, SEED_DAYS, cardioBlock, jumpBlock } from './seeds.js';
 
 // ---------- B days ----------
 //
@@ -17,6 +17,8 @@ export function fromLib(prefix, name, over = {}) {
 }
 export const block = (id, items) => ({ id, rounds: 3, rest: BLOCK_REST, roundRest: 30, items });
 export const heavy = (id, items) => ({ ...block(id, items), name: HEAVY_NAME, roundRest: HEAVY_REST });
+const heavy2 = (id, items) => ({ ...heavy(id, items), name: HEAVY_NAME_2 });
+const core = (id, items) => ({ ...block(id, items), name: 'Core' });
 
 SEED_DAYS['upper-b'] = {
   id: 'upper-b',
@@ -28,16 +30,16 @@ SEED_DAYS['upper-b'] = {
   ],
   blocks: [
     heavy('ub-b1', [
-      fromLib('ub', 'TRX Row'),
       fromLib('ub', 'Incline Dumbbell Press', { weight: 15 }),
       fromLib('ub', 'Bent-Over Dumbbell Row', { weight: 15 }),
       fromLib('ub', 'Arnold Press', { weight: 10 }),
     ]),
-    block('ub-b2', [
+    heavy2('ub-b2', [
+      fromLib('ub', 'TRX Row'),
       fromLib('ub', 'Hammer Curl', { weight: 15 }),
       fromLib('ub', 'Overhead Triceps Extension', { weight: 12 }),
     ]),
-    block('ub-b3', [
+    core('ub-b3', [
       fromLib('ub', 'Renegade Row', { weight: 10 }),
       fromLib('ub', 'Dead Bug'),
     ]),
@@ -64,11 +66,13 @@ SEED_DAYS['lower-b'] = {
       fromLib('lb', 'Goblet Squat', { weight: 15 }),
       fromLib('lb', 'Dumbbell Romanian Deadlift', { weight: 15 }),
       fromLib('lb', 'Dumbbell Step Up', { weight: 5, cue: 'Step onto the bench, drive through the top foot, step down slowly. Alternate legs.' }),
-      fromLib('lb', 'Dumbbell Hip Thrust', { weight: 20 }),
     ]),
-    block('lb-b2', [
+    heavy2('lb-b2', [
+      fromLib('lb', 'Dumbbell Hip Thrust', { weight: 20 }),
       fromLib('lb', 'TRX Hamstring Curl'),
       fromLib('lb', 'TRX Crossing Balance Lunge'),
+    ]),
+    core('lb-b3', [
       fromLib('lb', 'Side Plank'),
     ]),
     cardioBlock('lower-b'),

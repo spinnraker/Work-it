@@ -10,6 +10,7 @@ export * from './clean.js';
 export * from './library.js';
 export * from './b-days.js';
 export * from './flow.js';
+export * from './regroup.js';
 export * from './rowing.js';
 export * from './rotation.js';
 export * from './state.js';

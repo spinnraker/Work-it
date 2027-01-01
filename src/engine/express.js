@@ -4,9 +4,10 @@ import { buildPlan, estimateSeconds } from './plan.js';
 
 // ---------- express ----------
 //
-// Express keeps the whole warm-up (warm-up stretches, the Mobility Flow and
-// any warm-up block) and the whole cool-down, and trims only the main part:
-// the most important block(s), with fewer rounds. It uses the routine's own
+// Express keeps the whole warm-up (warm-up stretches, the Mobility Flow if
+// it's in the routine, and any warm-up block) and the whole cool-down, and trims only the main part:
+// the most important block(s), with fewer rounds. Strength days do all six
+// lifts for 2 rounds and leave out Core. It uses the routine's own
 // exercises, weights and times (unless a recipe says otherwise), so edits and
 // ↑ / ↓ carry over. About 20 minutes.
 
@@ -18,10 +19,10 @@ export const EXPRESS_MINUTES = 20;
  * listed too, unchanged, so they keep their place.
  */
 export const EXPRESS = {
-  upper: [{ id: 'u-b1', rounds: 3 }],
-  'upper-b': [{ id: 'ub-b1', rounds: 3 }],
-  lower: [{ id: 'jumps-lower', rounds: 1 }, { id: 'l-b1', rounds: 3 }],
-  'lower-b': [{ id: 'jumps-lower-b', rounds: 1 }, { id: 'lb-b1', rounds: 3 }],
+  upper: [{ id: 'u-b1', rounds: 2 }, { id: 'u-b2', rounds: 2 }],
+  'upper-b': [{ id: 'ub-b1', rounds: 2 }, { id: 'ub-b2', rounds: 2 }],
+  lower: [{ id: 'jumps-lower', rounds: 1 }, { id: 'l-b1', rounds: 2 }, { id: 'l-b2', rounds: 2 }],
+  'lower-b': [{ id: 'jumps-lower-b', rounds: 1 }, { id: 'lb-b1', rounds: 2 }, { id: 'lb-b2', rounds: 2 }],
   conditioning: [{ id: 'c-warm' }, { id: 'c-sprint' }],
   intervals: [{ id: 'i-warm' }, { id: 'i-row', rounds: 2, seconds: [120, 90] }],
   zone2: [{ id: 'z-row', seconds: [300, 360] }],
@@ -69,9 +70,9 @@ export function expressDay(day, opts = {}) {
 
 // ---------- standard ----------
 //
-// The everyday middle ground (~35–41 min on strength days): every exercise of the routine, the
-// whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds, every
-// other 3-round circuit at 2 rounds, and the finisher row. Rowing blocks
+// The everyday middle ground (~32–36 min on strength days): every exercise of the routine, the
+// whole warm-up and cool-down, the first Heavy Lifts and Jumps at full rounds,
+// every other 3-round circuit at 2 rounds, and the finisher row. Rowing blocks
 // (sprints, intervals) keep their rounds, except Row Intervals at 3 of 4.
 
 const isHeavy = (b) => b.name === 'Heavy Lifts' || /^(u|l|ub|lb)-b1$/.test(b.id);
@@ -92,6 +93,7 @@ export const MODES = ['express', 'standard', 'full'];
 
 /** The version of a routine that Start runs for a length setting. */
 export function dayForMode(day, mode, opts = {}) {
+  if (day.id === 'flow') return day; // five minutes: nothing to shorten
   if (mode === 'express') return expressDay(day, opts);
   if (mode === 'standard') return standardDay(day);
   return day;
