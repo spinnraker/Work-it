@@ -123,7 +123,7 @@ Mobility keeps the habit but doesn't count as a strength workout. Moving up leav
 
 ## Weekly schedule
 
-Routines → **Weekly schedule**: pick Lift, Swim or Mobility for each weekday, then **Turn on**. Off by default, and it starts filled in as Mon lift · Tue swim · Wed Mobility · Thu swim · Fri lift · Sat Mobility · Sun lift.
+Routines → **Weekly schedule**: pick Lift, Swim or Mobility for each weekday, then **Turn on**. Routines then shows the next 7 days and your lifting order. Off by default, and it starts filled in as Mon lift · Tue swim · Wed Mobility · Thu swim · Fri lift · Sat Mobility · Sun lift.
 
 - **Lifting days** open on the next lift in your rotation. Only lifts move the rotation, so a missed day, Mobility or rowing never skips one. Mobility, Conditioning, Row Intervals and Zone 2 Row slots are passed over; your own routines count as lifts.
 - **Swim days** show a swim screen. Tap **Done** afterwards: no minutes or distance. It counts for the day streak, the week streak, This week and the calendar. Forgot? The next day offers **Swam yesterday?** Delete a swim from History.

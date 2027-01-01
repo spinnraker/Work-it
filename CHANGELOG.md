@@ -4,7 +4,8 @@ Your version is at the bottom of ⋯ → Settings.
 
 | Version | Date | What changed |
 |---|---|---|
-| **1.50.0** | Jan 1, 2027 | Weekly schedule (Routines): choose lifting, swim and Mobility days, and the app opens on the right one with your lifts in order. Swim days need one tap on Done and count for your streaks; you can row instead. The 5-minute easy row now ends strength days in Express and Standard too. |
+| **1.50.1** | Jan 1, 2027 | With the weekly schedule on, Routines shows the next 7 days, swims included, and the lifting order on its own. |
+| 1.50.0 | Jan 1, 2027 | Weekly schedule (Routines): choose lifting, swim and Mobility days, and the app opens on the right one with your lifts in order. Swim days need one tap on Done and count for your streaks; you can row instead. The 5-minute easy row now ends strength days in Express and Standard too. |
 | 1.49.0 | Dec 26, 2026 | Something every day: Beginner alternates lifting with Mobility, about 30–35 minutes each. Moving up to Building keeps that length, with Conditioning and Row Intervals in two of the Mobility slots. If a level is already on, its rotation is updated and keeps your place. The Log shows a day streak. |
 | 1.48.0 | Dec 26, 2026 | No more cardio logging: Cardio this week and + Add cardio are out of the Log. Cardio you already logged stays in History. |
 | 1.47.0 | Dec 26, 2026 | The Bodyweight only switch is gone; Standard always runs the routine's own exercises. Past bodyweight workouts stay in the log. |

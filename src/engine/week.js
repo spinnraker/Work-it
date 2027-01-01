@@ -106,3 +106,22 @@ export function missedSwim(state, today) {
   const p = planFor(state, y);
   return p && p.kind === 'swim' && !p.done && !state.sessions.some((s) => s.date === y) ? y : null;
 }
+
+/** The rotation's lifts, in order, with the one that's up next: [{ id, next }]. */
+export function liftOrder(state) {
+  const at = nextLiftSlot(state);
+  return state.rotation.map((id, i) => ({ id, next: i === at })).filter((x) => isLift(x.id) && state.days[x.id]);
+}
+
+/** Seven days from today: [{ date, kind, id, done }]. `id` is the lift, if the day has one still to do. */
+export function upcoming(state, today) {
+  if (!state.week.on) return [];
+  const lifts = liftOrder(state);
+  let k = lifts.findIndex((x) => x.next);
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i);
+    const { kind, done } = planFor(state, date);
+    const id = kind === 'lift' && !done && lifts.length ? lifts[k++ % lifts.length].id : null;
+    return { date, kind, id, done };
+  });
+}

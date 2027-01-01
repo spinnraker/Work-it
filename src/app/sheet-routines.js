@@ -1,7 +1,7 @@
 // Routines, the rotation editor and new routines.
 
 import * as E from '../engine/index.js';
-import { esc, minutes, plural, routines } from './helpers.js';
+import { esc, minutes, plural, routines, today } from './helpers.js';
 import { S } from './store.js';
 import { moreBtn } from './views.js';
 
@@ -11,6 +11,21 @@ export function routineSub(d) {
   const st = E.dayStats(d);
   const sec = E.estimateSeconds(E.buildPlan(d, { repSeconds: S.state.settings.repSeconds }));
   return st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')} · ≈ ${minutes(sec)}` : 'No exercises yet';
+}
+
+/** With the weekly schedule on: the next seven days, then the order lifts come in. */
+function weekSections() {
+  const t = today();
+  const name = (id) => S.state.days[id].name;
+  const days = E.upcoming(S.state, t).map((x) => `<li class="${x.date === t ? 'next' : ''}"><i>${esc(E.fromKey(x.date).toLocaleDateString(undefined, { weekday: 'short' }))}</i>${esc(x.id ? name(x.id) : E.KIND_NAME[x.kind])}${x.date === t ? `<em>${x.done ? '✓ Done' : 'Today'}</em>` : ''}</li>`).join('');
+  const lifts = E.liftOrder(S.state).map((x, k) => `<li class="${x.next ? 'next' : ''}"><i>${k + 1}</i>${esc(name(x.id))}${x.next ? '<em>Up next</em>' : ''}</li>`).join('');
+  return `<div class="section-label" style="margin-top:20px">Next 7 days</div>
+    <ol class="rotation week-list">${days}</ol>
+    <div class="form-actions" style="margin-top:14px"><button class="btn ghost block" data-action="week">Edit weekly schedule</button></div>
+    <div class="section-label">Lifting order</div>
+    <p class="hint">Each lifting day takes the next one. If you miss a day, it waits.</p>
+    <ol class="rotation">${lifts}</ol>
+    <div class="detail-actions"><button class="link" data-action="edit-rotation">Edit lifting order</button></div>`;
 }
 
 export function routinesSheet() {
@@ -31,16 +46,16 @@ export function routinesSheet() {
   }).join('');
   return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>
     <h1 id="sheet-title" class="detail-name" tabindex="-1">Routines</h1>
-    <div class="section-label" style="margin-top:20px">Rotation</div>
-    <p class="hint">${S.state.week.on ? 'Your weekly schedule is on: lifting days take the next lift here. Mobility and rowing in this list are skipped.' : 'After you finish a workout, the next one in this cycle comes up, then it repeats.'}</p>
+    ${S.state.week.on ? weekSections() : `<div class="section-label" style="margin-top:20px">Rotation</div>
+    <p class="hint">After you finish a workout, the next one in this cycle comes up, then it repeats.</p>
     <ol class="rotation">${rot}</ol>
-    <div class="form-actions" style="margin-top:14px"><button class="btn ghost block" data-action="edit-rotation">Edit rotation</button></div>
+    <div class="form-actions" style="margin-top:14px"><button class="btn ghost block" data-action="edit-rotation">Edit rotation</button></div>`}
     <div class="section-label">Training level</div>
     <div class="rows"><button class="row-btn" data-action="level">${S.state.program ? E.LEVEL_NAME[S.state.program.level] : 'Beginner'} <span>${S.state.program ? 'On ›' : 'Off ›'}</span></button></div>
-    <div class="section-label">Weekly schedule</div>
-    <div class="rows"><button class="row-btn" data-action="week">Lifting, swim and Mobility days <span>${S.state.week.on ? 'On ›' : 'Off ›'}</span></button></div>
+    ${S.state.week.on ? '' : `<div class="section-label">Weekly schedule</div>
+    <div class="rows"><button class="row-btn" data-action="week">Lifting, swim and Mobility days <span>Off ›</span></button></div>`}
     <div class="section-label">All routines</div>
-    <p class="hint">Tap one to do it now. The rotation picks up from there.</p>
+    <p class="hint">Tap one to do it now. ${S.state.week.on ? 'Your schedule is back tomorrow.' : 'The rotation picks up from there.'}</p>
     <div class="rows routines">${rows}</div>
     <div class="form-actions"><button class="btn block" data-action="new-routine">New routine</button></div>`;
 }
@@ -79,7 +94,7 @@ export function rotationSheet() {
   }).join('');
   return `<div class="sheet-top"><span></span><button class="done" data-action="close">Done</button></div>
     <h1 id="sheet-title" class="detail-name" tabindex="-1">Rotation</h1>
-    <p class="lead">Finishing a workout moves to the next slot. A routine can be in here more than once. Tap a slot to make it up next.</p>
+    <p class="lead">Finishing a workout moves to the next slot. A routine can be in here more than once. Tap a slot to make it up next.${S.state.week.on ? ' Your weekly schedule decides the days, so only the lifts in here are used.' : ''}</p>
     <div class="rows">${rows}</div>
     <div class="field"><span>Add to the end</span>
       <div class="chips">${routines().map((d) => `<button class="chip" data-action="rot-add" data-id="${esc(d.id)}">+ ${esc(d.name)}</button>`).join('')}</div></div>

@@ -1564,3 +1564,18 @@ test('1.50: the schedule is off by default, and survives a reload', () => {
   const bad = E.normalize({ ...clone(on), week: { on: true, days: ['lift', 'nap'] }, swims: ['x', '2027-01-05', '2027-01-05'] });
   assert.deepEqual([bad.state.week.days, bad.state.swims, bad.dropped], [E.DEFAULT_WEEK, ['2027-01-05'], 1]);
 });
+
+test('1.50.1: the next 7 days, with swims and each lift by name', () => {
+  const s = weekly();
+  E.syncWeek(s, '2027-01-08');
+  const up = (d) => E.upcoming(s, d).map((x) => x.id || x.kind);
+  assert.deepEqual(up('2027-01-08'), ['upper', 'mobility', 'lower', 'upper-b', 'swim', 'mobility', 'swim']);
+  doDay(s, '2027-01-08');
+  assert.deepEqual(up('2027-01-08'), ['lift', 'mobility', 'lower', 'upper-b', 'swim', 'mobility', 'swim']);
+  assert.ok(E.upcoming(s, '2027-01-08')[0].done);
+  assert.deepEqual(E.liftOrder(s).map((x) => x.id + (x.next ? '*' : '')), ['upper', 'lower*', 'upper-b', 'lower-b']);
+  s.rotation = ['mobility']; s.rotationAt = 0; // no lifts at all
+  assert.deepEqual(up('2027-01-11')[0], 'lift');
+  s.week.on = false;
+  assert.deepEqual(E.upcoming(s, '2027-01-08'), []);
+});

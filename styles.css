@@ -652,3 +652,4 @@ textarea:focus { border-color: var(--fg); }
 /* ---------- weekly schedule ---------- */
 
 .week-day { margin-top: 18px; }
+.week-list li i { width: 40px; }
