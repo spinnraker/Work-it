@@ -1,5 +1,5 @@
 // Offline support: serve the app shell from cache, refresh it in the background.
-const CACHE = 'workit-1.49.0'; // keep in step with VERSION in src/engine/version.js
+const CACHE = 'workit-1.50.0'; // keep in step with VERSION in src/engine/version.js
 const FILES = [
   './',
   'index.html',
@@ -28,10 +28,12 @@ const FILES = [
   'src/engine/state.js',
   'src/engine/validate.js',
   'src/engine/version.js',
+  'src/engine/week.js',
   'src/app/actions-app.js',
   'src/app/actions-exercises.js',
   'src/app/actions-program.js',
   'src/app/actions-routines.js',
+  'src/app/actions-week.js',
   'src/app/actions.js',
   'src/app/audio.js',
   'src/app/backup.js',
@@ -50,6 +52,7 @@ const FILES = [
   'src/app/sheet-progress.js',
   'src/app/sheet-routines.js',
   'src/app/sheet-settings.js',
+  'src/app/sheet-week.js',
   'src/app/sheet-workout.js',
   'src/app/sheets.js',
   'src/app/store.js',

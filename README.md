@@ -101,7 +101,7 @@ Each routine has its own warm-up, blocks, cool-down, weights and ↑/↓ arrows.
 
 ## Training level: Beginner
 
-Both levels are made for about 30 minutes every day, never lifting two days in a row.
+Both levels are made for something short every day (about 30 minutes on Express, 35–41 on Standard), never lifting two days in a row.
 
 New to training? Tap **Beginner** on the Workout tab before your first workout, or Routines → **Training level**. It's optional and off by default.
 
@@ -121,19 +121,28 @@ You move up on your own after a workout, once **all** of these are true. The lin
 
 Mobility keeps the habit but doesn't count as a strength workout. Moving up leaves a rotation you changed yourself alone. Too soon? **Go back to Beginner** waits at least 2 more weeks. **Turn off** brings back the rotation, length, jumps and exercises you had before. Workouts with your own routines don't count toward moving up.
 
+## Weekly schedule
+
+Routines → **Weekly schedule**: pick Lift, Swim or Mobility for each weekday, then **Turn on**. Off by default, and it starts filled in as Mon lift · Tue swim · Wed Mobility · Thu swim · Fri lift · Sat Mobility · Sun lift.
+
+- **Lifting days** open on the next lift in your rotation. Only lifts move the rotation, so a missed day, Mobility or rowing never skips one. Mobility, Conditioning, Row Intervals and Zone 2 Row slots are passed over; your own routines count as lifts.
+- **Swim days** show a swim screen. Tap **Done** afterwards: no minutes or distance. It counts for the day streak, the week streak, This week and the calendar. Forgot? The next day offers **Swam yesterday?** Delete a swim from History.
+- **Row instead** of swimming: an easy row, about 25 minutes, or Row Intervals at Express length (hidden while you're on Beginner).
+- Pick any routine from Routines to do that today instead; the schedule is back the next day.
+
 ## Express, Standard or Full
 
 Under the routine's name, pick how long today's workout is (each button shows its minutes). The app remembers your choice. **Standard** is the everyday setting:
 
 | Length | What runs | Upper / Lower |
 |---|---|---|
-| **Express** | The whole warm-up and cool-down, the key lifts or intervals only (below) | about 24–27 min |
-| **Standard** | Every exercise, the whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds; other 3-round circuits at 2 rounds; no finisher row. Sprints keep all rounds; Row Intervals runs 3 of 4. | about 30–36 min |
+| **Express** | The whole warm-up and cool-down, the key lifts or intervals only (below), and the finisher row | about 29–32 min |
+| **Standard** | Every exercise, the whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds; other 3-round circuits at 2 rounds; the 5:00 finisher row. Sprints keep all rounds; Row Intervals runs 3 of 4. | about 35–41 min |
 | **Full** | Everything, as the routine is written, and where you edit it | about 39–44 min |
 
 Express and Standard use the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. To change a weight before you start, tap **−** / **+** next to it in the list. It steps through the weights you own (Settings → Your weights) and sticks for next time. For anything else, switch to Full to edit. Any length moves the rotation on, and the Log shows "· Express" or "· Standard".
 
-Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–27 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
+Short on time? Tap **Express** under the routine's name (each button shows its minutes). Express keeps the **whole warm-up and cool-down** (warm-up stretches, the Mobility Flow, any warm-up block, every cool-down stretch) and trims only the main part (Heavy Lifts keep all 3 rounds), so it runs about 21–32 minutes. It uses the routine's own exercises, weights and times, so your edits and the ↑ / ↓ arrows carry over. The app remembers your choice; tap **Full** for the whole routine (and to edit it). An Express workout moves the rotation on like a full one and shows in the Log as "· Express".
 
 | Routine | Main part in Express |
 |---|---|
@@ -145,7 +154,7 @@ Short on time? Tap **Express** under the routine's name (each button shows its m
 | Mobility | Movement Prep and Mobility 1–4, one round each |
 | Your own routines | Its blocks in order at up to 2 rounds, dropping the last ones until it fits in about 23 minutes |
 
-No finisher row in Express.
+Strength days also keep their 5:00 finisher row.
 
 ## The workout
 
@@ -248,7 +257,7 @@ src/
     history.js     log stats                    state.js     defaults, fresh state
     exercise-log.js  progress, AMRAP scores     backup.js    when to remind you
     express.js     the Express version          program.js   Beginner, and moving up
-    body-fat.js    body fat readings
+    body-fat.js    body fat readings            week.js      the weekly schedule, swims
     rowing.js, routines.js, reorder.js, dates.js, muscles.js, version.js
   app/           the user interface
     main.js        start-up                     store.js     shared state (S) and saving

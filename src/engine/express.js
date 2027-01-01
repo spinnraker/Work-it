@@ -62,21 +62,23 @@ export function expressDay(day, opts = {}) {
   const r = EXPRESS[day.id];
   let main = r ? fromRecipe(day, r) : [];
   if (!main.length) main = generic(day, (EXPRESS_MINUTES + 3) * 60, shell, opts);
-  return { ...shell, blocks: [...shell.blocks, ...main] };
+  // A strength day still ends with its easy row.
+  const row = copy(day.blocks.filter((b) => /^cardio-/.test(b.id) && b.items.length));
+  return { ...shell, blocks: [...shell.blocks, ...main, ...row] };
 }
 
 // ---------- standard ----------
 //
-// The everyday middle ground (~30–36 min): every exercise of the routine, the
+// The everyday middle ground (~35–41 min on strength days): every exercise of the routine, the
 // whole warm-up and cool-down, Heavy Lifts and Jumps at full rounds, every
-// other 3-round circuit at 2 rounds, and no finisher row. Rowing blocks
+// other 3-round circuit at 2 rounds, and the finisher row. Rowing blocks
 // (sprints, intervals) keep their rounds, except Row Intervals at 3 of 4.
 
 const isHeavy = (b) => b.name === 'Heavy Lifts' || /^(u|l|ub|lb)-b1$/.test(b.id);
 const isRowing = (b) => b.items.length > 0 && b.items.every((it) => it.cardio);
 
 export function standardDay(day) {
-  const blocks = day.blocks.filter((b) => !/^cardio-/.test(b.id)).map((b) => {
+  const blocks = day.blocks.map((b) => {
     const s = copy(b);
     if (b.id === 'i-row') s.rounds = Math.min(b.rounds, 3);
     else if (!isFlow(b) && !/^jumps-/.test(b.id) && !isHeavy(b) && !isRowing(b) && b.rounds >= 3) s.rounds = 2;

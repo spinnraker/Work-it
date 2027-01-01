@@ -58,6 +58,16 @@ export function stepDraft(field, delta) {
 }
 
 export function setSeg(field, value) {
+  if (S.sheet.type === 'week') {
+    if (!E.WEEK_KINDS.includes(value)) return;
+    S.state.week.days[Number(field.slice(5))] = value;
+    E.syncWeek(S.state, today(), true);
+    save();
+    const y = sheetEl.scrollTop;
+    renderSheet();
+    sheetEl.scrollTop = y;
+    return;
+  }
   if (S.sheet.type === 'settings') {
     const s = S.state.settings;
     if (field === 'tones') s.tones = value === 'on';

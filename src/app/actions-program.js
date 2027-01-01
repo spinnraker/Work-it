@@ -8,6 +8,7 @@ import { toast } from './toast.js';
 import { render } from './views.js';
 
 function done(msg) {
+  E.syncWeek(S.state, today(), true);
   save();
   closeSheet();
   window.scrollTo(0, 0);

@@ -7,7 +7,8 @@ import { today } from './helpers.js';
 import { pause, resume } from './runner.js';
 import { refreshLibList } from './sheet-library.js';
 import { closeSheet, openSheet, renderSheet } from './sheets.js';
-import { S } from './store.js';
+import { S, save } from './store.js';
+import * as E from '../engine/index.js';
 import { render } from './views.js';
 
 document.addEventListener('click', (ev) => {
@@ -45,6 +46,7 @@ export function checkDay() {
   const t = today();
   if (t !== S.lastToday) {
     S.lastToday = t;
+    if (!S.R && E.syncWeek(S.state, t)) save();
     if (!S.R && !S.sheet) render();
   }
 }

@@ -3,6 +3,7 @@
 import { DEFAULT_DUMBBELLS, DEFAULT_KETTLEBELLS } from './progression.js';
 import { defaultRotation } from './rotation.js';
 import { SEED_DAYS, SEED_VERSION } from './seeds.js';
+import { defaultWeek } from './week.js';
 import './flow.js'; // built-in routines include the Mobility Flow
 
 export function defaultSettings() {
@@ -33,6 +34,8 @@ export function freshState() {
     sessions: [],
     cardio: [], // cardio logged outside the app before 1.48: { id, date, minutes, kind }
     bodyFat: [], // body fat readings, oldest first: { date, value }
+    week: defaultWeek(), // weekly schedule (week.js)
+    swims: [], // days you swam
     backup: { at: null, snoozeUntil: null }, // last export (ms), and when to ask again after Later
     program: null, // training level, if started (program.js)
     active: null,

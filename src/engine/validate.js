@@ -11,6 +11,7 @@ import { runningToRowing } from './rowing.js';
 import { DEFAULT_DUMBBELLS, DEFAULT_KETTLEBELLS, cleanWeights, isKettlebell, snapWeight, weightsFor } from './progression.js';
 import { KB_START, JUMP_ROPE, SCAP_SWAP, AMRAP_124_CUE, AMRAP_124_NAME, AMRAP_CUE, AMRAP_NAME, BLOCK_REST, FINISHER_SECONDS, HEAVY_NAME, HEAVY_REST, OLD_AMRAP_NAME, OLD_RECOVER_CUE, RECOVER_CUE, SEED_ADDED, SPRINT_OFF, SPRINT_ON, SEED_DAYS, SEED_VERSION, cardioBlock, jumpBlock, sprintBlock } from './seeds.js';
 import { freshState } from './state.js';
+import { cleanSwims, cleanWeek } from './week.js';
 
 export function cleanStretches(list, counter) {
   if (!Array.isArray(list)) return [];
@@ -353,7 +354,7 @@ export function normalize(raw) {
         .filter(([k, n]) => /^\d+$/.test(k) && Number.isInteger(n) && n >= 0 && n <= 999)),
     };
   }
-  const state = { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, bodyFat: cleanFat(raw.bodyFat, counter), backup, program: cleanProgram(raw.program, days), active };
+  const state = { days, order, ...upgradeRotation(cleanRotation(raw, days, order), seedVersion, days), seedVersion: Math.max(seedVersion, SEED_VERSION), settings, sessions, cardio, bodyFat: cleanFat(raw.bodyFat, counter), week: cleanWeek(raw.week), swims: cleanSwims(raw.swims, counter), backup, program: cleanProgram(raw.program, days), active };
   if (seedVersion < 19) upgradeProgram(state);
   return { state, dropped: counter.n };
 }

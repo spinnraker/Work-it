@@ -8,6 +8,7 @@ import { closeStale } from './runner.js';
 import { bodyFatCard } from './sheet-body-fat.js';
 import { levelBanner, levelLine } from './sheet-program.js';
 import { progressRow } from './sheet-progress.js';
+import { swimDock, swimView, weekLine } from './sheet-week.js';
 import { S } from './store.js';
 
 // ---------- main views ----------
@@ -35,6 +36,7 @@ export function renderDock() {
   if (S.view !== 'workout') { dock.hidden = true; dock.innerHTML = ''; return; }
   dock.hidden = false;
   const a = S.state.active && S.state.active.date === today() ? S.state.active : null;
+  if (!a && E.showSwim(S.state, today())) { dock.innerHTML = swimDock(today()); return; }
   const label = a ? 'Resume workout' : 'Start workout';
   const mode = S.state.settings.mode;
   const plan = E.dayForMode(day(), mode);
@@ -91,8 +93,8 @@ export function stretchSection(sec) {
 
 const MODE_NAME = { express: 'Express', standard: 'Standard', full: 'Full' };
 const MODE_NOTE = {
-  express: 'The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds.',
-  standard: 'Every exercise, the whole warm-up and cool-down, and Heavy Lifts at full rounds. Other circuits run 2 rounds, and there’s no finisher row.',
+  express: 'The whole warm-up and cool-down, with a shorter main part: the key lifts or intervals, fewer rounds. Strength days end with a 5-minute easy row.',
+  standard: 'Every exercise, the whole warm-up and cool-down, and Heavy Lifts at full rounds. Other circuits run 2 rounds. Strength days end with a 5-minute easy row.',
   full: 'Everything, as the routine is written. Tap ⋯ to edit anything, or drag ≡ to reorder.',
 };
 
@@ -143,6 +145,7 @@ export function workoutView(t) {
   const d = day();
   const st = E.dayStats(E.dayForMode(d, S.state.settings.mode));
   const a = S.state.active && S.state.active.date === t ? S.state.active : null;
+  if (E.showSwim(S.state, t)) return swimView(t, `${levelLine()}${levelBanner()}${a ? '' : backupBanner()}`);
   const blocks = d.blocks.map((b, bi) => `<div class="block">
       <div class="sec-head"><h3>${esc(blockLabel(b))}</h3>
         ${moreBtn(`data-action="block" data-b="${bi}"`, `Block ${bi + 1} options`)}</div>
@@ -153,9 +156,10 @@ export function workoutView(t) {
     <div class="day-head"><h1>${esc(d.name)}</h1>
       <button class="pill" data-action="switch">${ICON.swap}${S.state.order.length > 2 ? 'Routines' : 'Switch'}</button></div>
     <p class="day-sub"><span>${st.exercises ? `${plural(st.exercises, 'exercise')} · ${plural(st.muscles, 'muscle')}` : 'Empty. Tap Add exercise to fill it from the library.'}</span><button class="info-btn" data-action="info" aria-expanded="${S.info}" aria-label="About this workout length">${ICON.info}</button></p>
+    ${weekLine()}
     ${(() => {
       const r = S.state.rotation;
-      if (r[S.state.rotationAt] !== d.id || r.length < 2) return '';
+      if (S.state.week.on || r[S.state.rotationAt] !== d.id || r.length < 2) return '';
       const then = S.state.days[r[(S.state.rotationAt + 1) % r.length]];
       return `<p class="rot-line">Rotation ${S.state.rotationAt + 1} of ${r.length}${then ? ` · then ${esc(then.name)}` : ''}</p>`;
     })()}
@@ -182,8 +186,9 @@ export function calendar(t) {
   const [y, m] = S.calMonth.split('-').map(Number);
   const first = `${S.calMonth}-01`;
   const days = new Date(y, m, 0).getDate();
-  const full = new Set(S.state.sessions.filter((s) => s.status === 'completed').map((s) => s.date));
-  const part = new Set(S.state.sessions.map((s) => s.date));
+  const active = E.activeDays(S.state);
+  const full = new Set(active.filter((s) => s.status === 'completed').map((s) => s.date));
+  const part = new Set(active.map((s) => s.date));
   const lead = E.weekday(first);
   let cells = DAY_LETTERS.map((l) => `<span>${l}</span>`).join('');
   for (let i = 0; i < lead; i++) cells += '<i class="blank"></i>';
@@ -212,6 +217,7 @@ function progressCard() {
 }
 
 export function logView(t) {
+  const active = E.activeDays(S.state);
   // Workouts, and cardio logged before 1.48 (it can still be deleted), newest first.
   const entries = [
     ...S.state.sessions.map((x) => ({ at: x.startedAt, html: `<button class="srow" data-action="session" data-id="${esc(x.id)}">
@@ -223,6 +229,10 @@ export function logView(t) {
       <div class="srow-head"><b>${esc(cardioLabel(c.kind))}</b><span>${c.minutes} min</span></div>
       <div class="srow-sub">${esc(shortDate(c.date))} · cardio</div>
     </button>` })),
+    ...S.state.swims.map((d) => ({ at: E.fromKey(d).getTime(), html: `<button class="srow" data-action="swim-entry" data-date="${esc(d)}">
+      <div class="srow-head"><b>Swim</b><span>✓</span></div>
+      <div class="srow-sub">${esc(shortDate(d))}</div>
+    </button>` })),
   ].sort((a, b) => b.at - a.at);
   const rows = entries.slice(0, 80).map((e) => e.html).join('');
   return `<div class="log-side">
@@ -231,12 +241,12 @@ export function logView(t) {
     ${backupBanner()}
     ${bodyFatCard()}
     <div class="stats four">
-      <div class="stat"><b>${E.weekCount(S.state.sessions, t)}</b><small>This week</small></div>
-      <div class="stat"><b>${E.dayStreak(S.state.sessions, t)}</b><small>Day streak</small></div>
-      <div class="stat"><b>${E.weekStreak(S.state.sessions, t)}</b><small>Week streak</small></div>
+      <div class="stat"><b>${E.weekCount(active, t)}</b><small>This week</small></div>
+      <div class="stat"><b>${E.dayStreak(active, t)}</b><small>Day streak</small></div>
+      <div class="stat"><b>${E.weekStreak(active, t)}</b><small>Week streak</small></div>
       <div class="stat"><b>${S.state.sessions.filter((x) => x.status === 'completed').length}</b><small>Workouts</small></div>
     </div>
-    <p class="hint">Any workout of 5 minutes or more keeps the day streak. A week counts with 2 or more workouts.</p>
+    <p class="hint">Any workout of 5 minutes or more, or a swim, keeps the day streak. A week counts with 2 or more workouts.</p>
     ${calendar(t)}
     </div>
     <div class="log-list">

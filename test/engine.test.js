@@ -986,11 +986,11 @@ test('1.28 upgrade: Zone 2 out of the rotation, heavy rest 1:00, 5-minute finish
   assert.deepEqual(E.normalize(clone(n)).state.rotation, n.rotation);
 });
 
-test('Express: a ~20-minute version of every routine, warm-up and cool-down whole', () => {
+test('Express: a 20 to 30-minute version of every routine, warm-up and cool-down whole', () => {
   for (const [id, d] of Object.entries(E.SEED_DAYS)) {
     const x = E.expressDay(d);
     const min = E.estimateSeconds(E.buildPlan(x)) / 60;
-    assert.ok(min >= 19 && min <= 28, `${id}: ${min}`);
+    assert.ok(min >= 19 && min <= 33, `${id}: ${min}`);
     assert.equal(x.id, d.id, 'same id: the rotation and ↑ / ↓ work as usual');
     assert.equal(x.name, `${d.name} · Express`);
     // Nothing is cut from the warm-up or the cool-down.
@@ -1005,12 +1005,12 @@ test('Express: a ~20-minute version of every routine, warm-up and cool-down whol
       assert.ok(own.has(f.item.id), `${id}: ${f.item.name}`);
       assert.equal(f.item.weight, own.get(f.item.id).weight);
     }
-    assert.ok(!x.blocks.some((b) => /^cardio-/.test(b.id)), `${id}: no finisher`);
+    assert.deepEqual(x.blocks.filter((b) => /^cardio-/.test(b.id)), d.blocks.filter((b) => /^cardio-/.test(b.id)), `${id}: finisher`);
   }
   // Strength days keep all 3 rounds of the heavy lifts, and lower days the jumps.
   for (const id of ['upper', 'upper-b', 'lower', 'lower-b']) assert.equal(E.expressDay(E.SEED_DAYS[id]).blocks.find((b) => b.name === 'Heavy Lifts').rounds, 3, id);
   const lx = E.expressDay(E.SEED_DAYS.lower);
-  assert.deepEqual(lx.blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Jumps', 1], ['Heavy Lifts', 3]]);
+  assert.deepEqual(lx.blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Jumps', 1], ['Heavy Lifts', 3], ['Cardio Finisher', 1]]);
   assert.deepEqual(E.expressDay(E.SEED_DAYS.conditioning).blocks.map((b) => [b.name, b.rounds]), [['Mobility Flow', 1], ['Warm-up', 1], ['Sprint Row', 6]]);
   assert.deepEqual(E.expressDay(E.SEED_DAYS.intervals).blocks[2].items.map((x) => x.seconds), [120, 90]);
   // Your edits carry over: a new weight, a swapped move.
@@ -1128,7 +1128,7 @@ test('1.36 upgrade: no Scapular Pull-Ups; a TRX T Fly takes their place, keeping
   assert.ok(!JSON.stringify(n.days).includes('Scapular'));
 });
 
-test('Standard: every exercise, warm-up and cool-down whole, Heavy Lifts and Jumps full, other circuits 2 rounds, no finisher', () => {
+test('Standard: every exercise, warm-up and cool-down whole, Heavy Lifts and Jumps full, other circuits 2 rounds, easy row last', () => {
   const m = (d) => E.estimateSeconds(E.buildPlan(d)) / 60;
   for (const [id, d] of Object.entries(E.SEED_DAYS)) {
     const s = E.standardDay(d);
@@ -1136,8 +1136,8 @@ test('Standard: every exercise, warm-up and cool-down whole, Heavy Lifts and Jum
     assert.equal(s.name, `${d.name} · Standard`);
     assert.deepEqual(s.warmup, d.warmup);
     assert.deepEqual(s.cooldown, d.cooldown);
-    assert.ok(!s.blocks.some((b) => /^cardio-/.test(b.id)), `${id}: no finisher`);
-    // Every exercise is still there (only the finisher row goes).
+    assert.deepEqual(s.blocks.filter((b) => /^cardio-/.test(b.id)), d.blocks.filter((b) => /^cardio-/.test(b.id)), `${id}: finisher`);
+    // Every exercise is still there.
     const names = (x) => new Set(E.flatten(x, { all: true }).filter((f) => !/^cardio-/.test(x.blocks[f.block] ? x.blocks[f.block].id : '')).map((f) => f.item.name));
     const kept = names(s);
     for (const n of names(d)) if (n !== 'Zone 2 Row' || id === 'zone2') assert.ok(kept.has(n), `${id}: ${n}`);
@@ -1147,12 +1147,12 @@ test('Standard: every exercise, warm-up and cool-down whole, Heavy Lifts and Jum
     assert.ok(min >= 28 && min <= 46, `${id}: ${min}`);
   }
   const up = E.standardDay(E.SEED_DAYS.upper);
-  assert.deepEqual(up.blocks.map((b) => [b.id, b.rounds]), [['flow-upper', 1], ['u-b1', 3], ['u-b2', 2], ['u-b3', 2]]);
+  assert.deepEqual(up.blocks.map((b) => [b.id, b.rounds]), [['flow-upper', 1], ['u-b1', 3], ['u-b2', 2], ['u-b3', 2], ['cardio-upper', 1]]);
   const lo = E.standardDay(E.SEED_DAYS.lower);
-  assert.deepEqual(lo.blocks.map((b) => b.rounds), [1, 3, 3, 2]);
+  assert.deepEqual(lo.blocks.map((b) => b.rounds), [1, 3, 3, 2, 1]);
   assert.equal(E.standardDay(E.SEED_DAYS.conditioning).blocks.find((b) => b.id === 'c-sprint').rounds, 6, 'sprints untouched');
   assert.equal(E.standardDay(E.SEED_DAYS.intervals).blocks.find((b) => b.id === 'i-row').rounds, 3);
-  assert.ok(m(E.standardDay(E.SEED_DAYS.upper)) < 33);
+  assert.ok(m(E.standardDay(E.SEED_DAYS.upper)) < 37);
   // dayForMode picks the version.
   assert.equal(E.dayForMode(E.SEED_DAYS.upper, 'full'), E.SEED_DAYS.upper);
   assert.ok(E.dayForMode(E.SEED_DAYS.upper, 'express').express);
@@ -1468,13 +1468,13 @@ test('1.49: a level already on moves to the daily rotation once, keeping its pla
   assert.deepEqual(state.rotation, E.DEFAULT_ROTATION);
 });
 
-test('1.49: both levels stay near 30 minutes and never lift two days in a row', () => {
+test('1.49: both levels stay under about 40 minutes and never lift two days in a row', () => {
   const lift = ['upper', 'lower', 'upper-b', 'lower-b'];
   const s = beginner();
   for (let k = 0; k < 2; k++) {
     s.rotation.forEach((id, i) => {
       const min = E.estimateSeconds(E.buildPlan(E.dayForMode(s.days[id], s.settings.mode), { repSeconds: 3 })) / 60;
-      assert.ok(min > 25 && min < 37, `${id}: ${min}`);
+      assert.ok(min > 25 && min < 42, `${id}: ${min}`);
       assert.ok(!(lift.includes(id) && lift.includes(s.rotation[(i + 1) % s.rotation.length])));
     });
     E.moveUp(s);
@@ -1489,4 +1489,78 @@ test('1.49: day streak', () => {
   assert.equal(E.dayStreak(three, '2026-12-28'), 0);
   assert.equal(E.dayStreak([w('2026-12-24'), w('2026-12-25', { status: 'ended', completionPct: 5, durationSec: 60 }), w('2026-12-26')], '2026-12-26'), 1);
   assert.equal(E.dayStreak([], '2026-12-26'), 0);
+});
+
+// ---------- 1.50: weekly schedule ----------
+
+// 2027-01-04 is a Monday.
+const weekly = () => { const s = E.freshState(); E.startBeginner(s, '2027-01-04'); s.week.on = true; return s; };
+/** Finish what the app opens on that date, the way runner.js does. */
+const doDay = (s, date) => {
+  E.syncWeek(s, date);
+  if (E.showSwim(s, date)) { s.swims.push(date); return 'swim'; }
+  const id = s.current;
+  s.sessions.push({ id: date, date, dayId: id, startedAt: E.fromKey(date).getTime(), status: 'completed', completionPct: 100, durationSec: 1800, results: [] });
+  if (E.movesRotation(s, id)) { s.rotationAt = E.advanceRotation(s.rotation, s.rotationAt, id); s.current = s.rotation[s.rotationAt]; }
+  E.syncWeek(s, date, true);
+  return id;
+};
+
+test('1.50: each weekday opens on the right thing, lifts stay in order, and every day counts for the streak', () => {
+  for (const building of [false, true]) {
+    const s = weekly();
+    if (building) E.moveUp(s);
+    const did = Array.from({ length: 14 }, (_, k) => doDay(s, E.addDays('2027-01-04', k)));
+    assert.deepEqual(did, ['upper', 'swim', 'mobility', 'swim', 'lower', 'mobility', 'upper-b', 'lower-b', 'swim', 'mobility', 'swim', 'upper', 'mobility', 'lower']);
+    assert.equal(E.dayStreak(E.activeDays(s), '2027-01-17'), 14);
+    assert.ok(E.planFor(s, '2027-01-17').done);
+  }
+});
+
+test('1.50: a missed lift waits, and Mobility or rowing never skips one', () => {
+  const s = weekly();
+  doDay(s, '2027-01-04');
+  doDay(s, '2027-01-06');
+  assert.equal(doDay(s, '2027-01-09'), 'mobility'); // missed Friday's lift
+  assert.equal(doDay(s, '2027-01-10'), 'lower');
+  const at = s.rotationAt;
+  assert.ok(!E.movesRotation(s, 'intervals') && !E.movesRotation(s, 'zone2') && E.movesRotation(s, 'r-mine'));
+  assert.equal(s.rotationAt, at);
+  s.week.on = false;
+  assert.ok(E.movesRotation(s, 'mobility'));
+});
+
+test('1.50: swim days: a pick of your own, rowing instead, a forgotten tap', () => {
+  const s = weekly();
+  E.syncWeek(s, '2027-01-05');
+  assert.ok(E.showSwim(s, '2027-01-05'));
+  s.week.picked = '2027-01-05'; s.current = 'mobility';
+  assert.ok(!E.showSwim(s, '2027-01-05'));
+  assert.equal(E.syncWeek(s, '2027-01-05'), false); // the pick stays today
+  assert.equal(s.current, 'mobility');
+  assert.ok(E.showSwim(s, '2027-01-07'));
+  assert.equal(E.missedSwim(s, '2027-01-06'), '2027-01-05');
+  s.sessions.push({ date: '2027-01-05', dayId: 'zone2', status: 'completed', completionPct: 100, startedAt: 1, results: [] });
+  assert.ok(E.planFor(s, '2027-01-05').done);
+  assert.equal(E.missedSwim(s, '2027-01-06'), null);
+  const row = E.rowInstead(s);
+  const min = E.estimateSeconds(E.buildPlan(row)) / 60;
+  assert.ok(min > 20 && min <= 30, `${min}`);
+  assert.ok(s.days.zone2.blocks.some((b) => b.items.some((it) => it.seconds === 1800))); // the routine itself is untouched
+  delete s.days.zone2;
+  assert.equal(E.rowInstead(s), null);
+});
+
+test('1.50: the schedule is off by default, and survives a reload', () => {
+  const s = E.freshState();
+  assert.equal(E.planFor(s, '2027-01-05'), null);
+  assert.equal(E.syncWeek(s, '2027-01-05'), false);
+  const on = weekly();
+  on.swims = ['2027-01-05']; on.week.days[5] = 'swim';
+  const r = E.normalize(clone(on)).state;
+  assert.deepEqual([r.week, r.swims], [on.week, on.swims]);
+  const old = clone(s); delete old.week; delete old.swims;
+  assert.deepEqual(E.normalize(old).state.week, E.defaultWeek());
+  const bad = E.normalize({ ...clone(on), week: { on: true, days: ['lift', 'nap'] }, swims: ['x', '2027-01-05', '2027-01-05'] });
+  assert.deepEqual([bad.state.week.days, bad.state.swims, bad.dropped], [E.DEFAULT_WEEK, ['2027-01-05'], 1]);
 });

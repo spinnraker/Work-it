@@ -9,6 +9,7 @@ import { progressListSheet, progressSheet } from './sheet-progress.js';
 import { programSheet } from './sheet-program.js';
 import { newRoutineSheet, rotationSheet, routineSheet, routinesSheet } from './sheet-routines.js';
 import { settingsSheet } from './sheet-settings.js';
+import { weekSheet } from './sheet-week.js';
 import { blockSheet, reviewSheet, sectionSheet, sessionSheet } from './sheet-workout.js';
 import { S } from './store.js';
 import { render } from './views.js';
@@ -62,6 +63,7 @@ export function renderSheet() {
     routine: routineSheet,
     'new-routine': newRoutineSheet,
     program: programSheet,
+    week: weekSheet,
     'body-fat': bodyFatSheet,
     progress: progressSheet,
     'progress-list': progressListSheet,

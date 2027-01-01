@@ -5,8 +5,9 @@ import { appActions } from './actions-app.js';
 import { exerciseActions } from './actions-exercises.js';
 import { programActions } from './actions-program.js';
 import { routineActions } from './actions-routines.js';
+import { weekActions } from './actions-week.js';
 
-const HANDLERS = { ...appActions, ...exerciseActions, ...routineActions, ...programActions };
+const HANDLERS = { ...appActions, ...exerciseActions, ...routineActions, ...programActions, ...weekActions };
 
 export function handle(el) {
   const ds = el.dataset;

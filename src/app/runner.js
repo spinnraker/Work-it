@@ -20,12 +20,13 @@ import { render } from './views.js';
 
 export const sideWord = (s) => (s === 'left' ? 'Left' : s === 'right' ? 'Right' : '');
 
-export function beginSession() {
+/** Start today's routine, or resume. `plan`: a routine to run as it is instead (rowing on a swim day). */
+export function beginSession(plan = null) {
   closeStale();
   Cues.unlock(S.state.settings);
   let fresh = false;
   if (!S.state.active) {
-    const snapshot = JSON.parse(JSON.stringify(E.dayForMode(day(), S.state.settings.mode)));
+    const snapshot = JSON.parse(JSON.stringify(plan || E.dayForMode(day(), S.state.settings.mode)));
     if (!E.buildPlan(snapshot).length) { toast('Add an exercise first'); return; }
     S.state.active = {
       id: uid(), date: today(), startedAt: Date.now(), snapshot,
@@ -255,11 +256,12 @@ export function finish(status) {
   }
   const rec = record(a, status, sum, durationSec);
   S.state.sessions.push(rec);
-  if (status === 'completed') {
+  if (status === 'completed' && E.movesRotation(S.state, a.snapshot.id)) {
     S.state.rotationAt = E.advanceRotation(S.state.rotation, S.state.rotationAt, a.snapshot.id);
     const next = S.state.rotation[S.state.rotationAt];
     if (S.state.days[next]) S.state.current = next;
   }
+  E.syncWeek(S.state, today(), true);
   save();
   render();
   keepStorage();

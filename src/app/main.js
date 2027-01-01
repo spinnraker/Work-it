@@ -4,7 +4,7 @@
 
 import * as E from '../engine/index.js';
 import { today } from './helpers.js';
-import { S, load } from './store.js';
+import { S, load, save } from './store.js';
 import { toast } from './toast.js';
 import { render } from './views.js';
 
@@ -16,6 +16,7 @@ import './updates.js';  // service worker and update banner
 
 S.state = load();
 S.lastToday = today();
+if (E.syncWeek(S.state, today())) save();
 S.calMonth = today().slice(0, 7);
 // For checking the app from the browser console (and the test scripts).
 window.WorkEngine = E;

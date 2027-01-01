@@ -101,6 +101,7 @@ export function saveReview() {
   s.note = S.sheet.draft.note.trim();
   s.reviewed = true;
   const up = E.checkLevel(S.state, today());
+  if (up) E.syncWeek(S.state, today(), true);
   save();
   closeSheet();
   const ups = s.results.filter((r) => r.change && r.change.dir === 'up').length;

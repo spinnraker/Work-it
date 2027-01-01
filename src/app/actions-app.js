@@ -57,7 +57,7 @@ export const appActions = {
     else {
       // Skipping the review still counts the workout toward moving up a level.
       const up = !!S.sheet && S.sheet.type === 'review' && E.checkLevel(S.state, today());
-      if (up) save();
+      if (up) { E.syncWeek(S.state, today(), true); save(); }
       closeSheet();
       if (up) toast('You’ve moved up to Building');
     }

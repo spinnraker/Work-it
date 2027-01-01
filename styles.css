@@ -648,3 +648,7 @@ textarea:focus { border-color: var(--fg); }
 .info-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .info-btn[aria-expanded="true"] { color: var(--fg); }
 .day-list .ex > div.ex-body { cursor: default; }
+
+/* ---------- weekly schedule ---------- */
+
+.week-day { margin-top: 18px; }

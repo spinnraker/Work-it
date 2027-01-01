@@ -1,6 +1,7 @@
 // Buttons for routines and the rotation: pick, create, copy, rename, reorder, delete.
 
 import * as E from '../engine/index.js';
+import { today } from './helpers.js';
 import { closeSheet, openSheet, renderSheet } from './sheets.js';
 import { S, save } from './store.js';
 import { toast } from './toast.js';
@@ -13,6 +14,7 @@ export const routineActions = {
   'pick-routine'({ ds }) {
     if (!S.state.days[ds.id]) return;
     S.state.current = ds.id;
+    S.state.week.picked = today(); // on a swim day, this routine instead
     save();
     closeSheet();
     window.scrollTo(0, 0);
